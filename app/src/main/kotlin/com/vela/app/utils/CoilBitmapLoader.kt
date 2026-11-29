@@ -19,7 +19,6 @@ import android.graphics.Canvas
 import com.vela.app.R
 import com.vela.app.utils.reportException
 import android.net.Uri
-import androidx.core.graphics.createBitmap
 import androidx.media3.common.util.BitmapLoader
 import coil3.imageLoader
 import coil3.request.ErrorResult
