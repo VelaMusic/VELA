@@ -60,8 +60,6 @@ import com.vela.app.constants.CrossfadeDurationKey
 import com.vela.app.constants.CrossfadeEnabledKey
 import com.vela.app.constants.CrossfadeGaplessKey
 import com.vela.app.constants.DeviceMutePlaybackRecoveryVolumeKey
-import com.vela.app.constants.PlayerStreamClient
-import com.vela.app.constants.PlayerStreamClientKey
 import com.vela.app.constants.SeekExtraSeconds
 import com.vela.app.ui.component.ArtistSeparatorsDialog
 import com.vela.app.ui.component.TagsManagementDialog
@@ -89,10 +87,6 @@ fun PlayerSettings(
     val (audioQuality, onAudioQualityChange) = rememberEnumPreference(
         AudioQualityKey,
         defaultValue = AudioQuality.AUTO
-    )
-    val (playerStreamClient, onPlayerStreamClientChange) = rememberEnumPreference(
-        PlayerStreamClientKey,
-        defaultValue = PlayerStreamClient.ANDROID_VR
     )
     val (lowDataMode, onLowDataModeChange) = rememberPreference(
         LowDataModeKey,
@@ -252,37 +246,6 @@ fun PlayerSettings(
                             AudioQuality.LOW -> stringResource(R.string.audio_quality_low)
                         }
                     }
-                )
-            }
-
-            item {
-                ListPreference(
-                    title = { Text(stringResource(R.string.player_stream_client)) },
-                    description = stringResource(R.string.player_stream_client_desc),
-                    icon = { Icon(painterResource(R.drawable.integration), null) },
-                    selectedValue = playerStreamClient,
-                    values = remember {
-                        listOf(
-                            PlayerStreamClient.ANDROID_VR,
-                            PlayerStreamClient.WEB_REMIX,
-                            PlayerStreamClient.HI_RES_LOSSLESS,
-                        )
-                    },
-                    onValueSelected = onPlayerStreamClientChange,
-                    valueText = {
-                        when (it) {
-                            PlayerStreamClient.ANDROID_VR -> stringResource(R.string.player_stream_client_android_vr)
-                            PlayerStreamClient.HI_RES_LOSSLESS -> stringResource(R.string.player_stream_client_hi_res_lossless)
-                            else -> stringResource(R.string.player_stream_client_web_remix)
-                        }
-                    },
-                    valueDescription = {
-                        when (it) {
-                            PlayerStreamClient.ANDROID_VR -> stringResource(R.string.player_stream_client_android_vr_desc)
-                            PlayerStreamClient.HI_RES_LOSSLESS -> stringResource(R.string.player_stream_client_hi_res_lossless_desc)
-                            else -> stringResource(R.string.player_stream_client_web_remix_desc)
-                        }
-                    },
                 )
             }
 
