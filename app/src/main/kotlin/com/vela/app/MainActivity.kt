@@ -1673,17 +1673,19 @@ class MainActivity : ComponentActivity() {
                                                 } else WindowInsetsSides.Horizontal) + WindowInsetsSides.Top),
                                                 title = {
                                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                                        // Transparent white Vela mascot, shown without a background or tint.
+                                                        // Clean transparent mascot, sized to read clearly beside the wordmark.
                                                         Image(
                                                             painter = painterResource(R.drawable.small_icon),
                                                             contentDescription = null,
-                                                            modifier = Modifier
-                                                                .size(28.dp)
-                                                                .padding(end = 6.dp)
+                                                            modifier = Modifier.size(36.dp)
                                                         )
+                                                        Spacer(Modifier.width(8.dp))
                                                         Text(
-                                                            text = stringResource(R.string.app_name),
-                                                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                                                            text = "VELA",
+                                                            style = MaterialTheme.typography.titleLarge.copy(
+                                                                fontWeight = FontWeight.Bold,
+                                                                fontSize = 24.sp,
+                                                            ),
                                                             maxLines = 1,
                                                             overflow = TextOverflow.Ellipsis
                                                         )
