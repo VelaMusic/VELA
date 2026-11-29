@@ -20,6 +20,7 @@ import com.vela.app.innertube.models.SongItem
 import com.vela.app.innertube.models.WatchEndpoint.WatchEndpointMusicSupportedConfigs.WatchEndpointMusicConfig.Companion.MUSIC_VIDEO_TYPE_OMV
 import com.vela.app.innertube.models.WatchEndpoint.WatchEndpointMusicSupportedConfigs.WatchEndpointMusicConfig.Companion.MUSIC_VIDEO_TYPE_UGC
 import com.vela.app.db.entities.Song
+import com.vela.app.R
 import com.vela.app.models.MediaMetadata
 import com.vela.app.models.toMediaMetadata
 import com.vela.app.ui.utils.resize
@@ -31,7 +32,12 @@ private const val NotificationArtworkSizePx = 1080
 val MediaItem.metadata: MediaMetadata?
     get() = localConfiguration?.tag as? MediaMetadata
 
-private fun String?.toNotificationArtworkUri() = this?.resize(NotificationArtworkSizePx, NotificationArtworkSizePx)?.toUri()
+private fun String?.toNotificationArtworkUri() =
+    this
+        ?.takeIf { it.isNotBlank() }
+        ?.resize(NotificationArtworkSizePx, NotificationArtworkSizePx)
+        ?.toUri()
+        ?: "android.resource://com.vela.app/${R.drawable.small_icon}".toUri()
 
 private fun MediaItem.Builder.setCacheKeyIfRemote(mediaId: String): MediaItem.Builder {
     if (!mediaId.isLocalMediaId()) {
