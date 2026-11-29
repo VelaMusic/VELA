@@ -1,13 +1,25 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
-      android:viewportWidth="512"
-      android:viewportHeight="512"
-      android:width="512dp"
-      android:height="512dp">
-      <path
-          android:pathData="M237 192L262 197L254 220L293.5 220L298.5 219L314 227L314 230.5L309 243.5Q299.1 265.6 286 284.5L301 295L301 298.5L286.5 318Q262.2 296 230 283L232 277.5L243.5 263L264.5 272Q274.9 258.3 281 242L244.5 242L243 243.5Q231.5 268.5 212.5 286Q203.1 278.1 191 274Q189.9 271.3 192.5 272Q224.2 240.9 237 192Z"
-          android:fillColor="#FFFFFF"
-          android:fillAlpha="0.9607843"
-          android:strokeColor="#FFFFFF"
-          android:strokeAlpha="0.9607843"
-          android:strokeWidth="1" />
-  </vector>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="512dp"
+    android:height="512dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+
+    <!-- Clean, flat white Vela mascot. Transparent canvas; no badge, glow, or background. -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M96,272 C96,143 166,56 256,56 C346,56 416,143 416,272 L389,272 C389,161 333,91 256,91 C179,91 123,161 123,272 Z" />
+
+    <!-- Left and right headphone cushions. -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M119,235 C91,235 72,255 72,284 L72,338 C72,366 91,385 119,385 L132,385 C158,385 176,366 176,338 L176,282 C176,255 158,235 132,235 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M393,235 C365,235 347,255 347,282 L347,338 C347,366 365,385 393,385 L406,385 C434,385 452,366 452,338 L452,284 C452,255 434,235 406,235 Z" />
+
+    <!-- M-shaped face; the eye slits are true transparent cut-outs. -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M171,177 C171,145 199,126 224,151 L256,184 L288,151 C313,126 341,145 341,177 L341,350 C341,383 321,402 291,402 L221,402 C191,402 171,383 171,350 Z M211,310 C221,285 245,285 255,310 C244,300 222,300 211,310 Z M257,310 C267,285 291,285 301,310 C290,300 268,300 257,310 Z" />
+</vector>
