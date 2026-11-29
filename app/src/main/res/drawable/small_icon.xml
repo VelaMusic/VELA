@@ -12,10 +12,10 @@
     <!-- Left and right headphone cushions. -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M119,235 C91,235 72,255 72,284 L72,338 C72,366 91,385 119,385 L132,385 C158,385 176,366 176,338 L176,282 C176,255 158,235 132,235 Z" />
+        android:pathData="M119,235 C91,235 72,255 72,284 L72,338 C72,366 91,385 119,385 L129,385 C149,385 165,366 165,338 L165,282 C165,255 149,235 129,235 Z" />
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M393,235 C365,235 347,255 347,282 L347,338 C347,366 365,385 393,385 L406,385 C434,385 452,366 452,338 L452,284 C452,255 434,235 406,235 Z" />
+        android:pathData="M393,235 C367,235 347,255 347,284 L347,338 C347,366 367,385 393,385 L403,385 C421,385 440,366 440,338 L440,284 C440,255 421,235 403,235 Z" />
 
     <!-- M-shaped face; the eye slits are true transparent cut-outs. -->
     <path
