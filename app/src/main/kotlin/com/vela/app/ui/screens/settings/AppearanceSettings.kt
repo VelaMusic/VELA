@@ -636,7 +636,7 @@ fun AppearanceSettings(
                                             .aspectRatio(1f)
                                             .clip(RoundedCornerShape(12.dp))
                                             .border(
-                                                width = if (icon == appIcon) 2.dp else 1.dp,
+                                                width = if (icon == displayedAppIcon) 2.dp else 1.dp,
                                                 color = if (icon == appIcon) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
                                                 shape = RoundedCornerShape(12.dp),
                                             )
