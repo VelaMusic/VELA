@@ -1187,6 +1187,7 @@ private fun AnimatedWordV2(
     glowFactor: Float,
     fillTransitionWidth: Float,
 ) {
+    val density = LocalDensity.current.density
     // Match Epsilon Music's word-by-word treatment: a moving text fill,
     // a short linear transition, and a restrained glow while the word is sung.
     val wordStartMs = (word.startTime * 1000).toLong()
