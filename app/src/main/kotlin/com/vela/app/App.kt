@@ -169,6 +169,21 @@ class App : Application(), SingletonImageLoader.Factory {
     }
 
     private fun initializeDeferredAsync() {
+        // Match Epsilon Music's startup network warm-up. Resolving the common
+        // YouTube hosts before the first tap removes cold DNS lookup latency
+        // from the first player/stream request; this is best-effort and never
+        // blocks application startup.
+        applicationScope.launch(Dispatchers.IO) {
+            listOf(
+                "music.youtube.com",
+                "youtubei.googleapis.com",
+                "googlevideo.com",
+            ).forEach { host ->
+                runCatching { java.net.InetAddress.getAllByName(host) }
+                    .onFailure { Timber.tag("PlaybackWarmup").d(it, "DNS warm-up skipped for $host") }
+            }
+        }
+
         applicationScope.launch(Dispatchers.IO) {
             try {
                 youtubeiStreamRepository.preWarm()
