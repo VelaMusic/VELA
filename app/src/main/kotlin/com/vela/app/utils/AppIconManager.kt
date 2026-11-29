@@ -46,7 +46,7 @@ object AppIconManager {
     fun currentIcon(context: Context): AppIcon {
         val pm = context.packageManager
         return AppIcon.entries.firstOrNull { icon ->
-            pm.getComponentEnabledSetting(ComponentName(context, aliasName(icon))) ==
+            pm.getComponentEnabledSetting(componentName(context, icon)) ==
                 PackageManager.COMPONENT_ENABLED_STATE_ENABLED
         } ?: AppIcon.L1
     }
@@ -55,7 +55,7 @@ object AppIconManager {
         val pm = context.packageManager
         for (entry in AppIcon.entries) {
             pm.setComponentEnabledSetting(
-                ComponentName(context, aliasName(entry)),
+                componentName(context, entry),
                 if (entry == icon) {
                     PackageManager.COMPONENT_ENABLED_STATE_ENABLED
                 } else {
@@ -65,6 +65,16 @@ object AppIconManager {
             )
         }
     }
+
+    /**
+     * ComponentName does NOT resolve a leading-dot class name against the
+     * package (that resolution only happens when the manifest is parsed), so
+     * ComponentName(context, ".LauncherL1") looks up the literal class
+     * ".LauncherL1" and PackageManager throws "Component class .LauncherL1
+     * does not exist". Always qualify with the package name.
+     */
+    private fun componentName(context: Context, icon: AppIcon): ComponentName =
+        ComponentName(context.packageName, "${context.packageName}${aliasName(icon)}")
 
     /** Re-applies the stored icon choice (L1 when nothing is stored yet). */
     suspend fun syncIconFromPreference(context: Context) {
