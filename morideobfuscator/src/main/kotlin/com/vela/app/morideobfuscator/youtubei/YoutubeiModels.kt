@@ -32,6 +32,7 @@ enum class YoutubeiFailureKind {
     LOGIN_REQUIRED,
     UNAVAILABLE,
     NO_FORMAT,
+    URL_REJECTED,
     PO_TOKEN,
     NETWORK,
     HTTP,
