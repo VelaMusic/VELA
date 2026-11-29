@@ -223,6 +223,15 @@ fun AodPlayerScreen(
                         )
                         .clip(thumbnailShape),
                 )
+            } else {
+                Icon(
+                    painter = painterResource(R.drawable.small_icon),
+                    contentDescription = stringResource(R.string.app_name),
+                    tint = Color.White.copy(alpha = 0.92f),
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .size(104.dp),
+                )
             }
 
             Column(

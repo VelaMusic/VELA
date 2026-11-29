@@ -64,13 +64,7 @@ private fun PlaybackCommandContent(context: Context) {
     val prefs = currentState<Preferences>()
     val state = prefs.toWidgetPlaybackState(context)
 
-    GlanceTheme(
-        colors = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            GlanceTheme.colors
-        } else {
-            VelaWidgetColors.providers
-        },
-    ) {
+    GlanceTheme(colors = VelaWidgetColors.providers) {
         val palette = rememberWidgetPalette(state.dominantColor)
         val size = LocalSize.current
         val compact = size.width < 240.dp || size.height < 124.dp
