@@ -102,47 +102,27 @@ internal fun Preferences.toWidgetPlaybackState(context: Context): WidgetPlayback
 
 @Composable
 internal fun rememberWidgetPalette(dominantColor: Int?): WidgetPalette {
-    if (dominantColor == null) {
-        return WidgetPalette(
-            surface = GlanceTheme.colors.surface,
-            onSurface = GlanceTheme.colors.onSurface,
-            onSurfaceVariant = GlanceTheme.colors.onSurfaceVariant,
-            primaryContainer = GlanceTheme.colors.primaryContainer,
-            onPrimaryContainer = GlanceTheme.colors.onPrimaryContainer,
-            secondaryContainer = GlanceTheme.colors.secondaryContainer,
-            onSecondaryContainer = GlanceTheme.colors.onSecondaryContainer,
-            progress = GlanceTheme.colors.primary,
-            progressTrack = GlanceTheme.colors.surfaceVariant,
-            artworkFallback = GlanceTheme.colors.surfaceVariant,
-        )
-    }
+    // Keep every Vela widget anchored to the same dark, violet-accented design system.
+    // Album artwork remains the visual focus; it no longer recolors the entire widget.
+    val accent = Color(0xFFBDA5FF)
+    val surface = Color(0xFF17151F)
+    val onSurface = Color(0xFFF5F1FC)
+    val secondary = Color(0xFF302A3D)
+    val onSecondary = Color(0xFFE9E0F7)
+    val progressTrack = Color(0xFF51485F)
 
     return remember(dominantColor) {
-        val dominant = Color(dominantColor)
-        val dark = dominant.isDark()
-        val surface = if (dark) {
-            dominant.blendWith(Color.Black, 0.24f)
-        } else {
-            dominant.blendWith(Color.White, 0.76f)
-        }
-        val onSurface = if (dark) Color.White else Color.Black
-        val progress = if (dark) {
-            Color.White
-        } else {
-            dominant.blendWith(Color.Black, 0.28f)
-        }
-
         WidgetPalette(
             surface = ColorProvider(surface),
             onSurface = ColorProvider(onSurface),
-            onSurfaceVariant = ColorProvider(onSurface.copy(alpha = 0.72f)),
-            primaryContainer = ColorProvider(onSurface.copy(alpha = if (dark) 0.2f else 0.12f)),
-            onPrimaryContainer = ColorProvider(onSurface),
-            secondaryContainer = ColorProvider(onSurface.copy(alpha = if (dark) 0.13f else 0.08f)),
-            onSecondaryContainer = ColorProvider(onSurface),
-            progress = ColorProvider(progress),
-            progressTrack = ColorProvider(onSurface.copy(alpha = if (dark) 0.22f else 0.14f)),
-            artworkFallback = ColorProvider(onSurface.copy(alpha = if (dark) 0.11f else 0.08f)),
+            onSurfaceVariant = ColorProvider(Color(0xFFBDB4CC)),
+            primaryContainer = ColorProvider(Color(0xFF594681)),
+            onPrimaryContainer = ColorProvider(Color(0xFFFFFAFF)),
+            secondaryContainer = ColorProvider(secondary),
+            onSecondaryContainer = ColorProvider(onSecondary),
+            progress = ColorProvider(accent),
+            progressTrack = ColorProvider(progressTrack),
+            artworkFallback = ColorProvider(secondary),
         )
     }
 }
@@ -237,32 +217,32 @@ internal fun skipPreviousAction(): Action = actionRunCallback<SkipPrevAction>()
 internal object VelaWidgetColors {
     val providers = ColorProviders(
         light = lightColorScheme(
-            primary = Color(0xFFB3181C),
+            primary = Color(0xFF6E50A5),
             onPrimary = Color(0xFFFFFFFF),
-            primaryContainer = Color(0xFFFFDAD6),
-            onPrimaryContainer = Color(0xFF410003),
-            secondary = Color(0xFF775651),
+            primaryContainer = Color(0xFFE9DDFF),
+            onPrimaryContainer = Color(0xFF281447),
+            secondary = Color(0xFF625875),
             onSecondary = Color(0xFFFFFFFF),
-            secondaryContainer = Color(0xFFFFDAD6),
-            onSecondaryContainer = Color(0xFF2C1512),
-            surface = Color(0xFFFFF8F7),
-            onSurface = Color(0xFF231919),
-            onSurfaceVariant = Color(0xFF534342),
-            surfaceVariant = Color(0xFFF5DDDB),
+            secondaryContainer = Color(0xFFE9E1F4),
+            onSecondaryContainer = Color(0xFF292333),
+            surface = Color(0xFFFAF7FF),
+            onSurface = Color(0xFF1D1925),
+            onSurfaceVariant = Color(0xFF655D70),
+            surfaceVariant = Color(0xFFE8E0F0),
         ),
         dark = darkColorScheme(
-            primary = Color(0xFFFFB3AD),
-            onPrimary = Color(0xFF680007),
-            primaryContainer = Color(0xFF93000D),
-            onPrimaryContainer = Color(0xFFFFDAD6),
-            secondary = Color(0xFFE7BDB8),
-            onSecondary = Color(0xFF442926),
-            secondaryContainer = Color(0xFF5D3F3C),
-            onSecondaryContainer = Color(0xFFFFDAD6),
-            surface = Color(0xFF1A1111),
-            onSurface = Color(0xFFEEDEDD),
-            onSurfaceVariant = Color(0xFFD8C2C0),
-            surfaceVariant = Color(0xFF534342),
+            primary = Color(0xFFBDA5FF),
+            onPrimary = Color(0xFF281447),
+            primaryContainer = Color(0xFF594681),
+            onPrimaryContainer = Color(0xFFFFFAFF),
+            secondary = Color(0xFFD0C2E8),
+            onSecondary = Color(0xFF302A3D),
+            secondaryContainer = Color(0xFF302A3D),
+            onSecondaryContainer = Color(0xFFE9E0F7),
+            surface = Color(0xFF17151F),
+            onSurface = Color(0xFFF5F1FC),
+            onSurfaceVariant = Color(0xFFBDB4CC),
+            surfaceVariant = Color(0xFF51485F),
         ),
     )
 }
