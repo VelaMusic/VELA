@@ -50,6 +50,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -1672,9 +1673,11 @@ class MainActivity : ComponentActivity() {
                                                 } else WindowInsetsSides.Horizontal) + WindowInsetsSides.Top),
                                                 title = {
                                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                                        // app icon
-                                                        Icon(
-                                                            painter = painterResource(R.drawable.about_appbar_tight),
+                                                        // App icon: the mascot, shown untinted. It is a
+                                                        // full image, not a glyph — Icon would tint it
+                                                        // and turn it into a solid blob.
+                                                        Image(
+                                                            painter = painterResource(R.drawable.ic_vela_symbol),
                                                             contentDescription = null,
                                                             modifier = Modifier
                                                                 .size(28.dp)

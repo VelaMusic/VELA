@@ -42,6 +42,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Button
@@ -381,11 +382,23 @@ private fun SunnyIdentityPanel(
             shadowElevation = 1.dp,
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    painter = painterResource(iconResId),
-                    contentDescription = null,
-                    modifier = Modifier.size(170.dp),
-                )
+                // The mascot is a full image, not a glyph: render it untinted
+                // so it stays white on the blue panel. Icon would tint it dark
+                // and turn it into a solid blob. Other pages use vector glyphs
+                // that need the tint, so they keep Icon.
+                if (iconResId == R.drawable.ic_vela_symbol) {
+                    Image(
+                        painter = painterResource(iconResId),
+                        contentDescription = null,
+                        modifier = Modifier.size(170.dp),
+                    )
+                } else {
+                    Icon(
+                        painter = painterResource(iconResId),
+                        contentDescription = null,
+                        modifier = Modifier.size(170.dp),
+                    )
+                }
             }
         }
     }

@@ -753,8 +753,11 @@ async function prepare(requestJson) {
 }
 
 // Clients tried only when the primary client returns no direct audio format (for example
-// a track that is SABR-only on MWEB). Order mirrors ArchiveTune's own client list.
-const FORMAT_FALLBACK_CLIENTS = ["ANDROID_VR", "IOS", "ANDROID"];
+// a track that is SABR-only on MWEB), or when the primary client's stream URL is
+// rejected (URL_REJECTED). Order mirrors Epsilon's fallback chain: VISIONOS first,
+// then ANDROID_VR / IOS, then the web clients. Plain ANDROID is not listed: it
+// currently returns no direct audio format for music.
+const FORMAT_FALLBACK_CLIENTS = ["VISIONOS", "ANDROID_VR", "IOS", "WEB_REMIX", "WEB"];
 
 async function resolveWithFormatFallbacks(youtube, request) {
   const attempts = [];
