@@ -15,6 +15,8 @@
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import com.vela.app.R
 import com.vela.app.utils.reportException
 import android.net.Uri
 import androidx.core.graphics.createBitmap
@@ -41,18 +43,16 @@ class CoilBitmapLoader(
     override fun decodeBitmap(data: ByteArray): ListenableFuture<Bitmap> =
         scope.future(Dispatchers.IO) {
             try {
-                if (data.isEmpty()) {
-                    throw IllegalArgumentException("Empty image data")
-                }
+                if (data.isEmpty()) return@future loadVelaLogoBitmap()
 
                 BitmapFactory.decodeByteArray(data, 0, data.size)?.also { bitmap ->
                     return@future bitmap
                 }
 
-                throw IllegalStateException("Could not decode image data")
+                return@future loadVelaLogoBitmap()
             } catch (e: Exception) {
                 reportException(e)
-                return@future createBitmap(64, 64)
+                return@future loadVelaLogoBitmap()
             }
         }
 
@@ -92,7 +92,7 @@ class CoilBitmapLoader(
                                     }
 
                                 if (scaled == null) {
-                                    return@future createBitmap(64, 64)
+                                    return@future loadVelaLogoBitmap()
                                 }
 
                                 return@future scaled.copy(Bitmap.Config.ARGB_8888, false)
@@ -114,6 +114,17 @@ class CoilBitmapLoader(
                     continue
                 }
             }
-            createBitmap(64, 64)
+            loadVelaLogoBitmap()
         }
+
+    private fun loadVelaLogoBitmap(): Bitmap {
+        val size = (context.resources.displayMetrics.density * 192f).roundToInt().coerceIn(128, 512)
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        context.getDrawable(R.drawable.small_icon)?.mutate()?.apply {
+            setBounds(0, 0, size, size)
+            draw(canvas)
+        }
+        return bitmap
+    }
 }
