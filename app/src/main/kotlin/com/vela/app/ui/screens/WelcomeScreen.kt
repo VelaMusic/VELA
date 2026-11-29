@@ -77,7 +77,7 @@ fun WelcomeScreen(navController: NavController) {
 
     val pages = listOf(
         OnboardingPage(
-            iconRes = R.drawable.launcher_foreground,
+            iconRes = R.drawable.small_icon,
             titleRes = R.string.welcome_title_1,
             descRes = R.string.welcome_desc_1,
         ),
