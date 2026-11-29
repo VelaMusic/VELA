@@ -626,6 +626,15 @@ private fun AodPreviewCard(
                                 .align(Alignment.CenterHorizontally)
                                 .size(previewArtworkSize),
                         )
+                    } else {
+                        Icon(
+                            painter = painterResource(R.drawable.small_icon),
+                            contentDescription = null,
+                            tint = Color.White.copy(alpha = 0.92f),
+                            modifier = Modifier
+                                .align(Alignment.CenterHorizontally)
+                                .size(64.dp),
+                        )
                     }
 
                     Column(

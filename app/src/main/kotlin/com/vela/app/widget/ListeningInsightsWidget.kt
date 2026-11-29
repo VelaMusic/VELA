@@ -66,14 +66,7 @@ private fun ListeningInsightsContent(context: Context) {
     val playbackState = prefs.toWidgetPlaybackState(context)
     val insightsState = prefs.toWidgetInsightsState(context)
 
-    GlanceTheme(
-        colors =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                GlanceTheme.colors
-            } else {
-                VelaWidgetColors.providers
-            },
-    ) {
+    GlanceTheme(colors = VelaWidgetColors.providers) {
         val palette = rememberWidgetPalette(playbackState.dominantColor)
         val size = LocalSize.current
         val compact = size.width < 270.dp || size.height < 180.dp
