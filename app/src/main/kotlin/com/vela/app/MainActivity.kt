@@ -1673,11 +1673,9 @@ class MainActivity : ComponentActivity() {
                                                 } else WindowInsetsSides.Horizontal) + WindowInsetsSides.Top),
                                                 title = {
                                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                                        // App icon: the mascot, shown untinted. It is a
-                                                        // full image, not a glyph — Icon would tint it
-                                                        // and turn it into a solid blob.
+                                                        // Transparent white Vela mascot, shown without a background or tint.
                                                         Image(
-                                                            painter = painterResource(R.drawable.ic_vela_symbol),
+                                                            painter = painterResource(R.drawable.small_icon),
                                                             contentDescription = null,
                                                             modifier = Modifier
                                                                 .size(28.dp)
