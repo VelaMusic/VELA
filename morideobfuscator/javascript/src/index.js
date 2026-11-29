@@ -41,6 +41,7 @@ const FAILURE_KINDS = new Set([
   "LOGIN_REQUIRED",
   "UNAVAILABLE",
   "NO_FORMAT",
+  "URL_REJECTED",
   "PO_TOKEN",
   "DECIPHER",
   "NETWORK",
@@ -417,6 +418,21 @@ function failureMessage(error, fallback = "youtubei.js resolution failed") {
     fallback;
 }
 
+// Single-byte range probe of a deciphered stream URL, using the same headers
+// the player will send. Returns the HTTP status, or 0 when the probe itself
+// could not run. The body is one byte, so the probe costs one small request.
+async function probeStreamUrl(url, headers) {
+  try {
+    const response = await fetch(url, {
+      method: "GET",
+      headers: { ...headers, Range: "bytes=0-0" },
+    });
+    return response.status;
+  } catch (error) {
+    return 0;
+  }
+}
+
 function structuredFailureKind(error) {
   if (!error || typeof error !== "object") return undefined;
   const candidates = [error.kind, error.info?.error_type, error.info?.status, error.status];
@@ -679,6 +695,18 @@ async function resolveWithClient(youtube, request, client, preparedInfo) {
   };
   const userAgent = playbackUserAgent(youtube, client);
   if (userAgent) headers["User-Agent"] = userAgent;
+  // Probe the deciphered URL the way the player will fetch it. When the
+  // PoToken bound to the URL is rejected (HTTP 403), the URL cannot play, so
+  // fail here and let the caller try the next client instead of handing the
+  // player a dead link. Only an explicit 401/403 counts as a rejection: a
+  // probe that fails for any other reason (network, timeout) leaves the URL
+  // untouched so playback still gets its chance.
+  const probeStatus = await probeStreamUrl(parsedUrl.toString(), headers);
+  if (probeStatus === 403 || probeStatus === 401) {
+    const error = new Error(`Stream URL rejected (HTTP ${probeStatus})`);
+    error.kind = "URL_REJECTED";
+    throw error;
+  }
   const audioConfig = info.player_config?.audio_config;
   return {
     url: parsedUrl.toString(),
@@ -759,7 +787,7 @@ async function resolvePrepared(requestJson) {
       value = await resolveWithClient(session, request, client);
     } catch (error) {
       const kind = failureKind(error);
-      if (kind === "NO_FORMAT" && !authenticated) {
+      if ((kind === "NO_FORMAT" || kind === "URL_REJECTED") && !authenticated) {
         value = await resolveWithFormatFallbacks(session, request);
       } else if (kind === "UNAVAILABLE" && error.videoInfo) {
         value = await resolveCatalogReplacement(session, request, error.videoInfo);
