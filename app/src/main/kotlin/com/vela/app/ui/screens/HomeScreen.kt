@@ -141,18 +141,15 @@ fun HomeScreen(
         forgottenFavoritesLazyGridState.scrollToItem(0)
     }
 
-    // Capture M3 Expressive colors from theme outside drawBehind
+    // Capture ambient colors from the theme outside drawWithCache
     val color1 = MaterialTheme.colorScheme.primary
     val color2 = MaterialTheme.colorScheme.secondary
-    val color3 = MaterialTheme.colorScheme.tertiary
-    val color4 = MaterialTheme.colorScheme.primaryContainer
-    val color5 = MaterialTheme.colorScheme.secondaryContainer
     val surfaceColor = MaterialTheme.colorScheme.surface
     
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
-        // M3E Mesh gradient background layer at the top
+        // Lightweight ambient background layer at the top
         if (!disableBlur) {
             Box(
                 modifier = Modifier
@@ -164,91 +161,29 @@ fun HomeScreen(
                         val width = this.size.width
                         val height = this.size.height
 
-                        // Create mesh gradient with 5 color blobs for more variation
-                        // First color blob - top left
-                        val brush1 = Brush.radialGradient(
+                        // Keep the home ambience lightweight: one cached radial wash and one fade.
+                        val ambientBrush = Brush.radialGradient(
                             colors = listOf(
-                                color1.copy(alpha = 0.38f),
-                                color1.copy(alpha = 0.24f),
-                                color1.copy(alpha = 0.14f),
-                                color1.copy(alpha = 0.06f),
-                                Color.Transparent
+                                color1.copy(alpha = 0.30f),
+                                color2.copy(alpha = 0.16f),
+                                Color.Transparent,
                             ),
-                            center = Offset(width * 0.15f, height * 0.1f),
-                            radius = width * 0.55f
+                            center = Offset(width * 0.5f, height * 0.18f),
+                            radius = width * 0.95f,
                         )
 
-                        // Second color blob - top right
-                        val brush2 = Brush.radialGradient(
-                            colors = listOf(
-                                color2.copy(alpha = 0.34f),
-                                color2.copy(alpha = 0.2f),
-                                color2.copy(alpha = 0.11f),
-                                color2.copy(alpha = 0.05f),
-                                Color.Transparent
-                            ),
-                            center = Offset(width * 0.85f, height * 0.2f),
-                            radius = width * 0.65f
-                        )
-
-                        // Third color blob - middle left
-                        val brush3 = Brush.radialGradient(
-                            colors = listOf(
-                                color3.copy(alpha = 0.3f),
-                                color3.copy(alpha = 0.17f),
-                                color3.copy(alpha = 0.09f),
-                                color3.copy(alpha = 0.04f),
-                                Color.Transparent
-                            ),
-                            center = Offset(width * 0.3f, height * 0.45f),
-                            radius = width * 0.6f
-                        )
-
-                        // Fourth color blob - middle right
-                        val brush4 = Brush.radialGradient(
-                            colors = listOf(
-                                color4.copy(alpha = 0.26f),
-                                color4.copy(alpha = 0.14f),
-                                color4.copy(alpha = 0.08f),
-                                color4.copy(alpha = 0.03f),
-                                Color.Transparent
-                            ),
-                            center = Offset(width * 0.7f, height * 0.5f),
-                            radius = width * 0.7f
-                        )
-
-                        // Fifth color blob - bottom center (helps with smooth fade)
-                        val brush5 = Brush.radialGradient(
-                            colors = listOf(
-                                color5.copy(alpha = 0.22f),
-                                color5.copy(alpha = 0.12f),
-                                color5.copy(alpha = 0.06f),
-                                color5.copy(alpha = 0.02f),
-                                Color.Transparent
-                            ),
-                            center = Offset(width * 0.5f, height * 0.75f),
-                            radius = width * 0.8f
-                        )
-
-                        // Add a final vertical gradient overlay to ensure smooth bottom fade
                         val overlayBrush = Brush.verticalGradient(
                             colors = listOf(
                                 Color.Transparent,
-                                Color.Transparent,
-                                surfaceColor.copy(alpha = 0.22f),
-                                surfaceColor.copy(alpha = 0.55f),
-                                surfaceColor
+                                surfaceColor.copy(alpha = 0.28f),
+                                surfaceColor,
                             ),
-                            startY = height * 0.4f,
-                            endY = height
+                            startY = height * 0.38f,
+                            endY = height,
                         )
 
                         onDrawBehind {
-                            drawRect(brush = brush1)
-                            drawRect(brush = brush2)
-                            drawRect(brush = brush3)
-                            drawRect(brush = brush4)
-                            drawRect(brush = brush5)
+                            drawRect(brush = ambientBrush)
                             drawRect(brush = overlayBrush)
                         }
                     }
@@ -288,7 +223,6 @@ fun HomeScreen(
                                 chips = homePage?.chips.orEmpty(),
                                 selectedChip = selectedChip,
                                 onChipSelected = { viewModel.toggleChip(it) },
-                                modifier = Modifier.animateItem(),
                             )
                         }
                     }
@@ -298,7 +232,6 @@ fun HomeScreen(
                     item {
                         NavigationTitle(
                             title = stringResource(R.string.quick_picks),
-                            modifier = Modifier.animateItem()
                         )
                     }
                 */
@@ -321,14 +254,13 @@ fun HomeScreen(
                 }
 
                 speedDialItems.takeIf { it.isNotEmpty() }?.let { items ->
-                    item {
+                    item(key = "home_speed_dial_title", contentType = "section_title") {
                         NavigationTitle(
                             title = stringResource(R.string.speed_dial),
-                            modifier = Modifier.animateItem()
                         )
                     }
 
-                    item {
+                    item(key = "home_speed_dial", contentType = "speed_dial") {
                         SpeedDialSection(
                             speedDialItems = items,
                             mediaMetadata = mediaMetadata,
@@ -343,14 +275,11 @@ fun HomeScreen(
                 }
 
                 keepListening?.takeIf { it.isNotEmpty() }?.let { items ->
-                    item {
-                        NavigationTitle(
-                            title = stringResource(R.string.keep_listening),
-                            modifier = Modifier.animateItem()
-                        )
+                    item(key = "home_keep_listening_title", contentType = "section_title") {
+                        NavigationTitle(title = stringResource(R.string.keep_listening))
                     }
 
-                    item {
+                    item(key = "home_keep_listening", contentType = "keep_listening") {
                         KeepListeningSection(
                             keepListening = items,
                             mediaMetadata = mediaMetadata,
@@ -378,14 +307,11 @@ fun HomeScreen(
                 )
 
                 forgottenFavorites?.takeIf { it.isNotEmpty() }?.let { favorites ->
-                    item {
-                        NavigationTitle(
-                            title = stringResource(R.string.forgotten_favorites),
-                            modifier = Modifier.animateItem()
-                        )
+                    item(key = "home_forgotten_favorites_title", contentType = "section_title") {
+                        NavigationTitle(title = stringResource(R.string.forgotten_favorites))
                     }
 
-                    item {
+                    item(key = "home_forgotten_favorites", contentType = "forgotten_favorites") {
                         ForgottenFavoritesSection(
                             forgottenFavorites = favorites,
                             mediaMetadata = mediaMetadata,
@@ -412,16 +338,15 @@ fun HomeScreen(
                     scope = scope
                 )
 
-                homePage?.sections?.forEach { section ->
-                    item {
+                homePage?.sections?.forEachIndexed { index, section ->
+                    item(key = "home_page_title_$index", contentType = "home_section_title") {
                         HomePageSectionTitle(
                             section = section,
                             navController = navController,
-                            modifier = Modifier.animateItem()
                         )
                     }
 
-                    item {
+                    item(key = "home_page_content_$index", contentType = "home_section_content") {
                         HomePageSectionContent(
                             section = section,
                             mediaMetadata = mediaMetadata,
@@ -436,8 +361,8 @@ fun HomeScreen(
                 }
 
                 if (isLoading || homePage?.continuation != null && homePage?.sections?.isNotEmpty() == true) {
-                    item {
-                        HomeLoadingShimmer(modifier = Modifier.animateItem())
+                    item(key = "home_loading_shimmer", contentType = "loading_shimmer") {
+                        HomeLoadingShimmer()
                     }
                 }
                 }

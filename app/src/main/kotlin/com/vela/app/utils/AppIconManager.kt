@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import com.vela.app.R
 import com.vela.app.constants.AppIcon
 import com.vela.app.constants.AppIconKey
+import androidx.datastore.preferences.core.edit
 import kotlinx.coroutines.flow.first
 
 /**
@@ -79,8 +80,14 @@ object AppIconManager {
     /** Re-applies the stored icon choice (L1 when nothing is stored yet). */
     suspend fun syncIconFromPreference(context: Context) {
         val stored = context.dataStore.data.first()[AppIconKey]
-        val icon =
-            stored?.let { runCatching { AppIcon.valueOf(it) }.getOrNull() } ?: AppIcon.L1
+        val savedIcon = stored?.let { runCatching { AppIcon.valueOf(it) }.getOrNull() }
+        // Legacy is no longer offered in Settings; migrate existing installs to the current default.
+        val icon = savedIcon?.takeUnless { it == AppIcon.LEGACY } ?: AppIcon.L1
+        if (savedIcon != icon) {
+            context.dataStore.edit { preferences ->
+                preferences[AppIconKey] = icon.name
+            }
+        }
         setAppIcon(context, icon)
     }
 }
