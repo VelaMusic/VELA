@@ -224,6 +224,8 @@ fun AppearanceSettings(
             AppIconKey,
             defaultValue = AppIcon.L1,
         )
+    val displayedAppIcon = appIcon.takeUnless { it == AppIcon.LEGACY } ?: AppIcon.L1
+    val availableAppIcons = remember { listOf(AppIcon.L1, AppIcon.L2, AppIcon.L3, AppIcon.L4) }
     val (customFontUri, onCustomFontUriChange) = rememberPreference(CustomFontUriKey, defaultValue = "")
     val (customFontName, onCustomFontNameChange) = rememberPreference(CustomFontNameKey, defaultValue = "")
     val (defaultOpenTab, onDefaultOpenTabChange) =
@@ -609,7 +611,7 @@ fun AppearanceSettings(
                     description = stringResource(R.string.app_icon_desc),
                     icon = {
                         Image(
-                            painter = painterResource(AppIconManager.iconRes(appIcon)),
+                            painter = painterResource(AppIconManager.iconRes(displayedAppIcon)),
                             contentDescription = null,
                             modifier = Modifier.size(24.dp).clip(RoundedCornerShape(6.dp)),
                         )
@@ -620,7 +622,7 @@ fun AppearanceSettings(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            AppIcon.entries.forEach { icon ->
+                            availableAppIcons.forEach { icon ->
                                 Column(
                                     modifier = Modifier.weight(1f),
                                     horizontalAlignment = Alignment.CenterHorizontally,
