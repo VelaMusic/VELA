@@ -222,11 +222,12 @@ fun AboutScreen(
                     .heightIn(max = 16.dp)
             )
 
-            // Use the same clean, transparent mascot as the in-app header.
-            Image(
+            // Keep the mascot readable in both themes using the active surface text color.
+            Icon(
                 painter = painterResource(R.drawable.small_icon),
                 contentDescription = stringResource(R.string.app_name),
                 modifier = Modifier.size(160.dp),
+                tint = MaterialTheme.colorScheme.onSurface,
             )
 
             Row(

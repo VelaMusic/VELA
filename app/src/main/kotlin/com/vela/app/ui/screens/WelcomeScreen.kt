@@ -166,10 +166,11 @@ fun WelcomeScreen(navController: NavController) {
                 ) {
                     // Keep the Vela mascot transparent and use its full, correct proportions.
                     if (page == 0) {
-                        Image(
+                        Icon(
                             painter = painterResource(pg.iconRes),
                             contentDescription = null,
                             modifier = Modifier.size(112.dp),
+                            tint = MaterialTheme.colorScheme.onSurface,
                         )
                     } else {
                         Icon(
