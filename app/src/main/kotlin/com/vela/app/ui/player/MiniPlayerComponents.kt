@@ -371,10 +371,11 @@ private fun MiniPlayerArtwork(
                     modifier = Modifier.fillMaxSize()
                 )
             } else {
-                Image(
-                    painter = painterResource(R.drawable.about_splash),
+                Icon(
+                    painter = painterResource(R.drawable.small_icon),
                     contentDescription = null,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(22.dp),
+                    tint = colors.secondary,
                 )
             }
         }

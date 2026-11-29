@@ -1673,11 +1673,12 @@ class MainActivity : ComponentActivity() {
                                                 } else WindowInsetsSides.Horizontal) + WindowInsetsSides.Top),
                                                 title = {
                                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                                        // Clean transparent mascot, sized to read clearly beside the wordmark.
-                                                        Image(
+                                                        // Theme-aware mascot: dark ink in light theme, light in dark theme.
+                                                        Icon(
                                                             painter = painterResource(R.drawable.small_icon),
                                                             contentDescription = null,
-                                                            modifier = Modifier.size(36.dp)
+                                                            modifier = Modifier.size(36.dp),
+                                                            tint = MaterialTheme.colorScheme.onSurface,
                                                         )
                                                         Spacer(Modifier.width(8.dp))
                                                         Text(
