@@ -357,50 +357,24 @@ private fun WelcomePage(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SunnyIdentityPanel(
     iconResId: Int,
     modifier: Modifier = Modifier,
 ) {
+    // Keep the mascot itself on a transparent canvas: no Sunny badge,
+    // tinted surface, shadow, or glow behind the logo.
     Box(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .heightIn(min = 260.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 260.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Surface(
-            modifier =
-                Modifier
-                    .fillMaxWidth(0.80f)
-                    .aspectRatio(1f),
-            shape = MaterialShapes.Sunny.toShape(0),
-            color = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            tonalElevation = 2.dp,
-            shadowElevation = 1.dp,
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                // The mascot is a full image, not a glyph: render it untinted
-                // so it stays white on the blue panel. Icon would tint it dark
-                // and turn it into a solid blob. Other pages use vector glyphs
-                // that need the tint, so they keep Icon.
-                if (iconResId == R.drawable.ic_vela_symbol) {
-                    Image(
-                        painter = painterResource(iconResId),
-                        contentDescription = null,
-                        modifier = Modifier.size(170.dp),
-                    )
-                } else {
-                    Icon(
-                        painter = painterResource(iconResId),
-                        contentDescription = null,
-                        modifier = Modifier.size(170.dp),
-                    )
-                }
-            }
-        }
+        Image(
+            painter = painterResource(iconResId),
+            contentDescription = null,
+            modifier = Modifier.size(170.dp),
+        )
     }
 }
 
