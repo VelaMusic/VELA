@@ -214,7 +214,6 @@ fun QuickPicksSection(
                 AsyncImage(
                     model = ImageRequest.Builder(LocalContext.current)
                         .data(song.song.thumbnailUrl)
-                        .crossfade(true)
                         .build(),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
@@ -921,7 +920,8 @@ fun HomePageSectionContent(
     ) {
         items(
             items = section.items,
-            key = { it.id }
+            key = { it.id },
+            contentType = { "home_feed_item" },
         ) { item ->
             YouTubeGridItemWrapper(
                 item = item,
