@@ -1231,60 +1231,58 @@ private fun AnimatedWordV2(
     val filledAlpha = if (isBackground) 0.75f else 1f
     val edgeWidth = fillTransitionWidth.coerceIn(2f, 24f)
 
-    Box(
+    val dimmedColor = textColor.copy(alpha = baseAlpha)
+    val activeColor = textColor.copy(alpha = filledAlpha)
+    val fadeStart = when {
+        progress <= 0f -> 0f
+        progress >= 1f -> 1f
+        else -> (progress - 0.05f).coerceAtLeast(0f)
+    }
+    val fadeEnd = when {
+        progress <= 0f -> 0f
+        progress >= 1f -> 1f
+        else -> (progress + 0.05f).coerceAtMost(1f)
+    }
+    val colorStops = if (isRtl) {
+        arrayOf(
+            0f to dimmedColor,
+            (1f - fadeEnd).coerceIn(0f, 1f) to activeColor,
+            (1f - fadeStart).coerceIn(0f, 1f) to activeColor,
+            1f to dimmedColor,
+        )
+    } else {
+        arrayOf(
+            0f to activeColor,
+            fadeStart to activeColor,
+            fadeEnd to dimmedColor,
+            1f to dimmedColor,
+        )
+    }
+
+    Text(
+        text = word.text,
+        style = MaterialTheme.typography.headlineMedium.copy(
+            fontSize = renderedFontSize.sp,
+            fontWeight = fontWeight,
+            lineHeight = (renderedFontSize * 1.35f).sp,
+            fontFamily = lyricsFontFamily ?: MaterialTheme.typography.headlineMedium.fontFamily,
+            brush = Brush.horizontalGradient(colorStops = colorStops),
+            shadow = if (glowAlpha > 0f) {
+                Shadow(
+                    color = textColor.copy(alpha = glowAlpha),
+                    offset = Offset.Zero,
+                    blurRadius = glowRadius.coerceAtLeast(1f),
+                )
+            } else null,
+        ),
+        color = textColor,
         modifier = Modifier.graphicsLayer {
             translationY = floatOffset * density
             scaleX = scale
             scaleY = scale
             clip = false
         },
-    ) {
-        Text(
-            text = word.text,
-            style = MaterialTheme.typography.headlineMedium.copy(
-                fontSize = renderedFontSize.sp,
-                fontWeight = fontWeight,
-                lineHeight = (renderedFontSize * 1.35f).sp,
-                fontFamily = lyricsFontFamily ?: MaterialTheme.typography.headlineMedium.fontFamily,
-            ),
-            color = textColor.copy(alpha = baseAlpha),
-        )
-
-        if (progress > 0f) {
-            Text(
-                text = word.text,
-                style = MaterialTheme.typography.headlineMedium.copy(
-                    fontSize = renderedFontSize.sp,
-                    fontWeight = fontWeight,
-                    lineHeight = (renderedFontSize * 1.35f).sp,
-                    fontFamily = lyricsFontFamily ?: MaterialTheme.typography.headlineMedium.fontFamily,
-                    shadow = if (glowAlpha > 0f) {
-                        Shadow(
-                            color = textColor.copy(alpha = glowAlpha),
-                            offset = Offset.Zero,
-                            blurRadius = glowRadius.coerceAtLeast(1f),
-                        )
-                    } else null,
-                ),
-                color = textColor.copy(alpha = filledAlpha),
-                modifier = Modifier.drawWithContent {
-                    drawContent()
-                    if (isWordActive && !isWordComplete) {
-                        val edge = edgeWidth.dp.toPx()
-                        val center = (size.width + edge * 2f) * progress - edge
-                        drawRect(
-                            brush = Brush.horizontalGradient(
-                                colors = listOf(Color.Black, Color.Transparent),
-                                startX = center - edge,
-                                endX = center + edge,
-                            ),
-                            blendMode = BlendMode.DstIn,
-                        )
-                    }
-                },
-            )
-        }
-    }
+    )
 }
 
 
