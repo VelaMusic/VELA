@@ -140,8 +140,6 @@ import com.vela.app.constants.PauseListenHistoryKey
 import com.vela.app.constants.PauseOnDeviceMuteKey
 import com.vela.app.constants.PermanentShuffleKey
 import com.vela.app.constants.PersistentQueueKey
-import com.vela.app.constants.PlayerStreamClient
-import com.vela.app.constants.PlayerStreamClientKey
 import com.vela.app.constants.PlayerVolumeKey
 import com.vela.app.constants.RepeatModeKey
 import com.vela.app.constants.ShowLyricsKey
@@ -357,11 +355,6 @@ class MusicService :
         this,
         AudioQualityKey,
         com.vela.app.constants.AudioQuality.AUTO
-    )
-    private val preferredStreamClient by enumPreference(
-        this,
-        PlayerStreamClientKey,
-        PlayerStreamClient.ANDROID_VR
     )
     private val playbackUrlCache = ConcurrentHashMap<String, AuthScopedCacheValue>()
     private val remotePlaybackTrackingUrlCache = ConcurrentHashMap<String, String>()
