@@ -1187,142 +1187,102 @@ private fun AnimatedWordV2(
     glowFactor: Float,
     fillTransitionWidth: Float,
 ) {
+    val density = LocalDensity.current.density
+    // Match Epsilon Music's word-by-word treatment: a moving text fill,
+    // a short linear transition, and a restrained glow while the word is sung.
     val wordStartMs = (word.startTime * 1000).toLong()
     val wordEndMs = (word.endTime * 1000).toLong()
     val wordDuration = (wordEndMs - wordStartMs).coerceAtLeast(1L)
+    val isWordComplete = isLinePast || currentPositionMs >= wordEndMs
+    val isWordActive = !isLinePast && currentPositionMs in wordStartMs until wordEndMs
 
-    val isWordComplete = currentPositionMs >= wordEndMs
-    val isWordActive = currentPositionMs in wordStartMs until wordEndMs
-
-    // Perfect linear progress [0..1] that matches individual word timings
-    val progress = when {
+    val targetProgress = when {
         isWordComplete -> 1f
         currentPositionMs <= wordStartMs -> 0f
         else -> ((currentPositionMs - wordStartMs).toFloat() / wordDuration).coerceIn(0f, 1f)
     }
-
-    // ── Bounce and Float animation ──
-    // Subtle scale up peaking halfway through the word. Exact timing sync!
-    val sinProgress = kotlin.math.sin(progress * kotlin.math.PI).toFloat()
-    val wordScale = 1f + (0.015f * bounceFactor * sinProgress)
-    
-    // Float is only applied when the word is actively sung, making it pop from the line.
-    // We use animateFloatAsState so that when it finishes (and drops to 0f), 
-    // it smoothly decays back into place rather than a harsh mathematical snap.
-    val targetFloat = if (isWordActive) -4f * bounceFactor * sinProgress else 0f
-    val floatOffset by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = targetFloat,
+    val progress by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = targetProgress,
         animationSpec = androidx.compose.animation.core.tween(
-            durationMillis = if (isWordActive) 50 else 350,
-            easing = androidx.compose.animation.core.FastOutSlowInEasing
+            durationMillis = 150,
+            easing = androidx.compose.animation.core.LinearEasing,
         ),
-        label = "v2FloatOffset"
+        label = "epsilonWordProgress",
     )
 
-    // ── Glow intensity ──
-    // "lines and words that are done animating shouldnt continue to glow"
-    // Make glow build up faster: reach max intensity at 50% progress
+    val sinProgress = kotlin.math.sin(progress * kotlin.math.PI).toFloat()
+    val scale = 1f + (0.015f * bounceFactor.coerceIn(0f, 2f) * sinProgress)
+    val floatTarget = if (isWordActive) -4f * bounceFactor.coerceIn(0f, 2f) * sinProgress else 0f
+    val floatOffset by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = floatTarget,
+        animationSpec = androidx.compose.animation.core.tween(
+            durationMillis = if (isWordActive) 50 else 300,
+            easing = androidx.compose.animation.core.FastOutSlowInEasing,
+        ),
+        label = "epsilonWordFloat",
+    )
+
     val glowProgress = (progress * 2f).coerceAtMost(1f)
-    val glowAlpha = if (isWordActive) glowProgress * 0.45f * glowFactor else 0f
-    val glowRadius = if (isWordActive) glowProgress * 12f * glowFactor else 0f
+    val glowAlpha = if (isWordActive) glowProgress * 0.45f * glowFactor.coerceIn(0f, 2f) else 0f
+    val glowRadius = if (isWordActive) glowProgress * 12f * glowFactor.coerceIn(0f, 2f) else 0f
+    val renderedFontSize = if (isBackground) fontSize * 0.85f else fontSize
+    val fontWeight = if (isLineActive || isLinePast) FontWeight.ExtraBold else FontWeight.Bold
+    val baseAlpha = if (isBackground) inactiveAlpha * 0.7f else inactiveAlpha
+    val filledAlpha = if (isBackground) 0.75f else 1f
+    val edgeWidth = fillTransitionWidth.coerceIn(2f, 24f)
 
-    val actualFontSize = if (isBackground) fontSize * 0.85f else fontSize
-    val fontWeight = if (isLineActive || isLinePast) FontWeight.ExtraBold else FontWeight.SemiBold
-    val glowPadding = 10.dp
-
-    // ── Two-layer rendering: dim base + liquid fill overlay ──
-    Box(
-        modifier = Modifier
-            .layout { measurable, constraints ->
-                val glowPaddingPx = glowPadding.roundToPx()
-                val looseConstraints = constraints.copy(
-                    minWidth = 0,
-                    maxWidth = Constraints.Infinity,
-                    minHeight = 0,
-                    maxHeight = Constraints.Infinity,
-                )
-                val placeable = measurable.measure(looseConstraints)
-
-                val coreWidth = (placeable.width - glowPaddingPx * 2).coerceAtLeast(0)
-                val coreHeight = (placeable.height - glowPaddingPx * 2).coerceAtLeast(0)
-
-                layout(coreWidth, coreHeight) {
-                    placeable.place(-glowPaddingPx, -glowPaddingPx)
-                }
-            }
-            .graphicsLayer {
-                clip = false
-                translationY = floatOffset * density
-                scaleX = wordScale
-                scaleY = wordScale
-            }
-    ) {
-        // Layer 1: Base text (always dimmed)
-        Text(
-            text = word.text,
-            style = MaterialTheme.typography.headlineMedium.copy(
-                fontSize = actualFontSize.sp,
-                fontWeight = fontWeight,
-                fontStyle = FontStyle.Normal,
-                lineHeight = (actualFontSize * 1.35f).sp,
-                fontFamily = lyricsFontFamily ?: MaterialTheme.typography.headlineMedium.fontFamily,
-            ),
-            color = textColor.copy(alpha = if (isBackground) inactiveAlpha * 0.7f else inactiveAlpha),
-            modifier = Modifier.padding(glowPadding),
-        )
-
-        // Layer 2: Filled overlay with liquid sweep mask + glow
-        if (isWordComplete || isWordActive || isLinePast) {
-            Text(
-                text = word.text,
-                style = MaterialTheme.typography.headlineMedium.copy(
-                    fontSize = actualFontSize.sp,
-                    fontWeight = fontWeight,
-                    fontStyle = FontStyle.Normal,
-                    lineHeight = (actualFontSize * 1.35f).sp,
-                    fontFamily = lyricsFontFamily ?: MaterialTheme.typography.headlineMedium.fontFamily,
-                    shadow = if (glowAlpha > 0f) {
-                        Shadow(
-                            color = textColor.copy(alpha = glowAlpha),
-                            offset = Offset.Zero,
-                            blurRadius = glowRadius.coerceAtLeast(1f),
-                        )
-                    } else null,
-                ),
-                color = textColor.copy(
-                    alpha = if (isBackground) 0.75f else 1f
-                ),
-                modifier = if (isWordActive && !isWordComplete) {
-                    Modifier
-                        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                        .drawWithContent {
-                            drawContent()
-                            val edgeWidth = fillTransitionWidth.dp.toPx()
-                            val center = if (isRtl) {
-                                size.width - ((size.width + edgeWidth * 2) * progress - edgeWidth)
-                            } else {
-                                (size.width + edgeWidth * 2) * progress - edgeWidth
-                            }
-                            drawRect(
-                                brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
-                                    colors = if (isRtl) {
-                                        listOf(Color.Transparent, Color.Black)
-                                    } else {
-                                        listOf(Color.Black, Color.Transparent)
-                                    },
-                                    startX = center - edgeWidth,
-                                    endX = center + edgeWidth,
-                                ),
-                                blendMode = BlendMode.DstIn,
-                            )
-                        }
-                        .padding(glowPadding)
-                } else {
-                    Modifier.padding(glowPadding)
-                }
-            )
-        }
+    val dimmedColor = textColor.copy(alpha = baseAlpha)
+    val activeColor = textColor.copy(alpha = filledAlpha)
+    val fadeStart = when {
+        progress <= 0f -> 0f
+        progress >= 1f -> 1f
+        else -> (progress - 0.05f).coerceAtLeast(0f)
     }
+    val fadeEnd = when {
+        progress <= 0f -> 0f
+        progress >= 1f -> 1f
+        else -> (progress + 0.05f).coerceAtMost(1f)
+    }
+    val colorStops = if (isRtl) {
+        arrayOf(
+            0f to dimmedColor,
+            (1f - fadeEnd).coerceIn(0f, 1f) to activeColor,
+            (1f - fadeStart).coerceIn(0f, 1f) to activeColor,
+            1f to dimmedColor,
+        )
+    } else {
+        arrayOf(
+            0f to activeColor,
+            fadeStart to activeColor,
+            fadeEnd to dimmedColor,
+            1f to dimmedColor,
+        )
+    }
+
+    Text(
+        text = word.text,
+        style = MaterialTheme.typography.headlineMedium.copy(
+            fontSize = renderedFontSize.sp,
+            fontWeight = fontWeight,
+            lineHeight = (renderedFontSize * 1.35f).sp,
+            fontFamily = lyricsFontFamily ?: MaterialTheme.typography.headlineMedium.fontFamily,
+            brush = Brush.horizontalGradient(colorStops = colorStops),
+            shadow = if (glowAlpha > 0f) {
+                Shadow(
+                    color = textColor.copy(alpha = glowAlpha),
+                    offset = Offset.Zero,
+                    blurRadius = glowRadius.coerceAtLeast(1f),
+                )
+            } else null,
+        ),
+        color = textColor,
+        modifier = Modifier.graphicsLayer {
+            translationY = floatOffset * density
+            scaleX = scale
+            scaleY = scale
+            clip = false
+        },
+    )
 }
 
 
