@@ -275,11 +275,8 @@ fun HomeScreen(
                 }
 
                 keepListening?.takeIf { it.isNotEmpty() }?.let { items ->
-                    item {
-                        NavigationTitle(
-                            title = stringResource(R.string.keep_listening),
-                            modifier = Modifier.animateItem()
-                        )
+                    item(key = "home_keep_listening_title", contentType = "section_title") {
+                        NavigationTitle(title = stringResource(R.string.keep_listening))
                     }
 
                     item(key = "home_keep_listening", contentType = "keep_listening") {
@@ -310,11 +307,8 @@ fun HomeScreen(
                 )
 
                 forgottenFavorites?.takeIf { it.isNotEmpty() }?.let { favorites ->
-                    item {
-                        NavigationTitle(
-                            title = stringResource(R.string.forgotten_favorites),
-                            modifier = Modifier.animateItem()
-                        )
+                    item(key = "home_forgotten_favorites_title", contentType = "section_title") {
+                        NavigationTitle(title = stringResource(R.string.forgotten_favorites))
                     }
 
                     item(key = "home_forgotten_favorites", contentType = "forgotten_favorites") {
@@ -344,16 +338,15 @@ fun HomeScreen(
                     scope = scope
                 )
 
-                homePage?.sections?.forEach { section ->
-                    item {
+                homePage?.sections?.forEachIndexed { index, section ->
+                    item(key = "home_page_title_$index", contentType = "home_section_title") {
                         HomePageSectionTitle(
                             section = section,
                             navController = navController,
-                            modifier = Modifier.animateItem()
                         )
                     }
 
-                    item {
+                    item(key = "home_page_content_$index", contentType = "home_section_content") {
                         HomePageSectionContent(
                             section = section,
                             mediaMetadata = mediaMetadata,
@@ -368,8 +361,8 @@ fun HomeScreen(
                 }
 
                 if (isLoading || homePage?.continuation != null && homePage?.sections?.isNotEmpty() == true) {
-                    item {
-                        HomeLoadingShimmer(modifier = Modifier.animateItem())
+                    item(key = "home_loading_shimmer", contentType = "loading_shimmer") {
+                        HomeLoadingShimmer()
                     }
                 }
                 }
