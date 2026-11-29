@@ -529,11 +529,11 @@ fun Thumbnail(
                                                 .background(MaterialTheme.colorScheme.surfaceVariant),
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            Icon(
+                                            Image(
                                                 painter = painterResource(R.drawable.small_icon),
-                                                contentDescription = stringResource(R.string.hide_player_thumbnail),
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                modifier = Modifier.size(120.dp)
+                                                contentDescription = stringResource(R.string.app_name),
+                                                contentScale = ContentScale.Fit,
+                                                modifier = Modifier.size(128.dp),
                                             )
                                         }
                                     } else {
