@@ -102,29 +102,21 @@ internal fun Preferences.toWidgetPlaybackState(context: Context): WidgetPlayback
 
 @Composable
 internal fun rememberWidgetPalette(dominantColor: Int?): WidgetPalette {
-    // Keep every Vela widget anchored to the same dark, violet-accented design system.
-    // Album artwork remains the visual focus; it no longer recolors the entire widget.
-    val accent = Color(0xFFBDA5FF)
-    val surface = Color(0xFF17151F)
-    val onSurface = Color(0xFFF5F1FC)
-    val secondary = Color(0xFF302A3D)
-    val onSecondary = Color(0xFFE9E0F7)
-    val progressTrack = Color(0xFF51485F)
-
-    return remember(dominantColor) {
-        WidgetPalette(
-            surface = ColorProvider(surface),
-            onSurface = ColorProvider(onSurface),
-            onSurfaceVariant = ColorProvider(Color(0xFFBDB4CC)),
-            primaryContainer = ColorProvider(Color(0xFF594681)),
-            onPrimaryContainer = ColorProvider(Color(0xFFFFFAFF)),
-            secondaryContainer = ColorProvider(secondary),
-            onSecondaryContainer = ColorProvider(onSecondary),
-            progress = ColorProvider(accent),
-            progressTrack = ColorProvider(progressTrack),
-            artworkFallback = ColorProvider(secondary),
-        )
-    }
+    // Match Epsilon Music's Material You widget language: tonal surfaces,
+    // purple primary controls, readable on-surface text, and a neutral progress track.
+    // Artwork remains the focal point and never recolors the whole widget.
+    return WidgetPalette(
+        surface = GlanceTheme.colors.secondaryContainer,
+        onSurface = GlanceTheme.colors.onSecondaryContainer,
+        onSurfaceVariant = GlanceTheme.colors.onSurfaceVariant,
+        primaryContainer = GlanceTheme.colors.primaryContainer,
+        onPrimaryContainer = GlanceTheme.colors.onPrimaryContainer,
+        secondaryContainer = GlanceTheme.colors.secondaryContainer,
+        onSecondaryContainer = GlanceTheme.colors.onSecondaryContainer,
+        progress = GlanceTheme.colors.primary,
+        progressTrack = GlanceTheme.colors.surfaceVariant,
+        artworkFallback = GlanceTheme.colors.secondaryContainer,
+    )
 }
 
 @Composable
@@ -215,34 +207,36 @@ internal fun skipNextAction(): Action = actionRunCallback<SkipNextAction>()
 internal fun skipPreviousAction(): Action = actionRunCallback<SkipPrevAction>()
 
 internal object VelaWidgetColors {
+    // Epsilon Music-inspired Material 3 palette, with separate light and dark
+    // schemes so widgets follow the device's appearance setting.
     val providers = ColorProviders(
         light = lightColorScheme(
-            primary = Color(0xFF6E50A5),
+            primary = Color(0xFF6750A4),
             onPrimary = Color(0xFFFFFFFF),
-            primaryContainer = Color(0xFFE9DDFF),
-            onPrimaryContainer = Color(0xFF281447),
-            secondary = Color(0xFF625875),
+            primaryContainer = Color(0xFFD0BCFF),
+            onPrimaryContainer = Color(0xFF21005D),
+            secondary = Color(0xFF625B71),
             onSecondary = Color(0xFFFFFFFF),
-            secondaryContainer = Color(0xFFE9E1F4),
-            onSecondaryContainer = Color(0xFF292333),
-            surface = Color(0xFFFAF7FF),
-            onSurface = Color(0xFF1D1925),
-            onSurfaceVariant = Color(0xFF655D70),
-            surfaceVariant = Color(0xFFE8E0F0),
+            secondaryContainer = Color(0xFFEADDFF),
+            onSecondaryContainer = Color(0xFF21005D),
+            surface = Color(0xFFFFFBFE),
+            onSurface = Color(0xFF1D1B20),
+            onSurfaceVariant = Color(0xFF49454F),
+            surfaceVariant = Color(0xFFCAC4D0),
         ),
         dark = darkColorScheme(
-            primary = Color(0xFFBDA5FF),
-            onPrimary = Color(0xFF281447),
-            primaryContainer = Color(0xFF594681),
-            onPrimaryContainer = Color(0xFFFFFAFF),
-            secondary = Color(0xFFD0C2E8),
-            onSecondary = Color(0xFF302A3D),
-            secondaryContainer = Color(0xFF302A3D),
-            onSecondaryContainer = Color(0xFFE9E0F7),
-            surface = Color(0xFF17151F),
-            onSurface = Color(0xFFF5F1FC),
-            onSurfaceVariant = Color(0xFFBDB4CC),
-            surfaceVariant = Color(0xFF51485F),
+            primary = Color(0xFFD0BCFF),
+            onPrimary = Color(0xFF381E72),
+            primaryContainer = Color(0xFF4F378B),
+            onPrimaryContainer = Color(0xFFEADDFF),
+            secondary = Color(0xFFCCC2DC),
+            onSecondary = Color(0xFF332D41),
+            secondaryContainer = Color(0xFF4A4458),
+            onSecondaryContainer = Color(0xFFE6E0E9),
+            surface = Color(0xFF141218),
+            onSurface = Color(0xFFE6E0E9),
+            onSurfaceVariant = Color(0xFFCAC4D0),
+            surfaceVariant = Color(0xFF49454F),
         ),
     )
 }

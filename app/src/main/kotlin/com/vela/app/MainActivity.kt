@@ -1674,25 +1674,15 @@ class MainActivity : ComponentActivity() {
                                                     WindowInsetsSides.Right
                                                 } else WindowInsetsSides.Horizontal) + WindowInsetsSides.Top),
                                                 title = {
-                                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                                        // Theme-aware mascot: dark ink in light theme, light in dark theme.
-                                                        Icon(
-                                                            painter = painterResource(R.drawable.small_icon),
-                                                            contentDescription = null,
-                                                            modifier = Modifier.size(36.dp),
-                                                            tint = MaterialTheme.colorScheme.onSurface,
-                                                        )
-                                                        Spacer(Modifier.width(8.dp))
-                                                        Text(
-                                                            text = "VELA",
-                                                            style = MaterialTheme.typography.titleLarge.copy(
-                                                                fontWeight = FontWeight.Bold,
-                                                                fontSize = 24.sp,
-                                                            ),
-                                                            maxLines = 1,
-                                                            overflow = TextOverflow.Ellipsis
-                                                        )
-                                                    }
+                                                    Text(
+                                                        text = "VELA",
+                                                        style = MaterialTheme.typography.titleLarge.copy(
+                                                            fontWeight = FontWeight.Bold,
+                                                            fontSize = 24.sp,
+                                                        ),
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis
+                                                    )
                                                 },
                                                 actions = {
                                                     // Ported from ArchiveTune: one overflow menu (⋮) instead of
