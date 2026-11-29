@@ -1139,7 +1139,6 @@ fun AccountPlaylistsTitle(
                         .data(accountImageUrl)
                         .diskCachePolicy(CachePolicy.ENABLED)
                         .diskCacheKey(accountImageUrl)
-                        .crossfade(true)
                         .build(),
                     placeholder = painterResource(id = R.drawable.person),
                     error = painterResource(id = R.drawable.person),
