@@ -105,20 +105,18 @@ internal fun rememberWidgetPalette(dominantColor: Int?): WidgetPalette {
     // Match Epsilon Music's Material You widget language: tonal surfaces,
     // purple primary controls, readable on-surface text, and a neutral progress track.
     // Artwork remains the focal point and never recolors the whole widget.
-    return remember {
-        WidgetPalette(
-            surface = GlanceTheme.colors.secondaryContainer,
-            onSurface = GlanceTheme.colors.onSecondaryContainer,
-            onSurfaceVariant = GlanceTheme.colors.onSurfaceVariant,
-            primaryContainer = GlanceTheme.colors.primaryContainer,
-            onPrimaryContainer = GlanceTheme.colors.onPrimaryContainer,
-            secondaryContainer = GlanceTheme.colors.secondaryContainer,
-            onSecondaryContainer = GlanceTheme.colors.onSecondaryContainer,
-            progress = GlanceTheme.colors.primary,
-            progressTrack = GlanceTheme.colors.surfaceVariant,
-            artworkFallback = GlanceTheme.colors.secondaryContainer,
-        )
-    }
+    return WidgetPalette(
+        surface = GlanceTheme.colors.secondaryContainer,
+        onSurface = GlanceTheme.colors.onSecondaryContainer,
+        onSurfaceVariant = GlanceTheme.colors.onSurfaceVariant,
+        primaryContainer = GlanceTheme.colors.primaryContainer,
+        onPrimaryContainer = GlanceTheme.colors.onPrimaryContainer,
+        secondaryContainer = GlanceTheme.colors.secondaryContainer,
+        onSecondaryContainer = GlanceTheme.colors.onSecondaryContainer,
+        progress = GlanceTheme.colors.primary,
+        progressTrack = GlanceTheme.colors.surfaceVariant,
+        artworkFallback = GlanceTheme.colors.secondaryContainer,
+    )
 }
 
 @Composable
