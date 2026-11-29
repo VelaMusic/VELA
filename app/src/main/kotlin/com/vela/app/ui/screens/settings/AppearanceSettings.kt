@@ -66,6 +66,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -74,6 +75,8 @@ import androidx.navigation.NavController
 import com.vela.app.LocalPlayerAwareWindowInsets
 import com.vela.app.R
 import com.vela.app.constants.AppFontPreference
+import com.vela.app.constants.AppIcon
+import com.vela.app.constants.AppIconKey
 import com.vela.app.constants.VelaCanvasKey
 import com.vela.app.constants.BackdropBlurAmountKey
 import com.vela.app.constants.BackdropEnabledKey
@@ -123,6 +126,7 @@ import com.vela.app.ui.component.ThumbnailCornerRadiusSelectorButton
 import com.vela.app.ui.player.StyledPlaybackSlider
 import com.vela.app.ui.theme.CustomFontLoader
 import com.vela.app.ui.utils.backToMain
+import com.vela.app.utils.AppIconManager
 import com.vela.app.utils.isLowRamDevice
 import com.vela.app.utils.rememberEnumPreference
 import com.vela.app.utils.rememberPreference
@@ -214,6 +218,11 @@ fun AppearanceSettings(
         rememberEnumPreference(
             FontPreferenceKey,
             defaultValue = AppFontPreference.DEFAULT,
+        )
+    val (appIcon, onAppIconChange) =
+        rememberEnumPreference(
+            AppIconKey,
+            defaultValue = AppIcon.L1,
         )
     val (customFontUri, onCustomFontUriChange) = rememberPreference(CustomFontUriKey, defaultValue = "")
     val (customFontName, onCustomFontNameChange) = rememberPreference(CustomFontNameKey, defaultValue = "")
@@ -310,6 +319,13 @@ fun AppearanceSettings(
                 if (value == AppFontPreference.CUSTOM && customFontUri.isBlank()) {
                     pickCustomFont()
                 }
+            }
+        }
+    val onAppIconSelected =
+        remember(context, onAppIconChange) {
+            { icon: AppIcon ->
+                onAppIconChange(icon)
+                AppIconManager.setAppIcon(context, icon)
             }
         }
 
@@ -583,6 +599,62 @@ fun AppearanceSettings(
                             enabled = backdropEnabled,
                             modifier = Modifier.fillMaxWidth(),
                         )
+                    },
+                )
+            }
+
+            item {
+                PreferenceEntry(
+                    title = { Text(stringResource(R.string.app_icon)) },
+                    description = stringResource(R.string.app_icon_desc),
+                    icon = {
+                        Image(
+                            painter = painterResource(AppIconManager.iconRes(appIcon)),
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp).clip(RoundedCornerShape(6.dp)),
+                        )
+                    },
+                    content = {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            AppIcon.entries.forEach { icon ->
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                ) {
+                                    Image(
+                                        painter = painterResource(AppIconManager.iconRes(icon)),
+                                        contentDescription = null,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .aspectRatio(1f)
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .border(
+                                                width = if (icon == appIcon) 2.dp else 1.dp,
+                                                color = if (icon == appIcon) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                                                shape = RoundedCornerShape(12.dp),
+                                            )
+                                            .clickable { onAppIconSelected(icon) },
+                                    )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = when (icon) {
+                                            AppIcon.L1 -> stringResource(R.string.app_icon_l1)
+                                            AppIcon.L2 -> stringResource(R.string.app_icon_l2)
+                                            AppIcon.L3 -> stringResource(R.string.app_icon_l3)
+                                            AppIcon.L4 -> stringResource(R.string.app_icon_l4)
+                                            AppIcon.LEGACY -> stringResource(R.string.app_icon_legacy)
+                                        },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (icon == appIcon) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
                     },
                 )
             }

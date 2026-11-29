@@ -1,0 +1,67 @@
+package com.vela.app.utils
+
+import android.content.ComponentName
+import android.content.Context
+import android.content.pm.PackageManager
+import com.vela.app.R
+import com.vela.app.constants.AppIcon
+import com.vela.app.constants.AppIconKey
+import kotlinx.coroutines.flow.first
+
+/**
+ * Switches the launcher icon between the mascot variants (L1-L4) and the
+ * legacy Aurora wave mark, using one activity-alias per icon. The alias that
+ * is enabled owns the MAIN/LAUNCHER intent-filter; MainActivity itself has
+ * no LAUNCHER category, so exactly one alias must stay enabled at all times.
+ */
+object AppIconManager {
+    private fun aliasName(icon: AppIcon): String =
+        when (icon) {
+            AppIcon.L1 -> ".LauncherL1"
+            AppIcon.L2 -> ".LauncherL2"
+            AppIcon.L3 -> ".LauncherL3"
+            AppIcon.L4 -> ".LauncherL4"
+            AppIcon.LEGACY -> ".LauncherLegacy"
+        }
+
+    /** Full-square artwork used for the settings picker thumbnails. */
+    fun iconRes(icon: AppIcon): Int =
+        when (icon) {
+            AppIcon.L1 -> R.mipmap.ic_launcher_l1
+            AppIcon.L2 -> R.mipmap.ic_launcher_l2
+            AppIcon.L3 -> R.mipmap.ic_launcher_l3
+            AppIcon.L4 -> R.mipmap.ic_launcher_l4
+            AppIcon.LEGACY -> R.mipmap.ic_launcher
+        }
+
+    fun currentIcon(context: Context): AppIcon {
+        val pm = context.packageManager
+        return AppIcon.entries.firstOrNull { icon ->
+            pm.getComponentEnabledSetting(ComponentName(context, aliasName(icon))) ==
+                PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+        } ?: AppIcon.L1
+    }
+
+    fun setAppIcon(context: Context, icon: AppIcon) {
+        val pm = context.packageManager
+        for (entry in AppIcon.entries) {
+            pm.setComponentEnabledSetting(
+                ComponentName(context, aliasName(entry)),
+                if (entry == icon) {
+                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                } else {
+                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                },
+                PackageManager.DONT_KILL_APP,
+            )
+        }
+    }
+
+    /** Re-applies the stored icon choice (L1 when nothing is stored yet). */
+    suspend fun syncIconFromPreference(context: Context) {
+        val stored = context.dataStore.data.first()[AppIconKey]
+        val icon =
+            stored?.let { runCatching { AppIcon.valueOf(it) }.getOrNull() } ?: AppIcon.L1
+        setAppIcon(context, icon)
+    }
+}

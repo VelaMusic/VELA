@@ -140,6 +140,16 @@ enum class AppFontPreference {
     CUSTOM,
 }
 
+val AppIconKey = stringPreferencesKey("appIcon")
+
+enum class AppIcon {
+    L1,
+    L2,
+    L3,
+    L4,
+    LEGACY,
+}
+
 enum class PlaylistSuggestionSource {
     PLAYLIST_TITLE,
     PLAYLIST_CONTENT,

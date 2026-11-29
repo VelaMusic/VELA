@@ -288,6 +288,7 @@ import com.vela.app.ui.utils.appBarScrollBehavior
 import com.vela.app.ui.utils.backToMain
 import com.vela.app.ui.utils.resetHeightOffset
 import com.vela.app.utils.SyncUtils
+import com.vela.app.utils.AppIconManager
 import com.vela.app.utils.AppUpdateInstaller
 import com.vela.app.utils.Updater
 import com.vela.app.utils.dataStore
@@ -492,6 +493,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.decorView.layoutDirection = View.LAYOUT_DIRECTION_LTR
         WindowCompat.setDecorFitsSystemWindows(window, false)
+
+        // Re-apply the stored launcher icon (L1 by default) so the enabled
+        // activity-alias always matches Settings -> Appearance -> App icon.
+        lifecycleScope.launch(Dispatchers.IO) {
+            runCatching { AppIconManager.syncIconFromPreference(this@MainActivity) }
+        }
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             val initialLocale = PreferenceStore.get(AppLanguageKey)
