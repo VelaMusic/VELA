@@ -24,14 +24,23 @@ object AppIconManager {
             AppIcon.LEGACY -> ".LauncherLegacy"
         }
 
-    /** Full-square artwork used for the settings picker thumbnails. */
+    /**
+     * Full-square artwork used for the settings picker thumbnails. Must be
+     * the *_foreground PNGs: R.mipmap.ic_launcher_l1 etc. resolve at runtime
+     * (API 26+) to the adaptive-icon XML in mipmap-anydpi-v26, i.e. an
+     * AdaptiveIconDrawable, which Compose's painterResource rejects with
+     * "Only VectorDrawables and rasterized asset types are supported".
+     * The foreground PNGs have no same-named XML, so they always load as
+     * BitmapDrawable. (Launcher/manifest use of @mipmap/ic_launcher_l1 is
+     * unaffected — the launcher wants the adaptive icon.)
+     */
     fun iconRes(icon: AppIcon): Int =
         when (icon) {
-            AppIcon.L1 -> R.mipmap.ic_launcher_l1
-            AppIcon.L2 -> R.mipmap.ic_launcher_l2
-            AppIcon.L3 -> R.mipmap.ic_launcher_l3
-            AppIcon.L4 -> R.mipmap.ic_launcher_l4
-            AppIcon.LEGACY -> R.mipmap.ic_launcher
+            AppIcon.L1 -> R.mipmap.ic_launcher_l1_foreground
+            AppIcon.L2 -> R.mipmap.ic_launcher_l2_foreground
+            AppIcon.L3 -> R.mipmap.ic_launcher_l3_foreground
+            AppIcon.L4 -> R.mipmap.ic_launcher_l4_foreground
+            AppIcon.LEGACY -> R.mipmap.ic_launcher_foreground
         }
 
     fun currentIcon(context: Context): AppIcon {
