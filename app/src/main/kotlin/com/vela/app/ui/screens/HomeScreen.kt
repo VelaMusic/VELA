@@ -141,18 +141,15 @@ fun HomeScreen(
         forgottenFavoritesLazyGridState.scrollToItem(0)
     }
 
-    // Capture M3 Expressive colors from theme outside drawBehind
+    // Capture ambient colors from the theme outside drawWithCache
     val color1 = MaterialTheme.colorScheme.primary
     val color2 = MaterialTheme.colorScheme.secondary
-    val color3 = MaterialTheme.colorScheme.tertiary
-    val color4 = MaterialTheme.colorScheme.primaryContainer
-    val color5 = MaterialTheme.colorScheme.secondaryContainer
     val surfaceColor = MaterialTheme.colorScheme.surface
     
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
-        // M3E Mesh gradient background layer at the top
+        // Lightweight ambient background layer at the top
         if (!disableBlur) {
             Box(
                 modifier = Modifier
@@ -226,7 +223,6 @@ fun HomeScreen(
                                 chips = homePage?.chips.orEmpty(),
                                 selectedChip = selectedChip,
                                 onChipSelected = { viewModel.toggleChip(it) },
-                                modifier = Modifier.animateItem(),
                             )
                         }
                     }
@@ -236,7 +232,6 @@ fun HomeScreen(
                     item {
                         NavigationTitle(
                             title = stringResource(R.string.quick_picks),
-                            modifier = Modifier.animateItem()
                         )
                     }
                 */
@@ -259,14 +254,13 @@ fun HomeScreen(
                 }
 
                 speedDialItems.takeIf { it.isNotEmpty() }?.let { items ->
-                    item {
+                    item(key = "home_speed_dial_title", contentType = "section_title") {
                         NavigationTitle(
                             title = stringResource(R.string.speed_dial),
-                            modifier = Modifier.animateItem()
                         )
                     }
 
-                    item {
+                    item(key = "home_speed_dial", contentType = "speed_dial") {
                         SpeedDialSection(
                             speedDialItems = items,
                             mediaMetadata = mediaMetadata,
@@ -288,7 +282,7 @@ fun HomeScreen(
                         )
                     }
 
-                    item {
+                    item(key = "home_keep_listening", contentType = "keep_listening") {
                         KeepListeningSection(
                             keepListening = items,
                             mediaMetadata = mediaMetadata,
@@ -323,7 +317,7 @@ fun HomeScreen(
                         )
                     }
 
-                    item {
+                    item(key = "home_forgotten_favorites", contentType = "forgotten_favorites") {
                         ForgottenFavoritesSection(
                             forgottenFavorites = favorites,
                             mediaMetadata = mediaMetadata,
