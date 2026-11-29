@@ -35,6 +35,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.async
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.supervisorScope
 import java.util.concurrent.ConcurrentHashMap
@@ -65,7 +67,8 @@ constructor(
 
     private val cache = LruCache<String, List<LyricsResult>>(MAX_CACHE_SIZE)
     private val singleLyricsCache = LruCache<String, String>(MAX_CACHE_SIZE)
-    private val inFlight = ConcurrentHashMap<String, kotlinx.coroutines.Deferred<List<LyricsResult>>>()
+    private val inFlight = ConcurrentHashMap<String, Deferred<String>>()
+    private val fetchScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var currentLyricsJob: Job? = null
 
     suspend fun getLyrics(mediaMetadata: MediaMetadata, preferredProviderOnly: Boolean = false): String {
@@ -94,13 +97,25 @@ constructor(
             return LYRICS_NOT_FOUND
         }
 
-        val ordered = orderedProviders().filter { it.isEnabled(context) }
-        val providers = if (preferredProviderOnly) ordered.take(1) else ordered
-        val lyrics = fetchPriorityLyrics(providers, mediaMetadata)
+        // Share one network lookup between the player, lyrics screen and preload path.
+        // A cancelled UI collector must not cancel the request another consumer is awaiting.
+        val requestKey = "$cacheKey|preferredOnly=$preferredProviderOnly"
+        val created = fetchScope.async(start = CoroutineStart.LAZY) {
+            val ordered = orderedProviders().filter { it.isEnabled(context) }
+            val providers = if (preferredProviderOnly) ordered.take(1) else ordered
+            fetchPriorityLyrics(providers, mediaMetadata)
+        }
+        val existing = inFlight.putIfAbsent(requestKey, created)
+        val shared = existing ?: created.also {
+            it.invokeOnCompletion { inFlight.remove(requestKey, created) }
+            it.start()
+        }
+        if (existing != null) created.cancel()
+
+        val lyrics = shared.await()
         if (isMeaningfulLyrics(lyrics)) {
             singleLyricsCache.put(cacheKey, lyrics)
         }
-
         return lyrics
     }
 
@@ -255,27 +270,30 @@ constructor(
         mediaMetadata: MediaMetadata,
         artist: String,
     ): String? {
-        return try {
-            provider.getLyrics(
-                mediaMetadata.id,
-                mediaMetadata.title,
-                artist,
-                mediaMetadata.album?.title,
-                mediaMetadata.duration,
-            ).fold(
-                onSuccess = { lyrics ->
-                    lyrics.takeIf(::isMeaningfulLyrics)
-                },
-                onFailure = {
-                    reportException(it)
-                    null
-                },
-            )
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            reportException(e)
-            null
+        return withTimeoutOrNull(PROVIDER_TIMEOUT_MS) {
+            try {
+                provider.getLyrics(
+                    mediaMetadata.id,
+                    mediaMetadata.title,
+                    artist,
+                    mediaMetadata.album?.title,
+                    mediaMetadata.duration,
+                ).fold(
+                    onSuccess = { lyrics ->
+                        lyrics.takeIf(::isMeaningfulLyrics)
+                    },
+                    onFailure = {
+                        if (it is CancellationException) throw it
+                        reportException(it)
+                        null
+                    },
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                reportException(e)
+                null
+            }
         }
     }
 
@@ -347,6 +365,7 @@ constructor(
 
     companion object {
         private const val MAX_CACHE_SIZE = 16
+        private const val PROVIDER_TIMEOUT_MS = 5_000L
         private val TIMESTAMP_REGEX = Regex("""\[[0-9]{1,2}:[0-9]{2}(?:\.[0-9]{1,3})?]""")
         private val INVISIBLE_CHARS_REGEX = Regex("""[\u200B\u200C\u200D\u2060\u00AD]""")
     }
