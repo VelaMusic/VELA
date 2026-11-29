@@ -222,14 +222,11 @@ fun AboutScreen(
                     .heightIn(max = 16.dp)
             )
 
+            // Use the same clean, transparent mascot as the in-app header.
             Image(
-                painter = painterResource(R.drawable.about_splash),
-                contentDescription = null,
-                modifier = Modifier
-                    .size(160.dp)
-                    .clip(CircleShape)
-                    .background(Color.Black)
-                    .clickable { },
+                painter = painterResource(R.drawable.small_icon),
+                contentDescription = stringResource(R.string.app_name),
+                modifier = Modifier.size(160.dp),
             )
 
             Row(
