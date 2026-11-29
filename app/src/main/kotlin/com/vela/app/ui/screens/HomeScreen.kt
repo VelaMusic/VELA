@@ -164,91 +164,29 @@ fun HomeScreen(
                         val width = this.size.width
                         val height = this.size.height
 
-                        // Create mesh gradient with 5 color blobs for more variation
-                        // First color blob - top left
-                        val brush1 = Brush.radialGradient(
+                        // Keep the home ambience lightweight: one cached radial wash and one fade.
+                        val ambientBrush = Brush.radialGradient(
                             colors = listOf(
-                                color1.copy(alpha = 0.38f),
-                                color1.copy(alpha = 0.24f),
-                                color1.copy(alpha = 0.14f),
-                                color1.copy(alpha = 0.06f),
-                                Color.Transparent
+                                color1.copy(alpha = 0.30f),
+                                color2.copy(alpha = 0.16f),
+                                Color.Transparent,
                             ),
-                            center = Offset(width * 0.15f, height * 0.1f),
-                            radius = width * 0.55f
+                            center = Offset(width * 0.5f, height * 0.18f),
+                            radius = width * 0.95f,
                         )
 
-                        // Second color blob - top right
-                        val brush2 = Brush.radialGradient(
-                            colors = listOf(
-                                color2.copy(alpha = 0.34f),
-                                color2.copy(alpha = 0.2f),
-                                color2.copy(alpha = 0.11f),
-                                color2.copy(alpha = 0.05f),
-                                Color.Transparent
-                            ),
-                            center = Offset(width * 0.85f, height * 0.2f),
-                            radius = width * 0.65f
-                        )
-
-                        // Third color blob - middle left
-                        val brush3 = Brush.radialGradient(
-                            colors = listOf(
-                                color3.copy(alpha = 0.3f),
-                                color3.copy(alpha = 0.17f),
-                                color3.copy(alpha = 0.09f),
-                                color3.copy(alpha = 0.04f),
-                                Color.Transparent
-                            ),
-                            center = Offset(width * 0.3f, height * 0.45f),
-                            radius = width * 0.6f
-                        )
-
-                        // Fourth color blob - middle right
-                        val brush4 = Brush.radialGradient(
-                            colors = listOf(
-                                color4.copy(alpha = 0.26f),
-                                color4.copy(alpha = 0.14f),
-                                color4.copy(alpha = 0.08f),
-                                color4.copy(alpha = 0.03f),
-                                Color.Transparent
-                            ),
-                            center = Offset(width * 0.7f, height * 0.5f),
-                            radius = width * 0.7f
-                        )
-
-                        // Fifth color blob - bottom center (helps with smooth fade)
-                        val brush5 = Brush.radialGradient(
-                            colors = listOf(
-                                color5.copy(alpha = 0.22f),
-                                color5.copy(alpha = 0.12f),
-                                color5.copy(alpha = 0.06f),
-                                color5.copy(alpha = 0.02f),
-                                Color.Transparent
-                            ),
-                            center = Offset(width * 0.5f, height * 0.75f),
-                            radius = width * 0.8f
-                        )
-
-                        // Add a final vertical gradient overlay to ensure smooth bottom fade
                         val overlayBrush = Brush.verticalGradient(
                             colors = listOf(
                                 Color.Transparent,
-                                Color.Transparent,
-                                surfaceColor.copy(alpha = 0.22f),
-                                surfaceColor.copy(alpha = 0.55f),
-                                surfaceColor
+                                surfaceColor.copy(alpha = 0.28f),
+                                surfaceColor,
                             ),
-                            startY = height * 0.4f,
-                            endY = height
+                            startY = height * 0.38f,
+                            endY = height,
                         )
 
                         onDrawBehind {
-                            drawRect(brush = brush1)
-                            drawRect(brush = brush2)
-                            drawRect(brush = brush3)
-                            drawRect(brush = brush4)
-                            drawRect(brush = brush5)
+                            drawRect(brush = ambientBrush)
                             drawRect(brush = overlayBrush)
                         }
                     }
