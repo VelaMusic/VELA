@@ -163,21 +163,20 @@ fun WelcomeScreen(navController: NavController) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    // Icon area
-                    Surface(
-                        shape = MaterialTheme.shapes.extraLarge,
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        tonalElevation = 8.dp,
-                        modifier = Modifier.size(144.dp),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                painter = painterResource(pg.iconRes),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.size(72.dp),
-                            )
-                        }
+                    // Keep the Vela mascot transparent and use its full, correct proportions.
+                    if (page == 0) {
+                        Image(
+                            painter = painterResource(pg.iconRes),
+                            contentDescription = null,
+                            modifier = Modifier.size(112.dp),
+                        )
+                    } else {
+                        Icon(
+                            painter = painterResource(pg.iconRes),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(72.dp),
+                        )
                     }
 
                     Spacer(modifier = Modifier.height(48.dp))
