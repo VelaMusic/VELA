@@ -15,6 +15,8 @@ package com.vela.app.ui.screens
 import android.annotation.SuppressLint
 import android.net.Uri
 import android.webkit.CookieManager
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
@@ -129,6 +131,12 @@ class SpotifyLoginViewModel
         fun retry() {
             _connectionState.value = ConnectionState.WaitingForLogin
         }
+
+        fun failWith(message: String) {
+            if (_connectionState.value is ConnectionState.Connecting) return
+            if (_connectionState.value is ConnectionState.Success) return
+            _connectionState.value = ConnectionState.Failed(message)
+        }
     }
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -199,9 +207,24 @@ fun SpotifyLoginScreen(
                             spKey = cookies["sp_key"].orEmpty(),
                         )
                     }
+
+                    override fun onReceivedError(
+                        view: WebView,
+                        request: WebResourceRequest,
+                        error: WebResourceError,
+                    ) {
+                        // Ignore failed subresources (analytics, fonts, etc.). Only a
+                        // failed main document should transition the login UI to an error.
+                        if (!request.isForMainFrame) return
+                        viewModel.failWith("HTTP ${error.errorCode}: ${error.description}")
+                    }
                 }
                 settings.apply {
                     javaScriptEnabled = true
+                    // Spotify's hosted login is client-rendered and uses browser storage
+                    // during hydration. Without DOM storage WebView can remain black.
+                    domStorageEnabled = true
+                    databaseEnabled = true
                     setSupportZoom(true)
                     builtInZoomControls = true
                     displayZoomControls = false
