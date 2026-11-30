@@ -14,9 +14,13 @@ package com.vela.app.ui.screens
 
 import android.annotation.SuppressLint
 import android.net.Uri
+import android.webkit.ConsoleMessage
 import android.webkit.CookieManager
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
@@ -71,6 +75,7 @@ import com.vela.app.utils.resetAuthWebViewSession
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -150,6 +155,25 @@ fun SpotifyLoginScreen(
     val connectionState by viewModel.connectionState.collectAsStateWithLifecycle()
     var hasNavigated by remember { mutableStateOf(false) }
     var webView by remember { mutableStateOf<WebView?>(null) }
+    var pageFinished by remember { mutableStateOf(false) }
+    var lastConsoleError by remember { mutableStateOf<String?>(null) }
+
+    // A stalled sign-in page must surface as an error with Retry instead of
+    // sitting on a black screen forever.
+    LaunchedEffect(pageFinished) {
+        if (!pageFinished) {
+            delay(30_000)
+            val state = connectionState
+            if (!pageFinished &&
+                state is SpotifyLoginViewModel.ConnectionState.WaitingForLogin
+            ) {
+                viewModel.failWith(
+                    "Spotify's sign-in page didn't finish loading." +
+                        lastConsoleError?.let { " Page error: $it" }.orEmpty(),
+                )
+            }
+        }
+    }
 
     LaunchedEffect(connectionState) {
         when (val state = connectionState) {
@@ -184,6 +208,7 @@ fun SpotifyLoginScreen(
                 val cookieManager = CookieManager.getInstance()
                 webViewClient = object : WebViewClient() {
                     override fun onPageFinished(view: WebView, url: String?) {
+                        pageFinished = true
                         val state = connectionState
                         if (state is SpotifyLoginViewModel.ConnectionState.Connecting ||
                             state is SpotifyLoginViewModel.ConnectionState.Success
@@ -213,18 +238,71 @@ fun SpotifyLoginScreen(
                         request: WebResourceRequest,
                         error: WebResourceError,
                     ) {
-                        // Ignore failed subresources (analytics, fonts, etc.). Only a
-                        // failed main document should transition the login UI to an error.
+                        // Sub-frame or sub-resource failures (analytics, fonts…) must not
+                        // abort the sign-in page; only the main document matters.
                         if (!request.isForMainFrame) return
-                        viewModel.failWith("HTTP ${error.errorCode}: ${error.description}")
+
+                        val state = connectionState
+                        if (state is SpotifyLoginViewModel.ConnectionState.Connecting ||
+                            state is SpotifyLoginViewModel.ConnectionState.Success
+                        ) {
+                            return
+                        }
+
+                        viewModel.failWith(
+                            "HTTP ${error.errorCode}: ${error.description}" +
+                                lastConsoleError?.let { " Page error: $it" }.orEmpty(),
+                        )
+                    }
+
+                    override fun onReceivedHttpError(
+                        view: WebView,
+                        request: WebResourceRequest,
+                        errorResponse: WebResourceResponse,
+                    ) {
+                        // HTTP error statuses (403/429/5xx) never reach onReceivedError,
+                        // so without this the page sits blank with no error shown.
+                        if (!request.isForMainFrame) return
+
+                        val state = connectionState
+                        if (state is SpotifyLoginViewModel.ConnectionState.Connecting ||
+                            state is SpotifyLoginViewModel.ConnectionState.Success
+                        ) {
+                            return
+                        }
+
+                        viewModel.failWith(
+                            "Spotify answered HTTP ${errorResponse.statusCode} " +
+                                "for the sign-in page" +
+                                lastConsoleError?.let { " Page error: $it" }.orEmpty(),
+                        )
+                    }
+                }
+                webChromeClient = object : WebChromeClient() {
+                    override fun onConsoleMessage(message: ConsoleMessage): Boolean {
+                        // The login page is a client-rendered app: when its JS dies
+                        // during hydration the page stays an empty dark shell, so keep
+                        // the last JS error to show it in the failure message.
+                        if (message.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
+                            lastConsoleError =
+                                "${message.message()} " +
+                                    "(${message.sourceId()}:${message.lineNumber()})"
+                        }
+                        return super.onConsoleMessage(message)
                     }
                 }
                 settings.apply {
                     javaScriptEnabled = true
-                    // Spotify's hosted login is client-rendered and uses browser storage
-                    // during hydration. Without DOM storage WebView can remain black.
+                    // accounts.spotify.com is a client-rendered Next.js app that reads
+                    // window.localStorage during hydration; without DOM storage the
+                    // page never leaves its empty dark shell (black screen).
                     domStorageEnabled = true
                     databaseEnabled = true
+                    // Spotify serves degraded/blocked content to the "wv" WebView
+                    // user agent; present as plain mobile Chrome instead so the
+                    // page is served (and renders) like it does in the browser.
+                    userAgentString =
+                        WebSettings.getDefaultUserAgent(viewContext).replace("; wv)", ")")
                     setSupportZoom(true)
                     builtInZoomControls = true
                     displayZoomControls = false
@@ -238,6 +316,18 @@ fun SpotifyLoginScreen(
     )
 
     when (val state = connectionState) {
+        is SpotifyLoginViewModel.ConnectionState.WaitingForLogin -> {
+            // While the page is still loading, show a spinner instead of the
+            // empty dark shell so a slow load never looks like a dead one.
+            if (!pageFinished) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator(modifier = Modifier.size(32.dp))
+                }
+            }
+        }
         is SpotifyLoginViewModel.ConnectionState.Connecting -> {
             Box(
                 modifier = Modifier.fillMaxSize(),
@@ -298,6 +388,8 @@ fun SpotifyLoginScreen(
                             Button(
                                 onClick = {
                                     viewModel.retry()
+                                    pageFinished = false
+                                    lastConsoleError = null
                                     webView?.loadUrl(SpotifyAuth.LOGIN_URL)
                                 },
                             ) {
