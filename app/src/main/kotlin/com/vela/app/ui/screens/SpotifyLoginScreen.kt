@@ -158,19 +158,23 @@ fun SpotifyLoginScreen(
     var pageFinished by remember { mutableStateOf(false) }
     var lastConsoleError by remember { mutableStateOf<String?>(null) }
 
-    // A stalled sign-in page must surface as an error with Retry instead of
-    // sitting on a black screen forever.
-    LaunchedEffect(pageFinished) {
-        if (!pageFinished) {
-            delay(30_000)
-            val state = connectionState
-            if (!pageFinished &&
-                state is SpotifyLoginViewModel.ConnectionState.WaitingForLogin
-            ) {
-                viewModel.failWith(
-                    "Spotify's sign-in page didn't finish loading." +
-                        lastConsoleError?.let { " Page error: $it" }.orEmpty(),
-                )
+    // onPageFinished only means the document response completed. Spotify is a
+    // JavaScript-rendered app, so its HTML shell can finish while the actual login
+    // UI is still blank. Keep a timeout active until auth succeeds or an error appears.
+    LaunchedEffect(pageFinished, lastConsoleError, connectionState) {
+        if (connectionState is SpotifyLoginViewModel.ConnectionState.WaitingForLogin) {
+            delay(20_000)
+            if (connectionState is SpotifyLoginViewModel.ConnectionState.WaitingForLogin) {
+                val reason = when {
+                    !lastConsoleError.isNullOrBlank() ->
+                        "Spotify's page failed to render: $lastConsoleError"
+                    pageFinished ->
+                        "Spotify returned the page, but its login interface did not render. " +
+                            "This may be a Spotify WebView compatibility or network issue."
+                    else ->
+                        "Spotify's sign-in page did not finish loading. Check your connection and retry."
+                }
+                viewModel.failWith(reason)
             }
         }
     }
