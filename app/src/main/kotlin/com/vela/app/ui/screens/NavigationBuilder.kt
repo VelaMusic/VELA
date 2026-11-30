@@ -508,13 +508,22 @@ fun NavGraphBuilder.navigationBuilder(
             startUrl = backStackEntry.arguments?.getString(LOGIN_URL_ARGUMENT)?.let(Uri::decode)
         )
     }
+    composable(SPOTIFY_LOGIN_ROUTE) {
+        SpotifyLoginScreen(navController)
+    }
     composable("welcome") {
         OnboardingRoute(
             onNavigateToHome = {
                 navController.navigate(Screens.Home.route) {
                     popUpTo("welcome") { inclusive = true }
                 }
-            }
+            },
+            onOpenSpotifyLogin = {
+                navController.navigate(SPOTIFY_LOGIN_ROUTE)
+            },
+            onOpenYouTubeLogin = {
+                navController.navigate(buildLoginRoute())
+            },
         )
     }
 }
