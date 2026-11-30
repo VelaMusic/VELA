@@ -40,6 +40,7 @@ data class OnboardingUiState(
     val pages: ImmutableList<OnboardingPageUiModel>,
     val permissions: ImmutableList<OnboardingPermissionUiModel>,
     val communityActions: ImmutableList<OnboardingCommunityActionUiModel>,
+    val accountStatus: OnboardingAccountStatus = OnboardingAccountStatus(),
 )
 
 @Immutable
@@ -51,9 +52,31 @@ data class OnboardingPageUiModel(
 )
 
 enum class OnboardingPageId {
+    ACCOUNT,
     WELCOME,
     PERMISSIONS,
     COMMUNITY,
+}
+
+/**
+ * Live sign-in state for the first-launch account step. Refreshes automatically
+ * when the user returns from the Spotify or YouTube hosted login screens, so the
+ * account cards can show a connected state without restarting the flow.
+ */
+@Immutable
+data class OnboardingAccountStatus(
+    val spotifyConnected: Boolean = false,
+    val spotifyAccountName: String = "",
+    val youtubeConnected: Boolean = false,
+    val youtubeAccountName: String = "",
+)
+
+sealed interface OnboardingAccountAction {
+    data object OpenSpotifyLogin : OnboardingAccountAction
+
+    data object OpenYouTubeLogin : OnboardingAccountAction
+
+    data object ContinueAsGuest : OnboardingAccountAction
 }
 
 @Immutable
@@ -111,6 +134,7 @@ data class OnboardingCommunityActionUiModel(
 data class OnboardingData(
     val shouldShowOnboarding: Boolean,
     val permissions: ImmutableList<OnboardingPermissionData>,
+    val accountStatus: OnboardingAccountStatus = OnboardingAccountStatus(),
 )
 
 sealed interface OnboardingEvent {
@@ -119,6 +143,10 @@ sealed interface OnboardingEvent {
     ) : OnboardingEvent
 
     data object OpenInstallPackagesSettings : OnboardingEvent
+
+    data object OpenSpotifyLogin : OnboardingEvent
+
+    data object OpenYouTubeLogin : OnboardingEvent
 
     data class OpenUri(
         val url: String,
