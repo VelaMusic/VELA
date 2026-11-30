@@ -15,6 +15,8 @@ package com.vela.app.ui.screens
 import android.annotation.SuppressLint
 import android.net.Uri
 import android.webkit.CookieManager
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
@@ -129,6 +131,12 @@ class SpotifyLoginViewModel
         fun retry() {
             _connectionState.value = ConnectionState.WaitingForLogin
         }
+
+        fun failWith(message: String) {
+            if (_connectionState.value is ConnectionState.Connecting) return
+            if (_connectionState.value is ConnectionState.Success) return
+            _connectionState.value = ConnectionState.Failed(message)
+        }
     }
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -199,9 +207,33 @@ fun SpotifyLoginScreen(
                             spKey = cookies["sp_key"].orEmpty(),
                         )
                     }
+
+                    override fun onReceivedError(
+                        view: WebView,
+                        request: WebResourceRequest,
+                        error: WebResourceError,
+                    ) {
+                        // Sub-frame or sub-resource failures (analytics, fonts…) must not
+                        // abort the sign-in page; only the main document matters.
+                        if (!request.isForMainFrame) return
+
+                        val state = connectionState
+                        if (state is SpotifyLoginViewModel.ConnectionState.Connecting ||
+                            state is SpotifyLoginViewModel.ConnectionState.Success
+                        ) {
+                            return
+                        }
+
+                        viewModel.failWith("HTTP ${error.errorCode}: ${error.description}")
+                    }
                 }
                 settings.apply {
                     javaScriptEnabled = true
+                    // accounts.spotify.com is a client-rendered Next.js app that reads
+                    // window.localStorage during hydration; without DOM storage the
+                    // page never leaves its empty dark shell (black screen).
+                    domStorageEnabled = true
+                    databaseEnabled = true
                     setSupportZoom(true)
                     builtInZoomControls = true
                     displayZoomControls = false
