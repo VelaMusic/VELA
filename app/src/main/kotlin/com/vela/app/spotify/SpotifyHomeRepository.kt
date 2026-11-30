@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import com.vela.app.constants.SpotifySpDcKey
 import com.vela.app.spotify.models.SpotifyHomeFeed
+import com.vela.app.spotify.models.SpotifyTrack
 import com.vela.app.utils.dataStore
 import com.vela.app.utils.reportException
 
@@ -65,6 +66,16 @@ class SpotifyHomeRepository
             _feed.value = null
             _errorMessage.value = null
         }
+
+        /** Loads the (first page of) tracks of a Spotify album, for direct playback. */
+        suspend fun albumTracks(albumId: String): List<SpotifyTrack> =
+            withContext(Dispatchers.IO) {
+                val album =
+                    libraryRepository.withSpotifyAuth {
+                        Spotify.album(albumId).getOrThrow()
+                    }
+                album.tracks?.items.orEmpty().filterNot(SpotifyTrack::isLocal)
+            }
 
         /**
          * Fetches the home feed. Safe to call repeatedly: the request is

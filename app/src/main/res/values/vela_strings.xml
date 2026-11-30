@@ -620,4 +620,9 @@
     <string name="spotify_login_failed">Couldn\'t connect to Spotify: %1$s</string>
     <string name="spotify_login_finishing">Finishing Spotify sign-in…</string>
     <string name="spotify_login_error_title">Sign-in failed</string>
+
+    <!-- Spotify home feed on the Home screen -->
+    <string name="spotify_home_title">From your Spotify</string>
+    <string name="spotify_home_error">Couldn\'t load your Spotify mixes. Pull to refresh to try again.</string>
+    <string name="spotify_home_artist">Artist</string>
 </resources>

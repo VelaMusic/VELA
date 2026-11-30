@@ -57,6 +57,7 @@ import com.vela.app.ui.component.LocalBottomSheetPageState
 import com.vela.app.ui.component.LocalMenuState
 import com.vela.app.ui.component.NavigationTitle
 import com.vela.app.ui.utils.SnapLayoutInfoProvider
+import com.vela.app.spotify.SpotifyHomeViewModel
 import com.vela.app.utils.rememberPreference
 import com.vela.app.utils.rememberEnumPreference
 import com.vela.app.viewmodels.HomeViewModel
@@ -68,6 +69,7 @@ import kotlinx.coroutines.launch
 fun HomeScreen(
     navController: NavController,
     viewModel: HomeViewModel = hiltViewModel(),
+    spotifyHomeViewModel: SpotifyHomeViewModel = hiltViewModel(),
 ) {
     val menuState = LocalMenuState.current
     val bottomSheetPageState = LocalBottomSheetPageState.current
@@ -304,6 +306,12 @@ fun HomeScreen(
                     menuState = menuState,
                     haptic = haptic,
                     scope = scope
+                )
+
+                SpotifyHomeContainer(
+                    viewModel = spotifyHomeViewModel,
+                    navController = navController,
+                    playerConnection = playerConnection,
                 )
 
                 forgottenFavorites?.takeIf { it.isNotEmpty() }?.let { favorites ->
