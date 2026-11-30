@@ -217,6 +217,17 @@ class SpotifyLibraryRepository @Inject constructor(
             tracks
         }
 
+    /**
+     * Runs [block] with a valid Spotify access token, refreshing the session
+     * and retrying once when the API answers 401. Shared with the Spotify home
+     * feed so every caller goes through the same token lifecycle.
+     */
+    suspend fun <T> withSpotifyAuth(block: suspend () -> T): T =
+        withContext(Dispatchers.IO) {
+            ensureAuthenticated()
+            spotifyCallWithTokenRetry(block)
+        }
+
     private suspend fun ensureAuthenticated() {
         val prefs = context.dataStore.data.first()
         val token = prefs[SpotifyAccessTokenKey].orEmpty()
