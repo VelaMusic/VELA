@@ -24,8 +24,13 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import com.vela.app.BuildConfig
+import com.vela.app.constants.AccountNameKey
+import com.vela.app.constants.InnerTubeCookieKey
 import com.vela.app.constants.LaunchCountKey
 import com.vela.app.constants.OnboardingCompletedKey
+import com.vela.app.constants.SpotifyAccountNameKey
+import com.vela.app.constants.SpotifySpDcKey
+import com.vela.app.innertube.utils.hasYouTubeLoginCookie
 import com.vela.app.utils.dataStore
 
 class OnboardingRepository
@@ -37,6 +42,22 @@ class OnboardingRepository
             context.dataStore.data.map { preferences ->
                 preferences[OnboardingCompletedKey] != true &&
                     (preferences[LaunchCountKey] ?: 0) <= 0
+            }
+
+        /**
+         * Observes which optional accounts are signed in so the first-launch account
+         * step can reflect live connection state (e.g. after returning from a hosted
+         * login screen).
+         */
+        fun observeAccountStatus(): Flow<OnboardingAccountStatus> =
+            context.dataStore.data.map { preferences ->
+                val innerTubeCookie = preferences[InnerTubeCookieKey].orEmpty()
+                OnboardingAccountStatus(
+                    spotifyConnected = preferences[SpotifySpDcKey].orEmpty().isNotBlank(),
+                    spotifyAccountName = preferences[SpotifyAccountNameKey].orEmpty(),
+                    youtubeConnected = hasYouTubeLoginCookie(innerTubeCookie),
+                    youtubeAccountName = preferences[AccountNameKey].orEmpty(),
+                )
             }
 
         fun currentPermissions(): ImmutableList<OnboardingPermissionData> =

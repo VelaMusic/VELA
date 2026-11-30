@@ -604,4 +604,56 @@
     <string name="stats_unique_albums">Unique Albums</string>
     <string name="home_fab_menu_expanded">Quick actions shown</string>
     <string name="home_fab_menu_collapsed">Quick actions hidden</string>
+
+    <!-- First-launch account onboarding -->
+    <string name="onboarding_account_title">Choose how you listen</string>
+    <string name="onboarding_account_subtitle">Connect an account to bring your playlists and recommendations with you, or start as a guest and connect later in Settings.</string>
+    <string name="onboarding_account_spotify">Continue with Spotify</string>
+    <string name="onboarding_account_spotify_desc">Quick Picks, mixes, and playlists from your Spotify taste</string>
+    <string name="onboarding_account_youtube">Continue with YouTube</string>
+    <string name="onboarding_account_youtube_desc">Stream from YouTube Music and sync your library</string>
+    <string name="onboarding_account_guest">Continue as guest</string>
+    <string name="onboarding_account_guest_desc">No account needed — connect anytime later</string>
+    <string name="onboarding_account_connected">Connected</string>
+    <string name="onboarding_account_connected_as">Connected as %1$s</string>
+    <string name="spotify_login_success">Spotify connected</string>
+    <string name="spotify_login_failed">Couldn\'t connect to Spotify: %1$s</string>
+    <string name="spotify_login_finishing">Finishing Spotify sign-in…</string>
+    <string name="spotify_login_error_title">Sign-in failed</string>
+
+    <!-- Spotify home feed on the Home screen -->
+    <string name="spotify_home_title">From your Spotify</string>
+    <string name="spotify_home_error">Couldn\'t load your Spotify mixes. Pull to refresh to try again.</string>
+    <string name="spotify_home_artist">Artist</string>
+
+    <!-- Streaming backend settings -->
+    <string name="settings_backend_title">Streaming backend</string>
+    <string name="settings_backend_group_title">Stream resolution</string>
+    <string name="backend_stream_client">Preferred stream client</string>
+    <string name="backend_stream_client_desc">Tried first when streams are resolved natively (downloads and fallback resolution); VELA falls back automatically when a client fails.</string>
+    <string name="backend_client_android_vr">Android VR</string>
+    <string name="backend_client_web_remix">YouTube Music (Web Remix)</string>
+    <string name="backend_client_hi_res">Hi-Res Lossless</string>
+    <string name="backend_client_ios">iOS</string>
+    <string name="backend_client_tvhtml5">TV</string>
+    <string name="backend_client_android_music">Android Music</string>
+
+    <!-- Settings redesign: section titles and Spotify settings -->
+    <string name="settings_section_accounts">Accounts &amp; services</string>
+    <string name="settings_section_playback">Playback &amp; streaming</string>
+    <string name="settings_section_downloads">Storage &amp; downloads</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_section_privacy">Privacy</string>
+    <string name="settings_section_integrations">Integrations</string>
+    <string name="settings_section_system">System &amp; about</string>
+    <string name="settings_spotify_title">Spotify</string>
+    <string name="settings_spotify_subtitle">Connection, playlists and Home feed</string>
+    <string name="settings_backend_subtitle">Stream clients, PoToken and network</string>
+    <string name="spotify_settings_connected">Connected — mixes and playlists available</string>
+    <string name="spotify_settings_connect_hint">Bring your Spotify taste into VELA: Quick Picks, Daily Mixes and your playlists, streamed through YouTube Music.</string>
+    <string name="spotify_settings_section_library">Library &amp; Home</string>
+    <string name="spotify_settings_section_account">Account</string>
+    <string name="spotify_settings_show_home">Show on Home screen</string>
+    <string name="spotify_settings_show_home_desc">Daily Mixes and personalized shelves from your Spotify taste</string>
+    <string name="spotify_settings_logout_desc">Removes the Spotify session from this device</string>
 </resources>
