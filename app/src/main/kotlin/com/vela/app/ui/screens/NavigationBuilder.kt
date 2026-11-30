@@ -82,6 +82,7 @@ import com.vela.app.ui.screens.settings.AccountSettings
 import com.vela.app.ui.screens.settings.AiIntegrationSettings
 import com.vela.app.ui.screens.settings.AodCustomizedScreen
 import com.vela.app.ui.screens.settings.AppearanceSettings
+import com.vela.app.ui.screens.settings.BackendSettings
 import com.vela.app.ui.screens.settings.CustomizeBackground
 import com.vela.app.ui.screens.settings.BackupAndRestore
 import com.vela.app.ui.screens.settings.ChangelogScreen
@@ -432,6 +433,9 @@ fun NavGraphBuilder.navigationBuilder(
     }
     composable("settings/player") {
         PlayerSettings(navController, scrollBehavior)
+    }
+    composable("settings/backend") {
+        BackendSettings(navController, scrollBehavior)
     }
     composable("settings/storage") {
         StorageSettings(navController, scrollBehavior)

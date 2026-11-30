@@ -625,4 +625,16 @@
     <string name="spotify_home_title">From your Spotify</string>
     <string name="spotify_home_error">Couldn\'t load your Spotify mixes. Pull to refresh to try again.</string>
     <string name="spotify_home_artist">Artist</string>
+
+    <!-- Streaming backend settings -->
+    <string name="settings_backend_title">Streaming backend</string>
+    <string name="settings_backend_group_title">Stream resolution</string>
+    <string name="backend_stream_client">Preferred stream client</string>
+    <string name="backend_stream_client_desc">Tried first when streams are resolved natively (downloads and fallback resolution); VELA falls back automatically when a client fails.</string>
+    <string name="backend_client_android_vr">Android VR</string>
+    <string name="backend_client_web_remix">YouTube Music (Web Remix)</string>
+    <string name="backend_client_hi_res">Hi-Res Lossless</string>
+    <string name="backend_client_ios">iOS</string>
+    <string name="backend_client_tvhtml5">TV</string>
+    <string name="backend_client_android_music">Android Music</string>
 </resources>
