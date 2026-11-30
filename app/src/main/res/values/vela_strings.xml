@@ -637,4 +637,23 @@
     <string name="backend_client_ios">iOS</string>
     <string name="backend_client_tvhtml5">TV</string>
     <string name="backend_client_android_music">Android Music</string>
+
+    <!-- Settings redesign: section titles and Spotify settings -->
+    <string name="settings_section_accounts">Accounts &amp; services</string>
+    <string name="settings_section_playback">Playback &amp; streaming</string>
+    <string name="settings_section_downloads">Storage &amp; downloads</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_section_privacy">Privacy</string>
+    <string name="settings_section_integrations">Integrations</string>
+    <string name="settings_section_system">System &amp; about</string>
+    <string name="settings_spotify_title">Spotify</string>
+    <string name="settings_spotify_subtitle">Connection, playlists and Home feed</string>
+    <string name="settings_backend_subtitle">Stream clients, PoToken and network</string>
+    <string name="spotify_settings_connected">Connected — mixes and playlists available</string>
+    <string name="spotify_settings_connect_hint">Bring your Spotify taste into VELA: Quick Picks, Daily Mixes and your playlists, streamed through YouTube Music.</string>
+    <string name="spotify_settings_section_library">Library &amp; Home</string>
+    <string name="spotify_settings_section_account">Account</string>
+    <string name="spotify_settings_show_home">Show on Home screen</string>
+    <string name="spotify_settings_show_home_desc">Daily Mixes and personalized shelves from your Spotify taste</string>
+    <string name="spotify_settings_logout_desc">Removes the Spotify session from this device</string>
 </resources>
