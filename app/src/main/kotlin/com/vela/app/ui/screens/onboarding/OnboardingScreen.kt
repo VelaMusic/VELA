@@ -14,6 +14,8 @@
 
 package com.vela.app.ui.screens.onboarding
 
+import android.annotation.DrawableRes
+import android.annotation.StringRes
 import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -66,6 +68,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -78,6 +81,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.common.collect.ImmutableList
 import com.vela.app.R
+import com.vela.app.onboarding.OnboardingAccountAction
 import com.vela.app.onboarding.OnboardingCommunityActionUiModel
 import com.vela.app.onboarding.OnboardingEvent
 import com.vela.app.onboarding.OnboardingPageId
@@ -91,6 +95,8 @@ import com.vela.app.onboarding.OnboardingViewModel
 @Composable
 fun OnboardingRoute(
     onNavigateToHome: () -> Unit = {},
+    onOpenSpotifyLogin: () -> Unit = {},
+    onOpenYouTubeLogin: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: OnboardingViewModel = hiltViewModel(),
 ) {
@@ -122,6 +128,8 @@ fun OnboardingRoute(
                         context.startActivity(Intent(Intent.ACTION_VIEW, event.url.toUri()))
                     }
                 }
+                OnboardingEvent.OpenSpotifyLogin -> onOpenSpotifyLogin()
+                OnboardingEvent.OpenYouTubeLogin -> onOpenYouTubeLogin()
                 OnboardingEvent.Complete -> onNavigateToHome()
             }
         }
@@ -134,6 +142,7 @@ fun OnboardingRoute(
         onComplete = viewModel::complete,
         onPermissionAction = viewModel::onPermissionAction,
         onCommunityAction = viewModel::onCommunityAction,
+        onAccountAction = viewModel::onAccountAction,
         modifier = modifier,
     )
 }
@@ -146,6 +155,7 @@ fun OnboardingScreen(
     onComplete: () -> Unit,
     onPermissionAction: (OnboardingPermissionAction) -> Unit,
     onCommunityAction: (OnboardingCommunityActionUiModel) -> Unit,
+    onAccountAction: (OnboardingAccountAction) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -177,6 +187,7 @@ fun OnboardingScreen(
                     onBack = onBack,
                     onPermissionAction = onPermissionAction,
                     onCommunityAction = onCommunityAction,
+                    onAccountAction = onAccountAction,
                     contentPadding = padding,
                 )
         }
@@ -242,6 +253,7 @@ private fun OnboardingSuccessContent(
     onBack: () -> Unit,
     onPermissionAction: (OnboardingPermissionAction) -> Unit,
     onCommunityAction: (OnboardingCommunityActionUiModel) -> Unit,
+    onAccountAction: (OnboardingAccountAction) -> Unit,
     contentPadding: PaddingValues,
 ) {
     val pagerState =
@@ -266,6 +278,14 @@ private fun OnboardingSuccessContent(
                 .padding(contentPadding),
     ) { pageIndex ->
         when (uiState.pages[pageIndex].id) {
+            OnboardingPageId.ACCOUNT ->
+                AccountPage(
+                    uiState = uiState,
+                    pageIndex = pageIndex,
+                    onBack = onBack,
+                    onNext = onNext,
+                    onAccountAction = onAccountAction,
+                )
             OnboardingPageId.WELCOME ->
                 WelcomePage(
                     uiState = uiState,
@@ -876,6 +896,183 @@ private fun OnboardingPermissionStatus.labelResId(): Int =
         OnboardingPermissionStatus.UNAVAILABLE -> R.string.onboarding_permission_unavailable
     }
 
+@Composable
+private fun AccountPage(
+    uiState: OnboardingUiState,
+    pageIndex: Int,
+    onBack: () -> Unit,
+    onNext: () -> Unit,
+    onAccountAction: (OnboardingAccountAction) -> Unit,
+) {
+    val page = uiState.pages[pageIndex]
+    val accountStatus = uiState.accountStatus
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = OnboardingPagePadding,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+    ) {
+        item(key = page.id.name, contentType = "header") {
+            ExpressivePageHeader(
+                iconResId = page.iconResId,
+                titleResId = page.titleResId,
+                subtitleResId = page.subtitleResId,
+            )
+        }
+        item(key = "account-option-spotify", contentType = "account-option") {
+            AccountOptionCard(
+                titleResId = R.string.onboarding_account_spotify,
+                descriptionResId = R.string.onboarding_account_spotify_desc,
+                iconResId = R.drawable.spotify,
+                accent = SpotifyBrandGreen,
+                connected = accountStatus.spotifyConnected,
+                connectedLabel = accountStatus.spotifyAccountName,
+                onClick = { onAccountAction(OnboardingAccountAction.OpenSpotifyLogin) },
+            )
+        }
+        item(key = "account-option-youtube", contentType = "account-option") {
+            AccountOptionCard(
+                titleResId = R.string.onboarding_account_youtube,
+                descriptionResId = R.string.onboarding_account_youtube_desc,
+                iconResId = R.drawable.youtube,
+                accent = YouTubeBrandRed,
+                connected = accountStatus.youtubeConnected,
+                connectedLabel = accountStatus.youtubeAccountName,
+                onClick = { onAccountAction(OnboardingAccountAction.OpenYouTubeLogin) },
+            )
+        }
+        item(key = "account-option-guest", contentType = "account-option") {
+            AccountOptionCard(
+                titleResId = R.string.onboarding_account_guest,
+                descriptionResId = R.string.onboarding_account_guest_desc,
+                iconResId = R.drawable.person,
+                accent = MaterialTheme.colorScheme.primary,
+                connected = false,
+                connectedLabel = "",
+                onClick = { onAccountAction(OnboardingAccountAction.ContinueAsGuest) },
+            )
+        }
+        item(key = "account-actions", contentType = "actions") {
+            OnboardingInlineActions(
+                currentPage = pageIndex,
+                pageCount = uiState.pages.size,
+                onBack = onBack,
+                onNext = onNext,
+            )
+        }
+    }
+}
+
+@Composable
+private fun AccountOptionCard(
+    @StringRes titleResId: Int,
+    @StringRes descriptionResId: Int,
+    @DrawableRes iconResId: Int,
+    accent: Color,
+    connected: Boolean,
+    connectedLabel: String,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        modifier =
+            Modifier
+                .widthIn(max = OnboardingContentMaxWidth)
+                .fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        tonalElevation = 1.dp,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Surface(
+                modifier = Modifier.size(52.dp),
+                shape = MaterialTheme.shapes.large,
+                color = accent.copy(alpha = 0.16f),
+                contentColor = accent,
+            ) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                    Icon(
+                        painter = painterResource(iconResId),
+                        contentDescription = null,
+                        modifier = Modifier.size(26.dp),
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = stringResource(titleResId),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = stringResource(descriptionResId),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (connected) {
+                    Surface(
+                        shape = MaterialTheme.shapes.small,
+                        color = accent.copy(alpha = 0.14f),
+                        contentColor = accent,
+                        modifier = Modifier.padding(top = 6.dp),
+                    ) {
+                        Text(
+                            text =
+                                if (connectedLabel.isBlank()) {
+                                    stringResource(R.string.onboarding_account_connected)
+                                } else {
+                                    stringResource(
+                                        R.string.onboarding_account_connected_as,
+                                        connectedLabel,
+                                    )
+                                },
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+
+            if (connected) {
+                Icon(
+                    painter = painterResource(R.drawable.check),
+                    contentDescription = stringResource(R.string.onboarding_account_connected),
+                    tint = accent,
+                    modifier = Modifier.size(20.dp),
+                )
+            } else {
+                Icon(
+                    painter = painterResource(R.drawable.arrow_forward),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+    }
+}
+
 private val OnboardingContentMaxWidth = 680.dp
 private val OnboardingPagePadding = PaddingValues(horizontal = 24.dp, vertical = 28.dp)
 private val OnboardingActionButtonPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp)
+
+// Brand accents for the first-launch account cards. Kept fixed (not theme
+// colors) so each option stays recognizable across light/dark themes.
+private val SpotifyBrandGreen = Color(0xFF1DB954)
+private val YouTubeBrandRed = Color(0xFFFF0033)

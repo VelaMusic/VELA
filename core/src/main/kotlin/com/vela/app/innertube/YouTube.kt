@@ -35,7 +35,9 @@ import com.vela.app.innertube.models.SongItem
 import com.vela.app.innertube.models.WatchEndpoint
 import com.vela.app.innertube.models.WatchEndpoint.WatchEndpointMusicSupportedConfigs.WatchEndpointMusicConfig.Companion.MUSIC_VIDEO_TYPE_ATV
 import com.vela.app.innertube.models.YouTubeClient
+import com.vela.app.innertube.models.YouTubeClient.Companion.ANDROID_MUSIC
 import com.vela.app.innertube.models.YouTubeClient.Companion.WEB
+import com.vela.app.innertube.models.YouTubeClient.Companion.WEB_MUSIC
 import com.vela.app.innertube.models.YouTubeClient.Companion.WEB_REMIX
 import com.vela.app.innertube.models.YouTubeLocale
 import com.vela.app.innertube.models.getContinuation
@@ -364,13 +366,48 @@ object YouTube {
         )
     }
 
+    /**
+     * Client chain for search requests: WEB_REMIX first (account-aware home
+     * behavior), then the other music-flavored clients as resilience.
+     */
+    private val SEARCH_FALLBACK_CLIENTS =
+        listOf(
+            WEB_REMIX,
+            WEB_MUSIC,
+            ANDROID_MUSIC,
+        )
+
     suspend fun search(
         query: String,
         filter: SearchFilter,
         useAccountContext: Boolean = true,
+    ): Result<SearchResult> {
+        // WEB_REMIX is the primary metadata client, but it is also the one most
+        // likely to be invalidated server-side ("Invalid client"). Fall back to
+        // the other music clients so search — and with it the Spotify-to-YouTube
+        // matcher — keeps working when one client breaks.
+        var lastFailure: Throwable? = null
+        for (client in SEARCH_FALLBACK_CLIENTS) {
+            val result = searchWithClient(client, query, filter, useAccountContext)
+            if (result.isSuccess) return result
+
+            val error = result.exceptionOrNull()
+            if (error is kotlinx.coroutines.CancellationException) {
+                return Result.failure(error)
+            }
+            lastFailure = error
+        }
+        return Result.failure(lastFailure ?: IllegalStateException("Search failed for all clients"))
+    }
+
+    private suspend fun searchWithClient(
+        client: YouTubeClient,
+        query: String,
+        filter: SearchFilter,
+        useAccountContext: Boolean,
     ): Result<SearchResult> = runCatching {
         val response = innerTube.search(
-            client = WEB_REMIX,
+            client = client,
             query = query,
             params = filter.value,
             useAccountContext = useAccountContext,

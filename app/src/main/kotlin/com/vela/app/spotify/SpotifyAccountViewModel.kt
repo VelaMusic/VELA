@@ -16,18 +16,25 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import android.content.Context
+import com.vela.app.constants.SpotifySpDcKey
+import com.vela.app.utils.dataStore
 import com.vela.app.utils.reportException
 import javax.inject.Inject
 
 @HiltViewModel
 class SpotifyAccountViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val repository: SpotifyLibraryRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(SpotifyAccountUiState(isLoading = true))
@@ -35,6 +42,23 @@ class SpotifyAccountViewModel @Inject constructor(
 
     init {
         restoreSession()
+
+        // Keep the state in sync with the stored sp_dc session, so screens
+        // refresh automatically after the hosted login flow returns.
+        viewModelScope.launch {
+            context.dataStore.data
+                .map { !it[SpotifySpDcKey].isNullOrBlank() }
+                .distinctUntilChanged()
+                .collect { connected ->
+                    when {
+                        connected && !_uiState.value.isAuthenticated ->
+                            restoreSession()
+
+                        !connected && _uiState.value.isAuthenticated ->
+                            _uiState.value = SpotifyAccountUiState(isLoading = false)
+                    }
+                }
+        }
     }
 
     fun restoreSession() {

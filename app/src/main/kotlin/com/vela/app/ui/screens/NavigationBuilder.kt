@@ -82,6 +82,7 @@ import com.vela.app.ui.screens.settings.AccountSettings
 import com.vela.app.ui.screens.settings.AiIntegrationSettings
 import com.vela.app.ui.screens.settings.AodCustomizedScreen
 import com.vela.app.ui.screens.settings.AppearanceSettings
+import com.vela.app.ui.screens.settings.BackendSettings
 import com.vela.app.ui.screens.settings.CustomizeBackground
 import com.vela.app.ui.screens.settings.BackupAndRestore
 import com.vela.app.ui.screens.settings.ChangelogScreen
@@ -100,6 +101,7 @@ import com.vela.app.ui.screens.settings.PoTokenScreen
 import com.vela.app.ui.screens.settings.PrivacySettings
 import com.vela.app.ui.screens.settings.InternetSettings
 import com.vela.app.ui.screens.settings.SettingsScreen
+import com.vela.app.ui.screens.settings.SpotifySettings
 import com.vela.app.ui.screens.settings.StorageSettings
 import com.vela.app.ui.screens.settings.ThemeCreatorScreen
 import com.vela.app.ui.screens.settings.UpdateScreen
@@ -433,6 +435,12 @@ fun NavGraphBuilder.navigationBuilder(
     composable("settings/player") {
         PlayerSettings(navController, scrollBehavior)
     }
+    composable("settings/spotify") {
+        SpotifySettings(navController, scrollBehavior)
+    }
+    composable("settings/backend") {
+        BackendSettings(navController, scrollBehavior)
+    }
     composable("settings/storage") {
         StorageSettings(navController, scrollBehavior)
     }
@@ -508,13 +516,22 @@ fun NavGraphBuilder.navigationBuilder(
             startUrl = backStackEntry.arguments?.getString(LOGIN_URL_ARGUMENT)?.let(Uri::decode)
         )
     }
+    composable(SPOTIFY_LOGIN_ROUTE) {
+        SpotifyLoginScreen(navController)
+    }
     composable("welcome") {
         OnboardingRoute(
             onNavigateToHome = {
                 navController.navigate(Screens.Home.route) {
                     popUpTo("welcome") { inclusive = true }
                 }
-            }
+            },
+            onOpenSpotifyLogin = {
+                navController.navigate(SPOTIFY_LOGIN_ROUTE)
+            },
+            onOpenYouTubeLogin = {
+                navController.navigate(buildLoginRoute())
+            },
         )
     }
 }

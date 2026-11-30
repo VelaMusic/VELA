@@ -94,6 +94,26 @@ class OnboardingViewModel
             }
         }
 
+        /**
+         * Handles the first-launch account step: Spotify/YouTube open their hosted
+         * login screens, while the guest option simply advances the flow.
+         */
+        fun onAccountAction(action: OnboardingAccountAction) {
+            when (action) {
+                OnboardingAccountAction.OpenSpotifyLogin ->
+                    viewModelScope.launch {
+                        mutableEvents.emit(OnboardingEvent.OpenSpotifyLogin)
+                    }
+
+                OnboardingAccountAction.OpenYouTubeLogin ->
+                    viewModelScope.launch {
+                        mutableEvents.emit(OnboardingEvent.OpenYouTubeLogin)
+                    }
+
+                OnboardingAccountAction.ContinueAsGuest -> onNext()
+            }
+        }
+
         fun onPermissionResult() {
             refreshSignals.update { it + 1 }
         }

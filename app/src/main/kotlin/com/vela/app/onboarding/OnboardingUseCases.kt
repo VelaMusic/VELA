@@ -27,14 +27,17 @@ class ObserveOnboardingDataUseCase
         private val repository: OnboardingRepository,
     ) {
         operator fun invoke(refreshSignals: Flow<Int>): Flow<OnboardingData> =
-            repository.observeShouldShowOnboarding()
-                .combine(refreshSignals) { shouldShowOnboarding, _ ->
-                    OnboardingData(
-                        shouldShowOnboarding = shouldShowOnboarding,
-                        permissions = repository.currentPermissions(),
-                    )
-                }
-                .flowOn(Dispatchers.IO)
+            combine(
+                repository.observeShouldShowOnboarding(),
+                repository.observeAccountStatus(),
+                refreshSignals,
+            ) { shouldShowOnboarding, accountStatus, _ ->
+                OnboardingData(
+                    shouldShowOnboarding = shouldShowOnboarding,
+                    permissions = repository.currentPermissions(),
+                    accountStatus = accountStatus,
+                )
+            }.flowOn(Dispatchers.IO)
     }
 
 class BuildOnboardingUiStateUseCase
@@ -52,6 +55,7 @@ class BuildOnboardingUiStateUseCase
                 pages = pages,
                 permissions = ImmutableList.copyOf(data.permissions.map { it.toUiModel() }),
                 communityActions = communityActions,
+                accountStatus = data.accountStatus,
             )
 
         private fun variantLabelResId(): Int =
@@ -115,6 +119,12 @@ class BuildOnboardingUiStateUseCase
 
             val pages =
                 ImmutableList.of(
+                    OnboardingPageUiModel(
+                        id = OnboardingPageId.ACCOUNT,
+                        titleResId = R.string.onboarding_account_title,
+                        subtitleResId = R.string.onboarding_account_subtitle,
+                        iconResId = R.drawable.account,
+                    ),
                     OnboardingPageUiModel(
                         id = OnboardingPageId.WELCOME,
                         titleResId = R.string.onboarding_welcome_title,
