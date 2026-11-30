@@ -101,6 +101,7 @@ import com.vela.app.ui.screens.settings.PoTokenScreen
 import com.vela.app.ui.screens.settings.PrivacySettings
 import com.vela.app.ui.screens.settings.InternetSettings
 import com.vela.app.ui.screens.settings.SettingsScreen
+import com.vela.app.ui.screens.settings.SpotifySettings
 import com.vela.app.ui.screens.settings.StorageSettings
 import com.vela.app.ui.screens.settings.ThemeCreatorScreen
 import com.vela.app.ui.screens.settings.UpdateScreen
@@ -433,6 +434,9 @@ fun NavGraphBuilder.navigationBuilder(
     }
     composable("settings/player") {
         PlayerSettings(navController, scrollBehavior)
+    }
+    composable("settings/spotify") {
+        SpotifySettings(navController, scrollBehavior)
     }
     composable("settings/backend") {
         BackendSettings(navController, scrollBehavior)

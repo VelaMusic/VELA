@@ -27,7 +27,11 @@ import com.vela.app.BuildConfig
 import com.vela.app.R
 
 
-
+/**
+ * Top-level settings layout, grouped by the VELA platform areas:
+ * accounts (YouTube + Spotify), playback & streaming backend, storage and
+ * downloads, appearance, privacy, integrations, and system.
+ */
 @Composable
 fun buildSettingsGroups(
     navController: NavController,
@@ -38,7 +42,7 @@ fun buildSettingsGroups(
     buildList {
         add(
             SettingsGroup(
-                title = stringResource(R.string.settings),
+                title = stringResource(R.string.settings_section_accounts),
                 items = listOf(
                     SettingsItem(
                         key = "account",
@@ -49,21 +53,21 @@ fun buildSettingsGroups(
                         onClick = { navController.navigate("settings/account") },
                     ),
                     SettingsItem(
-                        key = "stats",
-                        icon = painterResource(R.drawable.stats),
-                        title = stringResource(R.string.settings_stats_title),
-                        subtitle = stringResource(R.string.settings_stats_subtitle),
+                        key = "spotify",
+                        icon = painterResource(R.drawable.spotify),
+                        title = stringResource(R.string.settings_spotify_title),
+                        subtitle = stringResource(R.string.settings_spotify_subtitle),
                         accentColor = MaterialTheme.colorScheme.primary,
-                        onClick = { navController.navigate("stats") },
+                        onClick = { navController.navigate("settings/spotify") },
                     ),
-                    SettingsItem(
-                        key = "appearance",
-                        icon = painterResource(R.drawable.palette),
-                        title = stringResource(R.string.appearance),
-                        subtitle = stringResource(R.string.settings_appearance_subtitle),
-                        accentColor = MaterialTheme.colorScheme.secondary,
-                        onClick = { navController.navigate("settings/appearance") },
-                    ),
+                ),
+            ),
+        )
+
+        add(
+            SettingsGroup(
+                title = stringResource(R.string.settings_section_playback),
+                items = listOf(
                     SettingsItem(
                         key = "playback",
                         icon = painterResource(R.drawable.music_note),
@@ -73,12 +77,68 @@ fun buildSettingsGroups(
                         onClick = { navController.navigate("settings/player") },
                     ),
                     SettingsItem(
-                        key = "behavior",
-                        icon = painterResource(R.drawable.swipe),
-                        title = stringResource(R.string.settings_behavior_title),
-                        subtitle = stringResource(R.string.settings_behavior_subtitle),
+                        key = "backend",
+                        icon = painterResource(R.drawable.tune),
+                        title = stringResource(R.string.settings_backend_title),
+                        subtitle = stringResource(R.string.settings_backend_subtitle),
+                        accentColor = MaterialTheme.colorScheme.secondary,
+                        onClick = { navController.navigate("settings/backend") },
+                    ),
+                    SettingsItem(
+                        key = "content",
+                        icon = painterResource(R.drawable.language),
+                        title = stringResource(R.string.content),
+                        subtitle = stringResource(R.string.settings_content_subtitle),
                         accentColor = MaterialTheme.colorScheme.primary,
-                        onClick = { navController.navigate("settings/privacy") },
+                        onClick = { navController.navigate("settings/content") },
+                    ),
+                ),
+            ),
+        )
+
+        add(
+            SettingsGroup(
+                title = stringResource(R.string.settings_section_downloads),
+                items = listOf(
+                    SettingsItem(
+                        key = "storage",
+                        icon = painterResource(R.drawable.storage),
+                        title = stringResource(R.string.storage),
+                        subtitle = stringResource(R.string.settings_storage_subtitle),
+                        accentColor = MaterialTheme.colorScheme.primary,
+                        onClick = { navController.navigate("settings/storage") },
+                    ),
+                    SettingsItem(
+                        key = "backup_restore",
+                        icon = painterResource(R.drawable.backup),
+                        title = stringResource(R.string.backup_restore),
+                        subtitle = stringResource(R.string.settings_backup_restore_subtitle),
+                        accentColor = MaterialTheme.colorScheme.primary,
+                        onClick = { navController.navigate("settings/backup_restore") },
+                    ),
+                    SettingsItem(
+                        key = "stats",
+                        icon = painterResource(R.drawable.stats),
+                        title = stringResource(R.string.settings_stats_title),
+                        subtitle = stringResource(R.string.settings_stats_subtitle),
+                        accentColor = MaterialTheme.colorScheme.primary,
+                        onClick = { navController.navigate("stats") },
+                    ),
+                ),
+            ),
+        )
+
+        add(
+            SettingsGroup(
+                title = stringResource(R.string.settings_section_appearance),
+                items = listOf(
+                    SettingsItem(
+                        key = "appearance",
+                        icon = painterResource(R.drawable.palette),
+                        title = stringResource(R.string.appearance),
+                        subtitle = stringResource(R.string.settings_appearance_subtitle),
+                        accentColor = MaterialTheme.colorScheme.secondary,
+                        onClick = { navController.navigate("settings/appearance") },
                     ),
                     SettingsItem(
                         key = "lyrics",
@@ -88,6 +148,30 @@ fun buildSettingsGroups(
                         accentColor = MaterialTheme.colorScheme.secondary,
                         onClick = { navController.navigate("settings/lyrics") },
                     ),
+                ),
+            ),
+        )
+
+        add(
+            SettingsGroup(
+                title = stringResource(R.string.settings_section_privacy),
+                items = listOf(
+                    SettingsItem(
+                        key = "behavior",
+                        icon = painterResource(R.drawable.swipe),
+                        title = stringResource(R.string.settings_behavior_title),
+                        subtitle = stringResource(R.string.settings_behavior_subtitle),
+                        accentColor = MaterialTheme.colorScheme.primary,
+                        onClick = { navController.navigate("settings/privacy") },
+                    ),
+                ),
+            ),
+        )
+
+        add(
+            SettingsGroup(
+                title = stringResource(R.string.settings_section_integrations),
+                items = listOf(
                     SettingsItem(
                         key = "integration",
                         icon = painterResource(R.drawable.auto_awesome),
@@ -104,32 +188,14 @@ fun buildSettingsGroups(
                         accentColor = MaterialTheme.colorScheme.secondary,
                         onClick = { navController.navigate("settings/ai_integration") },
                     ),
-                    SettingsItem(
-                        key = "backup_restore",
-                        icon = painterResource(R.drawable.backup),
-                        title = stringResource(R.string.backup_restore),
-                        subtitle = stringResource(R.string.settings_backup_restore_subtitle),
-                        accentColor = MaterialTheme.colorScheme.primary,
-                        onClick = { navController.navigate("settings/backup_restore") },
-                    ),
                 ),
             ),
         )
 
         add(
             SettingsGroup(
-                title = stringResource(R.string.settings_section_player_content),
+                title = stringResource(R.string.settings_section_system),
                 items = buildList {
-                    add(
-                        SettingsItem(
-                            key = "content",
-                            icon = painterResource(R.drawable.language),
-                            title = stringResource(R.string.content),
-                            subtitle = stringResource(R.string.settings_content_subtitle),
-                            accentColor = MaterialTheme.colorScheme.primary,
-                            onClick = { navController.navigate("settings/content") },
-                        ),
-                    )
                     add(
                         SettingsItem(
                             key = "internet",
@@ -148,16 +214,6 @@ fun buildSettingsGroups(
                             subtitle = stringResource(R.string.settings_po_token_subtitle),
                             accentColor = MaterialTheme.colorScheme.secondary,
                             onClick = { navController.navigate("settings/po_token") },
-                        ),
-                    )
-                    add(
-                        SettingsItem(
-                            key = "storage",
-                            icon = painterResource(R.drawable.storage),
-                            title = stringResource(R.string.storage),
-                            subtitle = stringResource(R.string.settings_storage_subtitle),
-                            accentColor = MaterialTheme.colorScheme.primary,
-                            onClick = { navController.navigate("settings/storage") },
                         ),
                     )
                     add(
