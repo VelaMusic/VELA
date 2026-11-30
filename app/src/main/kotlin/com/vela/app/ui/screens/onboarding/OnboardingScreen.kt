@@ -14,8 +14,8 @@
 
 package com.vela.app.ui.screens.onboarding
 
-import android.annotation.DrawableRes
-import android.annotation.StringRes
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
