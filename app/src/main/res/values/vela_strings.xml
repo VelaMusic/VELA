@@ -604,4 +604,20 @@
     <string name="stats_unique_albums">Unique Albums</string>
     <string name="home_fab_menu_expanded">Quick actions shown</string>
     <string name="home_fab_menu_collapsed">Quick actions hidden</string>
+
+    <!-- First-launch account onboarding -->
+    <string name="onboarding_account_title">Choose how you listen</string>
+    <string name="onboarding_account_subtitle">Connect an account to bring your playlists and recommendations with you, or start as a guest and connect later in Settings.</string>
+    <string name="onboarding_account_spotify">Continue with Spotify</string>
+    <string name="onboarding_account_spotify_desc">Quick Picks, mixes, and playlists from your Spotify taste</string>
+    <string name="onboarding_account_youtube">Continue with YouTube</string>
+    <string name="onboarding_account_youtube_desc">Stream from YouTube Music and sync your library</string>
+    <string name="onboarding_account_guest">Continue as guest</string>
+    <string name="onboarding_account_guest_desc">No account needed — connect anytime later</string>
+    <string name="onboarding_account_connected">Connected</string>
+    <string name="onboarding_account_connected_as">Connected as %1$s</string>
+    <string name="spotify_login_success">Spotify connected</string>
+    <string name="spotify_login_failed">Couldn\'t connect to Spotify: %1$s</string>
+    <string name="spotify_login_finishing">Finishing Spotify sign-in…</string>
+    <string name="spotify_login_error_title">Sign-in failed</string>
 </resources>
