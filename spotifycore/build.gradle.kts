@@ -8,6 +8,9 @@ kotlin {
     sourceSets {
         main {
             kotlin.srcDir("src")
+            // "src" is the main source root, so keep the unit tests out of it
+            // and let the default test source set own them instead.
+            kotlin.exclude("test/**")
         }
     }
 }
