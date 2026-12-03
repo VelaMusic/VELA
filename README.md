@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/ic_launcher-playstore.png" width="120" alt="VELA logo"/>
+  <img src="assets/l1-mascot-animated.gif" width="120" alt="VELA logo"/>
   <h1>VELA</h1>
   <p><b>A modern Android music player.</b></p>
   <p>YouTube Music discovery and playback, offline downloads, synchronized lyrics, local media, playlists, music recognition and more.</p>
