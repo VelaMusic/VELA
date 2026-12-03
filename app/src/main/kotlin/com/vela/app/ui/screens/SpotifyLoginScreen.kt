@@ -48,6 +48,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -142,6 +143,11 @@ class SpotifyLoginViewModel
             if (_connectionState.value is ConnectionState.Success) return
             _connectionState.value = ConnectionState.Failed(message)
         }
+
+        fun failIfWaiting(message: String) {
+            if (_connectionState.value !is ConnectionState.WaitingForLogin) return
+            _connectionState.value = ConnectionState.Failed(message)
+        }
     }
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -157,25 +163,23 @@ fun SpotifyLoginScreen(
     var webView by remember { mutableStateOf<WebView?>(null) }
     var pageFinished by remember { mutableStateOf(false) }
     var lastConsoleError by remember { mutableStateOf<String?>(null) }
+    var lastPageHost by remember { mutableStateOf<String?>(null) }
+    var pageProgress by remember { mutableStateOf(0) }
+    var loginAttempt by remember { mutableStateOf(0) }
 
-    // onPageFinished only means the document response completed. Spotify is a
-    // JavaScript-rendered app, so its HTML shell can finish while the actual login
-    // UI is still blank. Keep a timeout active until auth succeeds or an error appears.
-    LaunchedEffect(pageFinished, lastConsoleError, connectionState) {
-        if (connectionState is SpotifyLoginViewModel.ConnectionState.WaitingForLogin) {
-            delay(20_000)
-            if (connectionState is SpotifyLoginViewModel.ConnectionState.WaitingForLogin) {
-                val reason = when {
-                    !lastConsoleError.isNullOrBlank() ->
-                        "Spotify's page failed to render: $lastConsoleError"
-                    pageFinished ->
-                        "Spotify returned the page, but its login interface did not render. " +
-                            "This may be a Spotify WebView compatibility or network issue."
-                    else ->
-                        "Spotify's sign-in page did not finish loading. Check your connection and retry."
-                }
-                viewModel.failWith(reason)
-            }
+    // Only time out a navigation that never finishes. A user may need longer than
+    // 25 seconds to complete Spotify's login, so don't time out a rendered form.
+    val latestLoadState by rememberUpdatedState(
+        Triple(pageFinished, lastPageHost, pageProgress),
+    )
+    LaunchedEffect(loginAttempt) {
+        delay(25_000)
+        val (finished, host, progress) = latestLoadState
+        if (!finished) {
+            viewModel.failIfWaiting(
+                "Spotify's sign-in page did not finish loading. " +
+                    "Host: ${host ?: "unknown"}, progress: $progress%.",
+            )
         }
     }
 
@@ -211,8 +215,51 @@ fun SpotifyLoginScreen(
             WebView(viewContext).apply {
                 val cookieManager = CookieManager.getInstance()
                 webViewClient = object : WebViewClient() {
+                    override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
+                        pageFinished = false
+                        lastPageHost = url?.let { runCatching { Uri.parse(it).host }.getOrNull() }
+                        pageProgress = 0
+                    }
+
                     override fun onPageFinished(view: WebView, url: String?) {
                         pageFinished = true
+                        val finishedHost = url?.let { runCatching { Uri.parse(it).host }.getOrNull() }
+                        if (finishedHost == "accounts.spotify.com") {
+                            // A successful HTTP response can still be an empty React shell.
+                            // Probe the DOM after hydration so a blank page reports evidence.
+                            view.postDelayed({
+                                view.evaluateJavascript(
+                                    """
+                                    (() => {
+                                        const body = document.body;
+                                        const style = body ? getComputedStyle(body) : null;
+                                        return {
+                                            readyState: document.readyState,
+                                            title: document.title,
+                                            textLength: body ? (body.innerText || "").trim().length : -1,
+                                            bodyChildren: body ? body.children.length : -1,
+                                            htmlLength: body ? body.innerHTML.length : -1,
+                                            visibility: style?.visibility || "missing",
+                                            display: style?.display || "missing"
+                                        };
+                                    })()
+                                    """.trimIndent(),
+                                ) { result ->
+                                    val textLength = Regex("\"textLength\":(-?\\d+)")
+                                        .find(result.orEmpty())
+                                        ?.groupValues
+                                        ?.getOrNull(1)
+                                        ?.toIntOrNull()
+                                    if (view.url == url && textLength != null && textLength < 5) {
+                                        viewModel.failIfWaiting(
+                                            "Spotify returned a blank login page. " +
+                                                "DOM probe: $result. " +
+                                                "JavaScript: ${lastConsoleError ?: "none"}",
+                                        )
+                                    }
+                                }
+                            }, 7_000)
+                        }
                         val state = connectionState
                         if (state is SpotifyLoginViewModel.ConnectionState.Connecting ||
                             state is SpotifyLoginViewModel.ConnectionState.Success
@@ -283,6 +330,10 @@ fun SpotifyLoginScreen(
                     }
                 }
                 webChromeClient = object : WebChromeClient() {
+                    override fun onProgressChanged(view: WebView, newProgress: Int) {
+                        pageProgress = newProgress
+                    }
+
                     override fun onConsoleMessage(message: ConsoleMessage): Boolean {
                         // The login page is a client-rendered app: when its JS dies
                         // during hydration the page stays an empty dark shell, so keep
@@ -394,6 +445,9 @@ fun SpotifyLoginScreen(
                                     viewModel.retry()
                                     pageFinished = false
                                     lastConsoleError = null
+                                    lastPageHost = null
+                                    pageProgress = 0
+                                    loginAttempt += 1
                                     webView?.loadUrl(SpotifyAuth.LOGIN_URL)
                                 },
                             ) {
