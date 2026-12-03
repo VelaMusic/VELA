@@ -1,326 +1,278 @@
-/*
- * NomaTune (2026)
- * © Shahdullah — github.com/shahdullah
- * GPL-3.0 License | Contributors: see git history
- * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
- *
- * Based on ArchiveTune (2026)
- * © Rukamori — github.com/rukamori
- * GPL-3.0 License | Contributors: see git history
- * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
- */
 
-@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 
 package com.vela.app.ui.screens.settings
 
-import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import com.vela.app.LocalPlayerAwareWindowInsets
 import com.vela.app.R
 import com.vela.app.db.entities.Song
-import com.vela.app.ui.component.DefaultDialog
 import com.vela.app.ui.component.IconButton
-import com.vela.app.ui.component.PreferenceEntry
-import com.vela.app.ui.component.PreferenceGroup
+import com.vela.app.ui.component.Material3SettingsGroup
+import com.vela.app.ui.component.Material3SettingsItem
 import com.vela.app.ui.menu.AddToPlaylistDialogOnline
+import com.vela.app.ui.menu.CsvColumnMappingDialog
+import com.vela.app.ui.menu.CsvImportProgressDialog
 import com.vela.app.ui.menu.LoadingScreen
 import com.vela.app.ui.utils.backToMain
-import com.vela.app.viewmodels.BackupCategory
+import com.vela.app.utils.launchSafely
 import com.vela.app.viewmodels.BackupRestoreViewModel
+import com.vela.app.viewmodels.ConvertedSongLog
+import com.vela.app.viewmodels.CsvImportState
+ import com.vela.app.utils.rememberPreference
+import android.app.backup.BackupManager
+import android.content.Intent
+import android.provider.Settings
+import android.widget.Toast
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.ZoneId
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.Crossfade
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 
-private val CSV_MIME_TYPES =
-    arrayOf(
-        "text/csv",
-        "text/x-csv",
-        "text/comma-separated-values",
-        "text/x-comma-separated-values",
-        "application/csv",
-        "application/x-csv",
-        "application/vnd.ms-excel",
-        "text/plain",
-        "text/*",
-        "application/octet-stream",
-    )
+import androidx.compose.foundation.layout.padding
 
+enum class BackupSubScreen { MAIN, IMPORT }
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BackupAndRestore(
     navController: NavController,
     scrollBehavior: TopAppBarScrollBehavior,
     viewModel: BackupRestoreViewModel = hiltViewModel(),
+    highlightKey: String? = null,
 ) {
+    var importedTitle by remember { mutableStateOf("") }
     val importedSongs = remember { mutableStateListOf<Song>() }
-    var showChoosePlaylistDialogOnline by rememberSaveable { mutableStateOf(false) }
-    var isProgressStarted by rememberSaveable { mutableStateOf(false) }
-    var progressStatus by remember { mutableStateOf("") }
-    var progressPercentage by rememberSaveable { mutableIntStateOf(0) }
-    var showBackupOptionsDialog by rememberSaveable { mutableStateOf(false) }
-    var showRestoreOptionsDialog by rememberSaveable { mutableStateOf(false) }
-    var showRestoreValidationError by rememberSaveable { mutableStateOf(false) }
-    var restoreValidationErrorMessage by remember { mutableStateOf("") }
-    var pendingBackupCategories by remember { mutableStateOf(BackupCategory.entries.toSet()) }
-    var pendingRestoreCategories by remember { mutableStateOf(BackupCategory.entries.toSet()) }
-    var pendingRestoreUri by remember { mutableStateOf<Uri?>(null) }
+    var showChoosePlaylistDialogOnline by rememberSaveable {
+        mutableStateOf(false)
+    }
 
-    val backupRestoreProgress by viewModel.backupRestoreProgress.collectAsStateWithLifecycle()
+    var isProgressStarted by rememberSaveable {
+        mutableStateOf(false)
+    }
+
+    var progressPercentage by rememberSaveable {
+        mutableIntStateOf(0)
+    }
+
+    
+    var csvImportState by remember { mutableStateOf<CsvImportState?>(null) }
+    var showCsvColumnMapping by rememberSaveable { mutableStateOf(false) }
+    var showCsvImportProgress by rememberSaveable { mutableStateOf(false) }
+    var csvImportProgress by rememberSaveable { mutableIntStateOf(0) }
+    val csvRecentLogs = remember { mutableStateListOf<ConvertedSongLog>() }
+    var pendingCsvUri by remember { mutableStateOf<android.net.Uri?>(null) }
+
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
-    val snackbarHostState = remember { SnackbarHostState() }
-
-    LaunchedEffect(Unit) {
-        viewModel.backupEvent.collect { message ->
-            snackbarHostState.showSnackbar(message)
-        }
-    }
 
     val backupLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
             if (uri != null) {
-                viewModel.backup(context, uri, pendingBackupCategories)
+                coroutineScope.launch {
+                    viewModel.backup(context, uri)
+                }
             }
         }
     val restoreLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) {
                 coroutineScope.launch {
-                    val result = viewModel.validateBackup(context, uri)
-                    if (result.isValid) {
-                        pendingRestoreCategories = result.availableCategories
-                        pendingRestoreUri = uri
-                        showRestoreOptionsDialog = true
-                    } else {
-                        restoreValidationErrorMessage = result.errorMessage ?: context.getString(R.string.restore_corrupted)
-                        showRestoreValidationError = true
-                    }
+                    viewModel.restore(context, uri)
                 }
             }
         }
     val importPlaylistFromCsv =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri == null) return@rememberLauncherForActivityResult
+            pendingCsvUri = uri
             coroutineScope.launch {
-                val result = viewModel.importPlaylistFromCsv(context, uri)
-                importedSongs.clear()
-                importedSongs.addAll(result)
-                if (importedSongs.isNotEmpty()) {
-                    showChoosePlaylistDialogOnline = true
-                }
+                val previewState = viewModel.previewCsvFile(context, uri)
+                csvImportState = previewState
+                showCsvColumnMapping = true
             }
         }
-    val importM3uLauncherOnline =
-        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            if (uri == null) return@rememberLauncherForActivityResult
-            coroutineScope.launch {
-                val result = viewModel.loadM3UOnline(context, uri)
-                importedSongs.clear()
-                importedSongs.addAll(result)
-                if (importedSongs.isNotEmpty()) {
-                    showChoosePlaylistDialogOnline = true
-                }
-            }
-        }
+    val importM3uLauncherOnline = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        coroutineScope.launch {
+            val result = viewModel.loadM3UOnline(context, uri)
+            importedSongs.clear()
+            importedSongs.addAll(result)
 
-    Box(Modifier.fillMaxSize()) {
+            if (importedSongs.isNotEmpty()) {
+                showChoosePlaylistDialogOnline = true
+            }
+        }
+    }
+
+    var currentScreen by rememberSaveable { mutableStateOf(BackupSubScreen.MAIN) }
+
+    BackHandler(enabled = currentScreen != BackupSubScreen.MAIN) {
+        currentScreen = BackupSubScreen.MAIN
+    }
+
+    Crossfade(targetState = currentScreen, label = "BackupSubScreen") { screen ->
         Column(
             Modifier
-                .windowInsetsPadding(LocalPlayerAwareWindowInsets.current)
+                .windowInsetsPadding(LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Horizontal))
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = SettingsDimensions.ScreenBottomPadding),
+                .padding(horizontal = 16.dp)
         ) {
-            PreferenceGroup(title = stringResource(R.string.internal_service)) {
-                item {
-                    PreferenceEntry(
-                        title = { Text(stringResource(R.string.action_backup)) },
-                        description = stringResource(R.string.backup_create_backup_desc),
-                        icon = { Icon(painterResource(R.drawable.backup), null) },
-                        onClick = { showBackupOptionsDialog = true },
+            Spacer(
+                Modifier.windowInsetsPadding(
+                    LocalPlayerAwareWindowInsets.current.only(
+                        WindowInsetsSides.Top
+                    )
+                )
+            )
+
+            when (screen) {
+                BackupSubScreen.MAIN -> {
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Material3SettingsGroup(
+                        items = listOf(
+                            Material3SettingsItem(
+                                title = { Text("Local Backup") },
+                                description = { Text("Create a manual zip backup of your data") },
+                                icon = painterResource(R.drawable.backup),
+                                onClick = {
+                                    val formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss")
+                                    backupLauncher.launchSafely(
+                                        "${context.getString(R.string.app_name)}_${
+                                            LocalDateTime.now().format(formatter)
+                                        }.backup",
+                                        context,
+                                    )
+                                }
+                            ),
+                            Material3SettingsItem(
+                                title = { Text("Import") },
+                                description = { Text("Restore data from backups or other sources") },
+                                icon = painterResource(R.drawable.restore),
+                                onClick = { currentScreen = BackupSubScreen.IMPORT }
+                            )
+                        )
                     )
                 }
+                BackupSubScreen.IMPORT -> {
 
-                item {
-                    PreferenceEntry(
-                        title = { Text(stringResource(R.string.action_restore)) },
-                        description = stringResource(R.string.restore_select_backup),
-                        icon = { Icon(painterResource(R.drawable.restore), null) },
-                        onClick = { restoreLauncher.launch(arrayOf("application/octet-stream", "application/zip")) },
-                    )
-                }
+        Spacer(modifier = Modifier.height(16.dp))
 
-                item {
-                    PreferenceEntry(
-                        title = { Text(stringResource(R.string.import_online)) },
-                        description = stringResource(R.string.import_m3u_format),
-                        icon = { Icon(painterResource(R.drawable.playlist_import), null) },
-                        onClick = { importM3uLauncherOnline.launch(arrayOf("audio/*")) },
-                    )
-                }
-
-                item {
-                    PreferenceEntry(
-                        title = { Text(stringResource(R.string.import_csv)) },
-                        description = stringResource(R.string.import_csv_format),
-                        icon = { Icon(painterResource(R.drawable.playlist_add), null) },
-                        onClick = { importPlaylistFromCsv.launch(CSV_MIME_TYPES) },
+        Material3SettingsGroup(
+                        title = "Import Data",
+                        items = listOf(
+                            Material3SettingsItem(
+                                title = { Text("Import from local file") },
+                                icon = painterResource(R.drawable.restore),
+                                onClick = {
+                                    restoreLauncher.launchSafely(arrayOf("application/octet-stream"), context)
+                                }
+                            ),
+                            Material3SettingsItem(
+                                title = { Text("Import 'm3u' Playlist") },
+                                icon = painterResource(R.drawable.playlist_add),
+                                onClick = {
+                                    importM3uLauncherOnline.launchSafely(arrayOf("audio/*"), context)
+                                }
+                            ),
+                            Material3SettingsItem(
+                                title = { Text("Import 'csv' Playlist") },
+                                icon = painterResource(R.drawable.playlist_add),
+                                onClick = {
+                                    importPlaylistFromCsv.launchSafely(arrayOf("text/csv", "text/comma-separated-values", "application/csv", "text/plain"), context)
+                                }
+                            )
+                        )
                     )
                 }
             }
-
-        }
-
-        TopAppBar(
-            title = { Text(stringResource(R.string.backup_restore)) },
-            navigationIcon = {
-                IconButton(
-                    onClick = navController::navigateUp,
-                    onLongClick = navController::backToMain,
-                ) {
-                    Icon(
-                        painterResource(R.drawable.arrow_back),
-                        contentDescription = null,
-                    )
-                }
-            },
-            scrollBehavior = scrollBehavior,
-        )
-
-        SnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .windowInsetsPadding(LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom))
-                .padding(16.dp),
-        )
+        
+        Spacer(Modifier.windowInsetsPadding(LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom)))
+    }
+    }
+    val titleRes = when (currentScreen) {
+        BackupSubScreen.MAIN -> stringResource(R.string.backup_restore)
+        BackupSubScreen.IMPORT -> "Import"
     }
 
-    if (showBackupOptionsDialog) {
-        BackupOptionsDialog(
-            title = stringResource(R.string.backup_options_title),
-            confirmLabel = stringResource(R.string.action_backup),
-            onConfirm = { categories ->
-                pendingBackupCategories = categories
-                showBackupOptionsDialog = false
-                val formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss")
-                backupLauncher.launch(
-                    "${context.getString(R.string.app_name)}_${LocalDateTime.now().format(formatter)}.backup",
+    TopAppBar(
+        title = { Text(titleRes) },
+        navigationIcon = {
+            IconButton(
+                onClick = {
+                    if (currentScreen != BackupSubScreen.MAIN) {
+                        currentScreen = BackupSubScreen.MAIN
+                    } else {
+                        navController.navigateUp()
+                    }
+                },
+                onLongClick = navController::backToMain,
+            ) {
+                Icon(
+                    painterResource(R.drawable.arrow_back),
+                    contentDescription = null,
                 )
-            },
-            onDismiss = { showBackupOptionsDialog = false },
-        )
-    }
-
-    if (showRestoreOptionsDialog) {
-        val uri = pendingRestoreUri
-        if (uri != null) {
-            BackupOptionsDialog(
-                title = stringResource(R.string.restore_options_title),
-                confirmLabel = stringResource(R.string.action_restore),
-                onConfirm = { categories ->
-                    pendingRestoreCategories = categories
-                    showRestoreOptionsDialog = false
-                    pendingRestoreUri = null
-                    viewModel.restore(context, uri, categories)
-                },
-                onDismiss = {
-                    showRestoreOptionsDialog = false
-                    pendingRestoreUri = null
-                },
-            )
+            }
         }
-    }
-
-    if (showRestoreValidationError) {
-        DefaultDialog(
-            onDismiss = { showRestoreValidationError = false },
-            title = { Text(stringResource(R.string.restore_failed)) },
-            buttons = {
-                TextButton(
-                    onClick = { showRestoreValidationError = false },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
-                    Text(stringResource(android.R.string.ok))
-                }
-            },
-        ) {
-            Text(
-                text = restoreValidationErrorMessage,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
+    )
 
     AddToPlaylistDialogOnline(
         isVisible = showChoosePlaylistDialogOnline,
         allowSyncing = false,
+        initialTextFieldValue = importedTitle,
         songs = importedSongs,
         onDismiss = { showChoosePlaylistDialogOnline = false },
-        onProgressStart = { isProgressStarted = it },
-        onPercentageChange = { progressPercentage = it },
-        onStatusChange = { progressStatus = it },
+        onProgressStart = { newVal -> isProgressStarted = newVal },
+        onPercentageChange = { newPercentage -> progressPercentage = newPercentage }
     )
 
     LaunchedEffect(progressPercentage, isProgressStarted) {
         if (isProgressStarted && progressPercentage == 99) {
-            delay(10_000)
+            delay(10000)
             if (progressPercentage == 99) {
                 isProgressStarted = false
                 progressPercentage = 0
@@ -329,136 +281,62 @@ fun BackupAndRestore(
     }
 
     LoadingScreen(
-        isVisible = backupRestoreProgress != null || isProgressStarted,
-        value = backupRestoreProgress?.percent ?: progressPercentage,
-        title = backupRestoreProgress?.title,
-        stepText = backupRestoreProgress?.step ?: progressStatus,
-        indeterminate = backupRestoreProgress?.indeterminate ?: false,
+        isVisible = isProgressStarted,
+        value = progressPercentage,
+    )
+
+    
+    csvImportState?.let { state ->
+        CsvColumnMappingDialog(
+            isVisible = showCsvColumnMapping,
+            csvState = state,
+            onDismiss = {
+                showCsvColumnMapping = false
+                csvImportState = null
+            },
+            onConfirm = { mappingState ->
+                showCsvColumnMapping = false
+                csvImportState = mappingState
+                pendingCsvUri?.let { uri ->
+                    showCsvImportProgress = true
+                    coroutineScope.launch(Dispatchers.Default) {
+                        val result = viewModel.importPlaylistFromCsv(
+                            context,
+                            uri,
+                            mappingState,
+                            onProgress = { progress ->
+                                csvImportProgress = progress
+                            },
+                            onLogUpdate = { logs ->
+                                csvRecentLogs.clear()
+                                csvRecentLogs.addAll(logs)
+                            },
+                        )
+                        importedSongs.clear()
+                        importedSongs.addAll(result)
+                        // Always dismiss the undismissable import progress dialog,
+                        // even when the import matched zero songs (or failed),
+                        // otherwise the user is trapped in the overlay.
+                        showCsvImportProgress = false
+                        csvImportProgress = 0
+                        csvRecentLogs.clear()
+                        if (result.isNotEmpty()) {
+                            showChoosePlaylistDialogOnline = true
+                        }
+                    }
+                }
+            },
+        )
+    }
+
+    
+    CsvImportProgressDialog(
+        isVisible = showCsvImportProgress,
+        progress = csvImportProgress,
+        recentLogs = csvRecentLogs.toList(),
+        onDismiss = {
+            
+        },
     )
 }
 
-@Composable
-private fun IconBubble(
-    icon: Painter,
-    containerColor: Color,
-    contentColor: Color,
-    size: androidx.compose.ui.unit.Dp,
-) {
-    Box(
-        modifier =
-            Modifier
-                .size(size)
-                .clip(MaterialTheme.shapes.large)
-                .background(containerColor),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painter = icon,
-            contentDescription = null,
-            tint = contentColor,
-            modifier = Modifier.size(size * 0.48f),
-        )
-    }
-}
-
-@Composable
-private fun BackupOptionsDialog(
-    title: String,
-    confirmLabel: String,
-    onConfirm: (Set<BackupCategory>) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var selected by remember { mutableStateOf(BackupCategory.entries.toSet()) }
-
-    DefaultDialog(
-        onDismiss = onDismiss,
-        title = { Text(title) },
-        buttons = {
-            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
-                Text(stringResource(android.R.string.cancel))
-            }
-            TextButton(
-                onClick = { onConfirm(selected) },
-                shapes = ButtonDefaults.shapes(),
-                enabled = selected.isNotEmpty(),
-            ) {
-                Text(confirmLabel)
-            }
-        },
-    ) {
-        Spacer(Modifier.height(8.dp))
-        BackupCategory.entries.forEach { category ->
-            val isChecked = category in selected
-            val labelRes =
-                when (category) {
-                    BackupCategory.LIBRARY -> R.string.backup_category_library
-                    BackupCategory.ACCOUNT -> R.string.backup_category_account
-                    BackupCategory.SETTINGS -> R.string.backup_category_settings
-                }
-            val descRes =
-                when (category) {
-                    BackupCategory.LIBRARY -> R.string.backup_category_library_desc
-                    BackupCategory.ACCOUNT -> R.string.backup_category_account_desc
-                    BackupCategory.SETTINGS -> R.string.backup_category_settings_desc
-                }
-            val iconRes =
-                when (category) {
-                    BackupCategory.LIBRARY -> R.drawable.library_music
-                    BackupCategory.ACCOUNT -> R.drawable.account
-                    BackupCategory.SETTINGS -> R.drawable.settings
-                }
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.medium,
-                color = Color.Transparent,
-                onClick = {
-                    selected = if (isChecked) selected - category else selected + category
-                },
-            ) {
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 72.dp)
-                            .padding(horizontal = 4.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    IconBubble(
-                        icon = painterResource(iconRes),
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        size = 40.dp,
-                    )
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        Text(
-                            text = stringResource(labelRes),
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = stringResource(descRes),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    Checkbox(
-                        checked = isChecked,
-                        onCheckedChange = { checked ->
-                            selected = if (checked) selected + category else selected - category
-                        },
-                    )
-                }
-            }
-        }
-        Spacer(Modifier.height(4.dp))
-    }
-}
