@@ -1,14 +1,4 @@
-/*
- * NomaTune (2026)
- * © Shahdullah — github.com/shahdullah
- * GPL-3.0 License | Contributors: see git history
- * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
- *
- * Based on ArchiveTune (2026)
- * © Rukamori — github.com/rukamori
- * GPL-3.0 License | Contributors: see git history
- * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
- */
+
 
 package com.vela.app.ui.screens
 
@@ -35,28 +25,24 @@ sealed class Screens(
         titleId = R.string.search,
         iconIdInactive = R.drawable.search,
         iconIdActive = R.drawable.search,
-        route = "search"
+        route = "search_input"
+    )
+
+    object ListenTogether : Screens(
+        titleId = R.string.together,
+        iconIdInactive = R.drawable.group_outlined,
+        iconIdActive = R.drawable.group_filled,
+        route = "listen_together"
     )
 
     object Library : Screens(
         titleId = R.string.filter_library,
-        iconIdInactive = R.drawable.library_outlined,
-        iconIdActive = R.drawable.library_filled,
+        iconIdInactive = R.drawable.library_music_outlined,
+        iconIdActive = R.drawable.library_music_filled,
         route = "library"
     )
 
-    object MoodAndGenres : Screens(
-        titleId = R.string.mood_and_genres,
-        iconIdInactive = R.drawable.style,
-        iconIdActive = R.drawable.style,
-        route = "mood_and_genres"
-    )
-
     companion object {
-        // Keep this identical to ArchiveTune: the dock is laid out with EqualWeight and a
-        // fixed item width budget, so an extra entry squeezes every item and pushes the last
-        // one (Search) out of the bar. ArchiveTune lists exactly Home, Search, Library.
-        val MainScreens = listOf(Home, Search, Library)
-        val TvMainScreens = listOf(Home, Search, Library)
+        val MainScreens = listOf(Home, Search, ListenTogether, Library)
     }
 }

@@ -1,90 +1,122 @@
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
-
-    <uses-sdk tools:overrideLibrary="com.mocharealm.accompanist.lyrics.ui" />
+<?xml version='1.0' encoding='utf-8'?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-    <uses-permission
-        android:name="android.permission.READ_EXTERNAL_STORAGE"
-        android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
-    <uses-permission
-        android:name="android.permission.BLUETOOTH"
-        android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions" />
+    
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-    <uses-permission android:name="android.permission.VIBRATE" />
+    
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+
+    
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+
+
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
     <queries>
         <intent>
             <action android:name="android.media.action.DISPLAY_AUDIO_EFFECT_CONTROL_PANEL" />
         </intent>
+    </queries>
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.OPEN_DOCUMENT_TREE" />
+        </intent>
+    </queries>
+
+    <queries>
         <intent>
             <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
             <data android:scheme="https" />
         </intent>
-        <package android:name="com.google.android.apps.youtube.music" />
-        <package android:name="com.google.android.youtube" />
-        <package android:name="com.google.android.projection.gearhead" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="http" />
+        </intent>
     </queries>
-    <application
-        android:name=".App"
-        android:allowBackup="true"
-        android:allowAudioPlaybackCapture="true"
-        android:appCategory="audio"
-        android:dataExtractionRules="@xml/data_extraction_rules"
-        android:enableOnBackInvokedCallback="true"
-        android:fullBackupContent="@xml/backup_rules"
-        android:icon="@mipmap/ic_launcher_l1"
-        android:label="@string/app_name"
-        android:roundIcon="@mipmap/ic_launcher_l1_round"
-        android:usesCleartextTraffic="true"
-        android:supportsRtl="false"
-        android:theme="@style/Theme.Vela"
-        tools:targetApi="tiramisu">
-        <uses-library
-            android:name="org.apache.http.legacy"
-            android:required="false" />
 
-        <activity
-            android:name=".MainActivity"
-            android:exported="true"
-            android:launchMode="singleTask"
-            android:theme="@style/Theme.Vela"
-            android:windowSoftInputMode="adjustResize">
+
+    <application android:name=".App" android:allowBackup="true" android:appCategory="audio" android:banner="@mipmap/tv_banner" android:dataExtractionRules="@xml/data_extraction_rules" android:enableOnBackInvokedCallback="true" android:extractNativeLibs="true" android:fullBackupContent="@xml/backup_rules" android:icon="@mipmap/ic_launcher_l1" android:label="@string/app_name" android:networkSecurityConfig="@xml/network_security_config" android:roundIcon="@mipmap/ic_launcher_l1_round" android:supportsRtl="false" android:largeHeap="true" android:theme="@style/Theme.vela" tools:targetApi="tiramisu">
+
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        <meta-data android:name="google_analytics_automatic_screen_reporting_enabled" android:value="false" />
+        <meta-data android:name="google_analytics_adid_collection_enabled" android:value="false" />
+
+        <uses-library android:name="org.apache.http.legacy" android:required="false" />
+
+        <activity android:name=".ui.screens.CrashActivity" android:exported="false" android:theme="@style/Theme.vela" android:excludeFromRecents="true" android:process=":crash" />
+
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:theme="@style/Theme.vela" android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+            </intent-filter>
+
+            <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <action android:name="android.intent.action.MUSIC_PLAYER" />
 
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
                 <category android:name="android.intent.category.APP_MUSIC" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
 
+            
+            <intent-filter>
+                <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+
+            
+            
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
 
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
-                <data
-                    android:host="together"
-                    android:scheme="vela" />
+                <data android:scheme="vela" />
+                <data android:host="listen" />
             </intent-filter>
 
-            <!-- Youtube filter -->
-            <intent-filter>
+            
+            <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
                 <action android:name="android.nfc.action.NDEF_DISCOVERED" />
@@ -98,23 +130,23 @@
                 <data android:host="m.youtube.com" />
                 <data android:host="www.youtube.com" />
                 <data android:host="music.youtube.com" />
-                <!-- video prefix -->
+                
                 <data android:pathPrefix="/v/" />
                 <data android:pathPrefix="/embed/" />
                 <data android:pathPrefix="/watch" />
-                <!-- channel prefix -->
+                
                 <data android:pathPrefix="/channel/" />
                 <data android:pathPrefix="/user/" />
                 <data android:pathPrefix="/c/" />
-                <!-- playlist prefix -->
+                
                 <data android:pathPrefix="/playlist" />
-                <!-- browse prefix -->
+                
                 <data android:pathPrefix="/browse/" />
-                <!-- search prefix -->
+                
                 <data android:pathPrefix="/search" />
             </intent-filter>
 
-            <intent-filter>
+            <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
                 <action android:name="android.nfc.action.NDEF_DISCOVERED" />
@@ -139,12 +171,7 @@
                 <data android:scheme="vnd.youtube.launch" />
             </intent-filter>
 
-            <intent-filter>
-                <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-
-            <!-- Share filter -->
+            
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
 
@@ -153,134 +180,64 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
 
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-
-                <category android:name="android.intent.category.DEFAULT" />
-
-                <data android:mimeType="audio/*" />
-            </intent-filter>
-
-            <intent-filter>
-                <action android:name="android.intent.action.SEND" />
-                <action android:name="android.intent.action.SEND_MULTIPLE" />
-
-                <category android:name="android.intent.category.DEFAULT" />
-
-                <data android:mimeType="audio/*" />
-            </intent-filter>
-
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
 
-        <!-- Launcher icons: one activity-alias per icon. L1 is the default;
-             Settings -> Appearance -> App icon switches between them. -->
-        <activity-alias
-            android:name=".LauncherL1"
-            android:enabled="true"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_l1"
-            android:label="@string/app_name"
-            android:roundIcon="@mipmap/ic_launcher_l1_round"
-            android:targetActivity=".MainActivity">
+        <activity-alias android:name=".MainActivityAlias" android:enabled="true" android:exported="true" android:icon="@mipmap/ic_launcher" android:label="@string/app_name" android:roundIcon="@mipmap/ic_launcher_round" android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
+        
+        <activity-alias android:name=".MainActivityLegacy" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher" android:label="@string/app_name" android:roundIcon="@mipmap/ic_launcher_round" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".MainActivityLegacy1" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher" android:label="@string/app_name" android:roundIcon="@mipmap/ic_launcher_round" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".MainActivityLegacy2" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher" android:label="@string/app_name" android:roundIcon="@mipmap/ic_launcher_round" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".MainActivityLegacy3" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher" android:label="@string/app_name" android:roundIcon="@mipmap/ic_launcher_round" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
 
-        <activity-alias
-            android:name=".LauncherL2"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_l2"
-            android:label="@string/app_name"
-            android:roundIcon="@mipmap/ic_launcher_l2_round"
-            android:targetActivity=".MainActivity">
+
+
+
+
+        <activity-alias android:name=".MainActivityStatic" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_l1" android:label="@string/app_name" android:roundIcon="@mipmap/ic_launcher_l1_round" android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity-alias>
 
-        <activity-alias
-            android:name=".LauncherL3"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_l3"
-            android:label="@string/app_name"
-            android:roundIcon="@mipmap/ic_launcher_l3_round"
-            android:targetActivity=".MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name=".LauncherL4"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_l4"
-            android:label="@string/app_name"
-            android:roundIcon="@mipmap/ic_launcher_l4_round"
-            android:targetActivity=".MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name=".LauncherLegacy"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher"
-            android:label="@string/app_name"
-            android:roundIcon="@mipmap/ic_launcher_round"
-            android:targetActivity=".MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity-alias>
-
-        <receiver
-            android:name=".utils.UpdateInstallReceiver"
-            android:exported="false" />
-
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.FileProvider"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/provider_paths" />
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.FileProvider" android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/provider_paths" />
         </provider>
 
-        <service
-            android:name=".playback.MusicService"
-            android:exported="true"
-            android:foregroundServiceType="mediaPlayback"
-            tools:ignore="ExportedService">
+        
+        <provider android:name=".utils.AutomotiveArtworkProvider" android:authorities="${applicationId}.artwork" android:exported="true" tools:ignore="ExportedContentProvider" />
+
+        <provider android:name="com.dpi.DensityScaler" android:authorities="${applicationId}.com.dpi.DensityScaler" android:enabled="true" android:exported="false" />
+
+        <activity android:name="com.yalantis.ucrop.UCropActivity" android:exported="false" android:theme="@style/Theme.AppCompat.Light.NoActionBar" />
+
+        <service android:name=".playback.MusicService" android:exported="true" android:foregroundServiceType="mediaPlayback" tools:ignore="ExportedService">
             <intent-filter>
                 <action android:name="androidx.media3.session.MediaSessionService" />
                 <action android:name="androidx.media3.session.MediaLibraryService" />
@@ -288,132 +245,191 @@
             </intent-filter>
         </service>
 
-        <service
-            android:name=".playback.ExoDownloadService"
-            android:exported="false"
-            android:foregroundServiceType="dataSync">
+        <service android:name=".playback.ExoDownloadService" android:exported="false" android:foregroundServiceType="dataSync">
             <intent-filter>
                 <action android:name="androidx.media3.exoplayer.downloadService.action.RESTART" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </service>
 
-        <service
-            android:name="androidx.media3.exoplayer.scheduler.PlatformScheduler$PlatformSchedulerService"
-            android:exported="true"
-            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service android:name=".playback.AudioExportService" android:exported="false" android:foregroundServiceType="dataSync" />
 
-        <service
-            android:name=".musicrecognition.MusicRecognitionTileService"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
-            android:exported="true"
-            android:icon="@drawable/mic"
-            android:label="@string/music_recognition">
+        <service android:name="androidx.media3.exoplayer.scheduler.PlatformScheduler$PlatformSchedulerService" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true" />
+
+        <service android:name="androidx.work.impl.foreground.SystemForegroundService" android:foregroundServiceType="dataSync" tools:node="merge" />
+
+        
+        <receiver android:name=".listentogether.ListenTogetherActionReceiver" android:exported="false" />
+
+        <receiver android:name="androidx.media3.session.MediaButtonReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
+        </receiver>
+
+        <meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc" />
+        
+        <receiver android:name=".widget.MusicWidgetReceiver" android:exported="true" android:label="@string/widget_music_player">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.vela.app.widget.PLAY_PAUSE" />
+                <action android:name="com.vela.app.widget.LIKE" />
+                <action android:name="com.vela.app.widget.UPDATE_WIDGET" />
+            </intent-filter>
+
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/music_widget_info" />
+        </receiver>
+
+        
+        <receiver android:name=".widget.TurntableWidgetReceiver" android:exported="true" android:label="@string/widget_turntable">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.vela.app.widget.TURNTABLE_PLAY_PAUSE" />
+                <action android:name="com.vela.app.widget.TURNTABLE_LIKE" />
+                <action android:name="com.vela.app.widget.UPDATE_TURNTABLE_WIDGET" />
+            </intent-filter>
+
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/turntable_widget_info" />
+        </receiver>
+
+        
+        <meta-data android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME" android:value="com.vela.app.cast.CastOptionsProvider" />
+        
+        <service android:name="com.google.android.gms.cast.framework.ReconnectionService" android:exported="false" android:process=":reconnection_service" />
+
+        
+        <receiver android:name=".widget.PlaylistWidgetReceiver" android:exported="true" android:label="@string/widget_playlists">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/playlist_widget_info" />
+        </receiver>
+
+        <activity android:name="com.vela.app.discord.DiscordOAuthCallbackActivity" android:exported="true" android:launchMode="singleTop" android:noHistory="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="${discordRedirectScheme}" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".recognition.RecognitionLaunchActivity" android:excludeFromRecents="true" android:exported="false" android:launchMode="singleTask" android:noHistory="true" android:theme="@style/Theme.Metrolist.Transparent" />
+
+        
+        <receiver android:name=".widget.VELAModernWidgetReceiver" android:exported="true" android:label="@string/widget_modern_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.vela.app.widget.PLAY_PAUSE" />
+                <action android:name="com.vela.app.widget.LIKE" />
+                <action android:name="com.vela.app.widget.NEXT" />
+                <action android:name="com.vela.app.widget.PREVIOUS" />
+                <action android:name="com.vela.app.widget.UPDATE_WIDGET" />
+            </intent-filter>
+
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/modern_widget_info" />
+        </receiver>
+
+        <receiver android:name=".widget.VELASquareWidgetReceiver" android:exported="true" android:label="@string/widget_square_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.vela.app.widget.PLAY_PAUSE" />
+                <action android:name="com.vela.app.widget.NEXT" />
+                <action android:name="com.vela.app.widget.PREVIOUS" />
+                <action android:name="com.vela.app.widget.UPDATE_WIDGET" />
+            </intent-filter>
+
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/square_widget_info" />
+        </receiver>
+
+        <receiver android:name=".widget.VELAShowcaseWidgetReceiver" android:exported="true" android:label="@string/widget_showcase_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.vela.app.widget.PLAY_PAUSE" />
+                <action android:name="com.vela.app.widget.LIKE" />
+                <action android:name="com.vela.app.widget.NEXT" />
+                <action android:name="com.vela.app.widget.PREVIOUS" />
+                <action android:name="com.vela.app.widget.UPDATE_WIDGET" />
+            </intent-filter>
+
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/showcase_widget_info" />
+        </receiver>
+
+        <receiver android:name=".widget.VELASlimWidgetReceiver" android:exported="true" android:label="@string/widget_slim_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.vela.app.widget.PLAY_PAUSE" />
+                <action android:name="com.vela.app.widget.NEXT" />
+                <action android:name="com.vela.app.widget.PREVIOUS" />
+                <action android:name="com.vela.app.widget.UPDATE_WIDGET" />
+            </intent-filter>
+
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/slim_widget_info" />
+        </receiver>
+
+        <receiver android:name=".widget.VELAVinylWidgetReceiver" android:exported="true" android:label="@string/widget_vinyl_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.vela.app.widget.PLAY_PAUSE" />
+                <action android:name="com.vela.app.widget.NEXT" />
+                <action android:name="com.vela.app.widget.PREVIOUS" />
+                <action android:name="com.vela.app.widget.UPDATE_WIDGET" />
+            </intent-filter>
+
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/vinyl_widget_info" />
+        </receiver>
+
+        <receiver android:name=".widget.VELAVintageWidgetReceiver" android:exported="true" android:label="@string/widget_vintage_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.vela.app.widget.PLAY_PAUSE" />
+                <action android:name="com.vela.app.widget.NEXT" />
+                <action android:name="com.vela.app.widget.PREVIOUS" />
+                <action android:name="com.vela.app.widget.UPDATE_WIDGET" />
+            </intent-filter>
+
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/vintage_widget_info" />
+        </receiver>
+
+        <receiver android:name=".widget.VELAAdaptiveWidgetReceiver" android:exported="true" android:label="@string/widget_adaptive_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.vela.app.widget.PLAY_PAUSE" />
+                <action android:name="com.vela.app.widget.NEXT" />
+                <action android:name="com.vela.app.widget.PREVIOUS" />
+                <action android:name="com.vela.app.widget.SHUFFLE" />
+                <action android:name="com.vela.app.widget.REPEAT" />
+                <action android:name="com.vela.app.widget.SKIP_TO_QUEUE_ITEM" />
+                <action android:name="com.vela.app.widget.UPDATE_WIDGET" />
+            </intent-filter>
+
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/adaptive_widget_info" />
+        </receiver>
+
+        <receiver android:name=".widget.MusicRecognizerWidgetReceiver" android:exported="true" android:label="@string/widget_recognizer_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.vela.app.widget.recognizer.TAP_MIC" />
+                <action android:name="com.vela.app.widget.recognizer.UPDATE" />
+                <action android:name="com.vela.app.widget.recognizer.RESET" />
+            </intent-filter>
+
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/recognizer_widget_info" />
+        </receiver>
+
+        <service android:name=".widget.AdaptiveQueueWidgetService" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />
+
+        <service android:name=".widget.MusicRecognizerWidgetService" android:exported="false" android:foregroundServiceType="microphone" android:process=":recognizer" />
+
+        <service android:name=".recognition.RecognitionForegroundService" android:exported="false" android:foregroundServiceType="microphone" android:process=":recognizer" />
+
+        
+        <service android:name=".quicksettings.MusicRecognizerTileService" android:label="@string/qs_tile_music_recognizer" android:icon="@drawable/ic_vela_symbol" android:exported="true" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
 
-        <receiver
-            android:name="androidx.media3.session.MediaButtonReceiver"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MEDIA_BUTTON" />
-            </intent-filter>
-        </receiver>
-<receiver
-    android:name=".widget.MusicWidgetReceiver"
-    android:exported="true">
-    <intent-filter>
-        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-    </intent-filter>
-    <meta-data
-        android:name="android.appwidget.provider"
-        android:resource="@xml/widget_music_info" />
-</receiver>
-
-<receiver
-    android:name=".widget.AlbumArtWidgetReceiver"
-    android:exported="true">
-    <intent-filter>
-        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-    </intent-filter>
-    <meta-data
-        android:name="android.appwidget.provider"
-        android:resource="@xml/widget_album_art_info" />
-</receiver>
-
-<receiver
-    android:name=".widget.NowPlayingCardWidgetReceiver"
-    android:exported="true">
-    <intent-filter>
-        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-    </intent-filter>
-    <meta-data
-        android:name="android.appwidget.provider"
-        android:resource="@xml/widget_now_playing_card_info" />
-</receiver>
-
-<receiver
-    android:name=".widget.PlaybackDeckWidgetReceiver"
-    android:exported="true">
-    <intent-filter>
-        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-    </intent-filter>
-    <meta-data
-        android:name="android.appwidget.provider"
-        android:resource="@xml/widget_playback_deck_info" />
-</receiver>
-
-<receiver
-    android:name=".widget.PlaybackCapsuleWidgetReceiver"
-    android:exported="true">
-    <intent-filter>
-        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-    </intent-filter>
-    <meta-data
-        android:name="android.appwidget.provider"
-        android:resource="@xml/widget_playback_capsule_info" />
-</receiver>
-
-<receiver
-    android:name=".widget.PlaybackSpotlightWidgetReceiver"
-    android:exported="true">
-    <intent-filter>
-        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-    </intent-filter>
-    <meta-data
-        android:name="android.appwidget.provider"
-        android:resource="@xml/widget_playback_spotlight_info" />
-</receiver>
-
-<receiver
-    android:name=".widget.PlaybackCommandWidgetReceiver"
-    android:exported="true">
-    <intent-filter>
-        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-    </intent-filter>
-    <meta-data
-        android:name="android.appwidget.provider"
-        android:resource="@xml/widget_playback_command_info" />
-</receiver>
-
-
-        <meta-data
-            android:name="com.google.android.gms.car.application"
-            android:resource="@xml/automotive_app_desc" />
-
-        <activity
-            android:name=".DebugActivity"
-            android:exported="true"
-            android:process=":crash"
-            android:theme="@style/Theme.Vela">
-        </activity>
-
-        <activity
-            android:name=".ui.screens.settings.PoTokenExtractionActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Vela" />
     </application>
 
 </manifest>

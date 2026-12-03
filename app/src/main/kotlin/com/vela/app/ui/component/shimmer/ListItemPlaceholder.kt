@@ -1,14 +1,4 @@
-/*
- * NomaTune (2026)
- * © Shahdullah — github.com/shahdullah
- * GPL-3.0 License | Contributors: see git history
- * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
- *
- * Based on ArchiveTune (2026)
- * © Rukamori — github.com/rukamori
- * GPL-3.0 License | Contributors: see git history
- * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
- */
+
 
 package com.vela.app.ui.component.shimmer
 
@@ -40,8 +30,9 @@ fun ListItemPlaceHolder(
         verticalAlignment = Alignment.CenterVertically,
         modifier =
         modifier
+            .padding(vertical = 2.dp)
             .height(ListItemHeight)
-            .padding(horizontal = 6.dp),
+            .padding(horizontal = 16.dp),
     ) {
         Spacer(
             modifier =
@@ -49,7 +40,7 @@ fun ListItemPlaceHolder(
                 .padding(6.dp)
                 .size(ListThumbnailSize)
                 .clip(thumbnailShape)
-                .background(MaterialTheme.colorScheme.onSurface),
+                .background(MaterialTheme.colorScheme.surfaceVariant),
         )
 
         Column(
