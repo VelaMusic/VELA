@@ -30,7 +30,7 @@ jobs:
           set -Eeuo pipefail
           PRESERVE="$RUNNER_TEMP/vela-identity"
           SOURCE="$RUNNER_TEMP/epsilon-source"
-          mkdir -p "$PRESERVE/assets" "$PRESERVE/res"
+          mkdir -p "$PRESERVE/assets" "$PRESERVE/res" "$PRESERVE/values"
 
           # Preserve only the VELA identity/configuration items requested.
           cp app/google-services.json "$PRESERVE/google-services.json"
@@ -43,7 +43,7 @@ jobs:
           for file in app/src/main/res/drawable/app_icon_foreground.xml app/src/main/res/drawable/app_icon_monochrome.xml app/src/main/res/drawable/app_icon_small.xml app/src/main/res/drawable/launcher* app/src/main/res/drawable/small_icon.xml; do
             [ -f "$file" ] && cp -a "$file" "$PRESERVE/res/drawable/"
           done
-          [ -f app/src/main/res/values/ic_launcher_background.xml ] && cp -a app/src/main/res/values/ic_launcher_background.xml "$PRESERVE/res/../ic_launcher_background.xml"
+          [ -f app/src/main/res/values/ic_launcher_background.xml ] && cp -a app/src/main/res/values/ic_launcher_background.xml "$PRESERVE/values/"
 
           # Clone the source read-only and replace the VELA working tree.
           git clone --depth=1 https://github.com/EpsilonMusicApp/EpsilonMusic.git "$SOURCE"
@@ -55,6 +55,8 @@ jobs:
           rm -f PRIVACY_POLICY.md
           rm -rf app/src/main/res/mipmap-*
           rsync -a "$PRESERVE/res/" app/src/main/res/
+          mkdir -p app/src/main/res/values
+          cp -a "$PRESERVE/values/." app/src/main/res/values/
           mkdir -p assets
           cp -a "$PRESERVE/assets/." assets/
           mkdir -p app/src/main/res/drawable-nodpi
