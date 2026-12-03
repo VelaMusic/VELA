@@ -123,13 +123,14 @@ android {
         // credentials exist in the environment. Clean checkouts (e.g.
         // F-Droid's builders, which sign with their own key) have neither
         // the keystore nor the passwords, and defining the config there
-        // fails their build at signing validation. CI is unaffected: it
-        // sets these env vars, and its injected signing
-        // (-Pandroid.injected.signing.*) overrides this config anyway.
-        if (System.getenv("STORE_PASSWORD") != null) {
+        // fails their build at signing validation. CI sets these env vars
+        // (see .github/workflows/build.yml): KEYSTORE_PATH is the decoded
+        // keystore file, KEYSTORE_PASSWORD its password, KEY_ALIAS and
+        // KEY_PASSWORD the key credentials.
+        if (System.getenv("KEYSTORE_PATH") != null) {
             create("release") {
-                storeFile = file("keystore/release.keystore")
-                storePassword = System.getenv("STORE_PASSWORD")
+                storeFile = file(System.getenv("KEYSTORE_PATH"))
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
                 keyAlias = System.getenv("KEY_ALIAS")
                 keyPassword = System.getenv("KEY_PASSWORD")
             }
