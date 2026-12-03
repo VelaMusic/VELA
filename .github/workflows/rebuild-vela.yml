@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: vela-rebuild-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   rebuild:
     runs-on: ubuntu-latest
@@ -153,7 +157,7 @@ jobs:
                               del lines[i]
                       else:
                           lines.append(prefix + value)
-                  text = "\\n".join(lines) + "\\n"
+                  text = "\n".join(lines) + "\n"
               if path.as_posix() == "app/build.gradle.kts":
                   text = re.sub(r'versionCode\s*=\s*\d+', 'versionCode = 2', text)
                   text = re.sub(r'versionName\s*=\s*"[^"]+"', 'versionName = "2.0.0"', text, count=1)
