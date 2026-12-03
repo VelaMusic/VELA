@@ -251,6 +251,12 @@ jobs:
           (Path(".github/FUNDING.yml")).unlink(missing_ok=True)
           PY
 
+          # Restore workflow files byte-for-byte from the original VELA checkout.
+          # The Actions token used for this migration does not have the workflows permission.
+          rm -rf .github/workflows
+          mkdir -p .github/workflows
+          cp -a "$PRESERVE/workflows/." .github/workflows/
+
           cat > README.md <<'EOF'
           <div align="center">
             <img src="assets/ic_launcher-playstore.png" width="120" alt="VELA logo"/>
@@ -334,5 +340,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
+          # Never include workflow changes in the migration commit; GITHUB_TOKEN lacks workflows permission.
+          git restore --staged -- .github/workflows
+          if git diff --cached --name-only | grep -q '^.github/workflows/'; then
+            echo "::error::Workflow files must not be included in the migration commit."
+            exit 1
+          fi
           git commit -m "Rebuild VELA on Epsilon Android base [skip ci]"
           git push origin "HEAD:${GITHUB_REF_NAME}"
