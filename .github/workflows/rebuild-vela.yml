@@ -239,7 +239,7 @@ jobs:
           ```bash
           git clone https://github.com/VelaMusic/VELA.git
           cd VELA
-          ./gradlew assembleArm64GmsRelease
+          ./gradlew assembleUniversalGmsRelease
           ```
 
           ## Firebase
@@ -286,7 +286,7 @@ jobs:
       - name: Build VELA arm64 GMS release
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleArm64GmsRelease --no-daemon --stacktrace
+          ./gradlew :app:assembleUniversalGmsRelease --no-daemon --stacktrace
 
       - name: Commit the complete VELA replacement
         run: |
@@ -299,7 +299,7 @@ jobs:
       - name: Upload verification APK
         uses: actions/upload-artifact@v4
         with:
-          name: VELA-arm64-gms-release
+          name: VELA-universal-gms-release
           path: app/build/outputs/apk/**/*.apk
           if-no-files-found: error
           retention-days: 14
