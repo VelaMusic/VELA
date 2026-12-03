@@ -132,7 +132,7 @@ jobs:
                   text = re.sub(r'kotlin\.daemon\.jvmargs=.*', 'kotlin.daemon.jvmargs=-Xmx2g', text)
                   if "org.gradle.workers.max=" not in text:
                       text += "\norg.gradle.workers.max=2\n"
-                  text = re.sub(r'org\\.gradle\\.parallel=.*', 'org.gradle.parallel=false', text)
+                  text = re.sub(r'org\.gradle\.parallel=.*', 'org.gradle.parallel=false', text)
                   if "kotlin.compiler.execution.strategy=" not in text:
                       text += "\nkotlin.compiler.execution.strategy=in-process\n"
               if path.as_posix() == "app/build.gradle.kts":
