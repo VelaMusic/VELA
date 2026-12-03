@@ -31,7 +31,9 @@ jobs:
           set -Eeuo pipefail
           PRESERVE="$RUNNER_TEMP/vela-identity"
           SOURCE="$RUNNER_TEMP/epsilon-source"
-          mkdir -p "$PRESERVE/assets" "$PRESERVE/res" "$PRESERVE/values"
+          mkdir -p "$PRESERVE/assets" "$PRESERVE/res" "$PRESERVE/values" "$PRESERVE/workflows"
+          # Preserve VELA workflows: the Actions token cannot replace workflow files.
+          if [ -d .github/workflows ]; then cp -a .github/workflows/. "$PRESERVE/workflows/"; fi
 
           # Preserve only the VELA identity/configuration items requested.
           cp app/google-services.json "$PRESERVE/google-services.json"
@@ -49,6 +51,9 @@ jobs:
           # Clone the source read-only and replace the VELA working tree.
           git clone --depth=1 https://github.com/EpsilonMusicApp/EpsilonMusic.git "$SOURCE"
           rsync -a --delete --exclude='.git/' --exclude='Screenshots/' "$SOURCE/" "$GITHUB_WORKSPACE/"
+          rm -rf .github/workflows
+          mkdir -p .github/workflows
+          cp -a "$PRESERVE/workflows/." .github/workflows/
 
           # Restore VELA Firebase identity, policy, logos and launcher icon assets.
           cp "$PRESERVE/google-services.json" app/google-services.json
@@ -75,6 +80,9 @@ jobs:
           if [ -f app/src/main/res/mipmap-xxxhdpi/ic_launcher_l1.png ]; then
             cp app/src/main/res/mipmap-xxxhdpi/ic_launcher_l1.png app/src/main/res/mipmap-xhdpi/tv_banner.png 2>/dev/null || true
           fi
+
+          # VELA ships GMS only; remove all unused FOSS source-set code.
+          rm -rf app/src/foss
 
           # Rename package paths and rebrand all UTF-8 project files.
           python3 - <<'PY'
@@ -128,13 +136,24 @@ jobs:
               if path.as_posix() == "settings.gradle.kts":
                   text = re.sub(r'rootProject\.name\s*=\s*"[^"]+"', 'rootProject.name = "Vela"', text)
               if path.as_posix() == "gradle.properties":
-                  text = re.sub(r'org\.gradle\.jvmargs=.*', 'org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8', text)
-                  text = re.sub(r'kotlin\.daemon\.jvmargs=.*', 'kotlin.daemon.jvmargs=-Xmx2g', text)
-                  if "org.gradle.workers.max=" not in text:
-                      text += "\norg.gradle.workers.max=2\n"
-                  text = re.sub(r'org\.gradle\.parallel=.*', 'org.gradle.parallel=false', text)
-                  if "kotlin.compiler.execution.strategy=" not in text:
-                      text += "\nkotlin.compiler.execution.strategy=in-process\n"
+                  settings = {
+                      "org.gradle.jvmargs": "-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8",
+                      "kotlin.daemon.jvmargs": "-Xmx2g -Dfile.encoding=UTF-8",
+                      "org.gradle.workers.max": "2",
+                      "org.gradle.parallel": "false",
+                      "kotlin.compiler.execution.strategy": "in-process",
+                  }
+                  lines = text.splitlines()
+                  for key, value in settings.items():
+                      prefix = key + "="
+                      active = [i for i, line in enumerate(lines) if line.strip().startswith(prefix)]
+                      if active:
+                          lines[active[0]] = prefix + value
+                          for i in reversed(active[1:]):
+                              del lines[i]
+                      else:
+                          lines.append(prefix + value)
+                  text = "\\n".join(lines) + "\\n"
               if path.as_posix() == "app/build.gradle.kts":
                   text = re.sub(r'versionCode\s*=\s*\d+', 'versionCode = 2', text)
                   text = re.sub(r'versionName\s*=\s*"[^"]+"', 'versionName = "2.0.0"', text, count=1)
@@ -298,14 +317,6 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:assembleUniversalGmsRelease --no-daemon --stacktrace
 
-      - name: Commit the complete VELA replacement
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "Rebuild VELA on Epsilon Android base"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
-
       - name: Upload verification APK
         uses: actions/upload-artifact@v4
         with:
@@ -313,3 +324,11 @@ jobs:
           path: app/build/outputs/apk/**/*.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Commit the complete VELA replacement
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Rebuild VELA on Epsilon Android base [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
