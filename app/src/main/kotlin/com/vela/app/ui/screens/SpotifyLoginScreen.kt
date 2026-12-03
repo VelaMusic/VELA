@@ -165,7 +165,6 @@ fun SpotifyLoginScreen(
     var lastConsoleError by remember { mutableStateOf<String?>(null) }
     var lastPageHost by remember { mutableStateOf<String?>(null) }
     var pageProgress by remember { mutableStateOf(0) }
-    var pageProbe by remember { mutableStateOf<String?>(null) }
     var loginAttempt by remember { mutableStateOf(0) }
 
     // Only time out a navigation that never finishes. A user may need longer than
@@ -218,7 +217,6 @@ fun SpotifyLoginScreen(
                 webViewClient = object : WebViewClient() {
                     override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
                         pageFinished = false
-                        pageProbe = null
                         lastPageHost = url?.let { runCatching { Uri.parse(it).host }.getOrNull() }
                         pageProgress = 0
                     }
@@ -247,13 +245,12 @@ fun SpotifyLoginScreen(
                                     })()
                                     """.trimIndent(),
                                 ) { result ->
-                                    pageProbe = result
                                     val textLength = Regex("\"textLength\":(-?\\d+)")
                                         .find(result.orEmpty())
                                         ?.groupValues
                                         ?.getOrNull(1)
                                         ?.toIntOrNull()
-                                    if (view.url == url && textLength == 0) {
+                                    if (view.url == url && textLength != null && textLength < 5) {
                                         viewModel.failIfWaiting(
                                             "Spotify returned a blank login page. " +
                                                 "DOM probe: $result. " +
@@ -450,7 +447,6 @@ fun SpotifyLoginScreen(
                                     lastConsoleError = null
                                     lastPageHost = null
                                     pageProgress = 0
-                                    pageProbe = null
                                     loginAttempt += 1
                                     webView?.loadUrl(SpotifyAuth.LOGIN_URL)
                                 },
