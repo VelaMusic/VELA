@@ -183,6 +183,9 @@ jobs:
           manifest_path = res / "does-not-exist"
           manifest_path = Path("app/src/main/AndroidManifest.xml")
           if manifest_path.exists():
+              # Keep Android namespace declarations bound after XML serialization.
+              ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+              ET.register_namespace("tools", "http://schemas.android.com/tools")
               android = "{http://schemas.android.com/apk/res/android}"
               tree = ET.parse(manifest_path)
               manifest = tree.getroot()
