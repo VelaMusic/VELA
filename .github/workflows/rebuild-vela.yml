@@ -195,6 +195,15 @@ jobs:
                           hosts = [node.attrib.get(android + "host", "") for node in child.iter() if node.tag.endswith("data")]
                           if any("vela.ct.ws" in host or "epsilonmusic" in host for host in hosts):
                               parent.remove(child)
+              # Replace upstream's static Epsilon launcher aliases with VELA's
+              # preserved launcher resources, including activity-alias icons.
+              for node in manifest.iter():
+                  for attr in ("icon", "roundIcon"):
+                      value = node.get(android + attr)
+                      if value == "@mipmap/ic_launcher_static":
+                          node.set(android + attr, "@mipmap/ic_launcher_l1")
+                      elif value == "@mipmap/ic_launcher_static_round":
+                          node.set(android + attr, "@mipmap/ic_launcher_l1_round")
               app = manifest.find("application")
               if app is not None:
                   app.set(android + "icon", "@mipmap/ic_launcher_l1")
