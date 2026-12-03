@@ -139,6 +139,13 @@ jobs:
                   text = text.replace('?: "41d3ae3b039ddac06c37fb30055bf93b"', '?: ""')
                   text = text.replace('val discordApplicationId = "1543663936849584239"', 'val discordApplicationId = "1573732062429577318"')
                   text = text.replace('val discordApplicationIdLong = 1543663936849584239L', 'val discordApplicationIdLong = 1573732062429577318L')
+                  # VELA ships only the Google Play Services (GMS) variant.
+                  text = re.sub(
+                      r'\n\s*// FOSS variant.*?\n\s*// GMS variant',
+                      '\\n        // GMS variant',
+                      text,
+                      flags=re.S
+                  )
                   start = text.find('        create("persistentDebug") {')
                   end = text.find('        // Define the release signing config', start)
                   if start >= 0 and end > start:
@@ -283,7 +290,7 @@ jobs:
           rm -f assets/logo-animated.gif assets/download.png
           git status --short
 
-      - name: Build VELA arm64 GMS release
+      - name: Build VELA universal GMS release
         run: |
           chmod +x gradlew
           ./gradlew :app:assembleUniversalGmsRelease --no-daemon --stacktrace
