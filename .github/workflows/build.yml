@@ -56,7 +56,7 @@ jobs:
         KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
       run: |
         chmod +x gradlew
-        ./gradlew assembleGmsMobileUniversalRelease --no-daemon --stacktrace
+        ./gradlew :app:assembleUniversalGmsRelease --no-daemon --max-workers=2 --stacktrace
 
     - name: Verify APK was produced
       id: verify_apk
