@@ -92,6 +92,7 @@ class HomeViewModel @Inject constructor(
     val syncUtils: SyncUtils,
     val loadSpotifyRecommendationsUseCase: com.vela.app.spotify.LoadSpotifyRecommendationsUseCase,
     val loadSpotifyHomeFeedUseCase: com.vela.app.spotify.LoadSpotifyHomeFeedUseCase,
+    val spotifyPlaybackResolver: com.vela.app.spotify.SpotifyPlaybackResolver,
 ) : ViewModel() {
     val isRefreshing = MutableStateFlow(false)
     val isLoading = MutableStateFlow(false)
@@ -708,13 +709,18 @@ class HomeViewModel @Inject constructor(
     /**
      * Drop the cached recommendation state so the next load cannot present
      * pre-login / pre-refresh recommendations as current. Called on explicit
-     * refresh and on YouTube login-state change.
+     * refresh and on YouTube login-state change. This also clears the
+     * Spotify track-resolution cache: without it, the Recently-played and
+     * Similar-to rows keep serving the previously resolved YouTube matches
+     * across every refresh, so the Spotify feed never visibly changes even
+     * though the feed itself is re-fetched.
      */
     private fun invalidateRecommendations() {
         similarRecommendations.value = null
         homePage.value = null
         spotifyHomeSections.value = null
         spotifyHomeFeedUnavailable.value = false
+        spotifyPlaybackResolver.clearCache()
     }
 
     private suspend fun load() {
@@ -980,6 +986,11 @@ class HomeViewModel @Inject constructor(
                 .distinctUntilChanged()
                 .drop(1)
                 .collectLatest {
+                    // Drop the previous source's rows (and the cached
+                    // Spotify resolutions) before reloading, so a slow or
+                    // failed fetch cannot leave the stale list on screen as
+                    // if it belonged to the newly picked source.
+                    invalidateRecommendations()
                     loadHomeFeed()
                     loadSimilarRecommendations()
                 }

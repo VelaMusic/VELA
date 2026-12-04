@@ -541,8 +541,9 @@ fun Lyrics(
     val expressiveAccent = when (playerBackground) {
         PlayerBackgroundStyle.DEFAULT -> MaterialTheme.colorScheme.primary
         PlayerBackgroundStyle.BLUR, PlayerBackgroundStyle.GRADIENT, PlayerBackgroundStyle.GLOW_ANIMATED, PlayerBackgroundStyle.APPLE_MUSIC, PlayerBackgroundStyle.LIVE_MESH, PlayerBackgroundStyle.LIQUID_GLASS -> {
-            
-            Color.White
+            // Lyrics text must flip with the theme: white in dark theme,
+            // onSurface (dark) in light theme so it stays readable.
+            if (useDarkTheme) Color.White else MaterialTheme.colorScheme.onSurface
         }
     }
     val textColor = expressiveAccent

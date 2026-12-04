@@ -287,9 +287,18 @@ fun BottomSheetPlayer(
     )
     // NomaTune rule: Immersive Extended / Material Extended use a fixed
     // (theme) background — the stored background style does not apply.
+    // Apple Music Inspired (useNewPlayerDesign = false) opts out of the
+    // immersive overrides, so the stored background applies again.
     val playerBackground =
-        if (playerStyle == PlayerStyle.V8 || playerStyle == PlayerStyle.V9) PlayerBackgroundStyle.DEFAULT
+        if ((playerStyle == PlayerStyle.V8 || playerStyle == PlayerStyle.V9) && useNewPlayerDesign) PlayerBackgroundStyle.DEFAULT
         else playerBackgroundPref
+    // The style whose layout the player renders. Apple Music Inspired is
+    // the old player design, not a V-style layout: with it on, every style
+    // falls back to the shared content, whose transport, title actions and
+    // background already follow useNewPlayerDesign. Without this, the
+    // V7/V8/V9 layouts ignore the switch entirely and the player looks
+    // unchanged.
+    val contentStyle = if (useNewPlayerDesign) playerStyle else PlayerStyle.V4
     val playerButtonsStyle by rememberEnumPreference(
         key = PlayerButtonsStyleKey,
         defaultValue = PlayerButtonsStyle.DEFAULT
@@ -1008,8 +1017,10 @@ fun BottomSheetPlayer(
                     .background(bottomSheetBackgroundColor)
             ) {
                 // Immersive styles paint their own full-bleed artwork
-                // backdrop behind the controls, whatever background is set.
-                if (playerStyle == PlayerStyle.V7) {
+                // backdrop behind the controls, whatever background is set —
+                // unless Apple Music Inspired is on, which uses the stored
+                // background instead.
+                if (playerStyle == PlayerStyle.V7 && useNewPlayerDesign) {
                     V7PlayerBackdrop(
                         thumbnailUrl = backgroundThumbnailUrl,
                         canvasStaticUrl = canvasArtwork?.static,
@@ -1020,7 +1031,7 @@ fun BottomSheetPlayer(
                         backdropBlurAmount = 60,
                         label = "v7Backdrop",
                     )
-                } else if (playerStyle == PlayerStyle.V8) {
+                } else if (playerStyle == PlayerStyle.V8 && useNewPlayerDesign) {
                     V8PlayerBackdrop(
                         thumbnailUrl = backgroundThumbnailUrl,
                         backdropBlurAmount = 60,
@@ -2822,7 +2833,7 @@ fun BottomSheetPlayer(
         )
         when (LocalConfiguration.current.orientation) {
             Configuration.ORIENTATION_LANDSCAPE -> {
-                when (playerStyle) {
+                when (contentStyle) {
                     PlayerStyle.V7 -> {
                         if (showInlineLyrics) {
                             Box(
@@ -3065,7 +3076,7 @@ fun BottomSheetPlayer(
             }
 
             else -> {
-                when (playerStyle) {
+                when (contentStyle) {
                     PlayerStyle.V7 -> {
                         if (showInlineLyrics) {
                             Box(

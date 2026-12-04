@@ -65,6 +65,7 @@ import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.material3.Text
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.delay
@@ -95,6 +96,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
@@ -664,6 +668,30 @@ fun HomeScreen(
         onReload = viewModel::refresh
     )
 
+    // Returning to Home must show fresh recommendations, not the stale
+    // snapshot from when Home was last visible: the ViewModel only loads
+    // in init, on source/login change, and on explicit refresh, so without
+    // a resume reload the Spotify feed would sit unchanged however long
+    // the user was away. Skip the first resume: the initial load already
+    // covers it, and refresh() itself no-ops while a load is in flight.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var isFirstResume by remember { mutableStateOf(true) }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                if (isFirstResume) {
+                    isFirstResume = false
+                } else {
+                    viewModel.refresh()
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
     if (selectedChip != null) {
         BackHandler {
             
@@ -814,10 +842,13 @@ fun HomeScreen(
 
     /**
      * Grid card for a Spotify home-feed item. Clicks are Spotify-aware:
-     * playlists open the Spotify playlist detail screen; albums/artists
-     * have no Spotify detail screen in Vela, so they open a search for
-     * them. No YouTube long-press menu: it would act on a Spotify id as
-     * if it were a YouTube playlist. Resolved tracks are real YouTube
+     * playlists open the Spotify playlist detail screen; artists have no
+     * Spotify detail screen in Vela, so they open a search for them.
+     * Albums/singles play directly: the card is the song's cover, so
+     * tapping it resolves the album to its best YouTube song match and
+     * plays it, falling back to search only when nothing playable
+     * matches. No YouTube long-press menu: it would act on a Spotify id
+     * as if it were a YouTube playlist. Resolved tracks are real YouTube
      * songs and go through [ytGridItem] instead.
      */
     val spotifyGridItem: @Composable (YTItem) -> Unit = { item ->
@@ -831,9 +862,37 @@ fun HomeScreen(
                 .combinedClickable(
                     onClick = {
                         when (item) {
+                            is SongItem -> playerConnection.playQueue(
+                                YouTubeQueue(
+                                    item.endpoint ?: WatchEndpoint(
+                                        videoId = item.id
+                                    ), item.toMediaMetadata()
+                                )
+                            )
                             is AlbumItem -> {
+                                // Spotify ids are not YouTube browse ids, so
+                                // the album cannot be opened directly: resolve
+                                // it to its best YouTube song match (the same
+                                // query the search fallback used) and play
+                                // that, instead of dumping the user on a
+                                // search page for the song they just tapped.
                                 val query = (item.artists?.joinToString(" ") { it.name }.orEmpty() + " " + item.title).trim()
-                                navController.navigate("search/${java.net.URLEncoder.encode(query, "UTF-8")}")
+                                scope.launch(Dispatchers.IO) {
+                                    val song = YouTube.search(query, YouTube.SearchFilter.FILTER_SONG).getOrNull()
+                                        ?.items?.filterIsInstance<SongItem>()?.firstOrNull()
+                                    withContext(Dispatchers.Main) {
+                                        if (song != null) {
+                                            playerConnection.playQueue(
+                                                YouTubeQueue(
+                                                    song.endpoint ?: WatchEndpoint(videoId = song.id),
+                                                    song.toMediaMetadata()
+                                                )
+                                            )
+                                        } else {
+                                            navController.navigate("search/${java.net.URLEncoder.encode(query, "UTF-8")}")
+                                        }
+                                    }
+                                }
                             }
                             is ArtistItem -> navController.navigate("search/${java.net.URLEncoder.encode(item.title, "UTF-8")}")
                             is PlaylistItem -> {
@@ -841,7 +900,6 @@ fun HomeScreen(
                                 val coverEnc = android.net.Uri.encode(item.thumbnail.orEmpty())
                                 navController.navigate("spotify_playlist/${item.id}?title=$titleEnc&cover=$coverEnc")
                             }
-                            else -> {}
                         }
                     }
                 )
