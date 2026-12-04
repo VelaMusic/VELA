@@ -48,7 +48,6 @@ import com.vela.app.LocalPlayerAwareWindowInsets
 import com.vela.app.ui.component.IconButton
 import com.vela.app.ui.component.Material3SettingsGroup
 import com.vela.app.ui.component.Material3SettingsItem
-import com.vela.app.ui.screens.Screens
 import com.vela.app.ui.utils.backToMain
 import com.vela.app.vela.updater.getUpdateAvailableState
 
@@ -71,7 +70,6 @@ fun SettingsScreen(
     val playerText = stringResource(R.string.player_and_audio)
     val swipeFlowText = stringResource(R.string.music_flow)
     val swipeFlowDesc = stringResource(R.string.music_flow_settings_description)
-    val listenTogetherText = stringResource(R.string.listen_together)
     val contentText = stringResource(R.string.content)
     val aiLyricsText = stringResource(R.string.ai_lyrics_translation)
     val privacyText = stringResource(R.string.privacy)
@@ -83,7 +81,6 @@ fun SettingsScreen(
     val accountDesc = stringResource(R.string.setting_desc_account)
     val appearanceDesc = stringResource(R.string.setting_desc_appearance)
     val playerDesc = stringResource(R.string.setting_desc_player)
-    val listenTogetherDesc = stringResource(R.string.setting_desc_listen_together)
     val contentDesc = stringResource(R.string.setting_desc_content)
     val aiLyricsDesc = stringResource(R.string.setting_desc_ai)
     val listeningSummaryText = stringResource(R.string.listening_summary)
@@ -221,17 +218,6 @@ fun SettingsScreen(
                         title = { Text(swipeFlowText) },
                         description = { Text(swipeFlowDesc) },
                         onClick = { navController.navigate("settings/music_flow") }
-                    )
-                )
-            }
-            if (listenTogetherText.lowercase().contains(searchLower) || listenTogetherDesc.lowercase().contains(searchLower)) {
-                add(
-                    Material3SettingsItem(
-                        isHighlighted = (highlightKey == listenTogetherText),
-                        icon = painterResource(R.drawable.group),
-                        title = { Text(listenTogetherText) },
-                        description = { Text(listenTogetherDesc) },
-                        onClick = { navController.navigate(Screens.ListenTogether.route) }
                     )
                 )
             }

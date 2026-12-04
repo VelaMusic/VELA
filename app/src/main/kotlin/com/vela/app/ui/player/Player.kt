@@ -173,6 +173,8 @@ import com.vela.app.constants.PlayerBackgroundStyle
 import com.vela.app.constants.PlayerBackgroundStyleKey
 import com.vela.app.constants.PlayerButtonsStyle
 import com.vela.app.constants.PlayerButtonsStyleKey
+import com.vela.app.constants.PlayerStyle
+import com.vela.app.constants.PlayerStyleKey
 import com.vela.app.constants.PlayerHorizontalPadding
 import com.vela.app.constants.QueuePeekHeight
 import com.vela.app.constants.SliderStyle
@@ -302,6 +304,10 @@ fun BottomSheetPlayer(
         UseNewPlayerDesignKey,
         defaultValue = true
     )
+    val playerStyle by rememberEnumPreference(
+        PlayerStyleKey,
+        defaultValue = PlayerStyle.MATERIAL_YOU
+    )
     val (musicFlowEnabled) =
         rememberPreference(MusicFlowEnabledKey, defaultValue = true)
     val showCodecOnPlayer by rememberPreference(com.vela.app.constants.ShowCodecOnPlayerKey, false)
@@ -365,13 +371,13 @@ fun BottomSheetPlayer(
     val isKeepScreenOn by rememberPreference(KeepScreenOn, false)
     val keepScreenOn = isPlaying && isKeepScreenOn
 
-    DisposableEffect(playerBackground, state.isExpanded, useDarkTheme, keepScreenOn, mediaMetadata?.id) {
+    DisposableEffect(playerBackground, playerStyle, state.isExpanded, useDarkTheme, keepScreenOn, mediaMetadata?.id) {
         val window = (context as? android.app.Activity)?.window
         if (window != null && state.isExpanded) {
             val insetsController = WindowCompat.getInsetsController(window, window.decorView)
             
             val isLocal = mediaMetadata?.id?.isLocalMediaId() == true
-            if (isLocal || playerBackground in listOf(PlayerBackgroundStyle.BLUR, PlayerBackgroundStyle.GRADIENT, PlayerBackgroundStyle.GLOW_ANIMATED, PlayerBackgroundStyle.APPLE_MUSIC, PlayerBackgroundStyle.LIVE_MESH)) {
+            if (isLocal || playerStyle == PlayerStyle.FULL_BLEED || playerBackground in listOf(PlayerBackgroundStyle.BLUR, PlayerBackgroundStyle.GRADIENT, PlayerBackgroundStyle.GLOW_ANIMATED, PlayerBackgroundStyle.APPLE_MUSIC, PlayerBackgroundStyle.LIVE_MESH)) {
                 insetsController.isAppearanceLightStatusBars = false
             } else {
                 insetsController.isAppearanceLightStatusBars = !useDarkTheme
@@ -407,6 +413,7 @@ fun BottomSheetPlayer(
     val currentSong by playerConnection.currentSong.collectAsState(initial = null)
     val automix by playerConnection.service.automixItems.collectAsState()
     val repeatMode by playerConnection.repeatMode.collectAsState()
+    val shuffleModeEnabled by playerConnection.shuffleModeEnabled.collectAsState()
     val canSkipPrevious by playerConnection.canSkipPrevious.collectAsState()
     val canSkipNext by playerConnection.canSkipNext.collectAsState()
     val isMuted by playerConnection.isMuted.collectAsState()
@@ -640,7 +647,7 @@ fun BottomSheetPlayer(
 
     val TextBackgroundColor by animateColorAsState(
         targetValue = when {
-            isLocalMedia -> Color.White
+            isLocalMedia || playerStyle == PlayerStyle.FULL_BLEED -> Color.White
             playerBackground == PlayerBackgroundStyle.DEFAULT -> MaterialTheme.colorScheme.onBackground
             else -> Color.White
         },
@@ -649,7 +656,7 @@ fun BottomSheetPlayer(
 
     val icBackgroundColor by animateColorAsState(
         targetValue = when {
-            isLocalMedia -> Color.Black
+            isLocalMedia || playerStyle == PlayerStyle.FULL_BLEED -> Color.Black
             playerBackground == PlayerBackgroundStyle.DEFAULT -> MaterialTheme.colorScheme.surface
             else -> Color.Black
         },
@@ -741,6 +748,7 @@ fun BottomSheetPlayer(
 
     val (textButtonColor, iconButtonColor) = when {
         isLocalMedia ||
+        playerStyle == PlayerStyle.FULL_BLEED ||
         playerBackground == PlayerBackgroundStyle.BLUR || 
         playerBackground == PlayerBackgroundStyle.GRADIENT ||
         playerBackground == PlayerBackgroundStyle.GLOW_ANIMATED ||
@@ -966,6 +974,7 @@ fun BottomSheetPlayer(
     )
 
     val bottomSheetBackgroundColor = when {
+        playerStyle == PlayerStyle.FULL_BLEED -> Color.Black
         isLocalMedia -> Color.Black
         playerBackground in listOf(PlayerBackgroundStyle.BLUR, PlayerBackgroundStyle.GRADIENT, PlayerBackgroundStyle.GLOW_ANIMATED, PlayerBackgroundStyle.APPLE_MUSIC) ->
             MaterialTheme.colorScheme.surfaceContainer
@@ -992,7 +1001,39 @@ fun BottomSheetPlayer(
                     .fillMaxSize()
                     .background(bottomSheetBackgroundColor)
             ) {
-                when (playerBackground) {
+                // FULL_BLEED style: the album art fills the whole player
+                // behind the controls, whatever background is selected.
+                if (playerStyle == PlayerStyle.FULL_BLEED) {
+                    AnimatedContent(
+                        targetState = backgroundThumbnailUrl,
+                        transitionSpec = {
+                            fadeIn(tween(800)).togetherWith(fadeOut(tween(800)))
+                        },
+                        label = "fullBleedBackground"
+                    ) { thumbnailUrl ->
+                        if (thumbnailUrl != null) {
+                            Box(modifier = Modifier.graphicsLayer { alpha = backgroundAlphaProvider() }) {
+                                AsyncImage(
+                                    model = ImageRequest.Builder(context)
+                                        .data(thumbnailUrl)
+                                        .size(100, 100)
+                                        .allowHardware(false)
+                                        .build(),
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .blur(150.dp)
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(Color.Black.copy(alpha = 0.45f))
+                                )
+                            }
+                        }
+                    }
+                } else when (playerBackground) {
                     PlayerBackgroundStyle.BLUR -> {
                         AnimatedContent(
                             targetState = backgroundThumbnailUrl,
@@ -1746,6 +1787,17 @@ fun BottomSheetPlayer(
                 Spacer(modifier = Modifier.width(12.dp))
 
                 if (useNewPlayerDesign) {
+                    // Player style variants: MINIMAL uses ghost icon buttons
+                    // (no filled container); the other styles use filled
+                    // pill buttons.
+                    val minimalActions = playerStyle == PlayerStyle.MINIMAL
+                    val actionButtonSize = if (minimalActions) 36.dp else 42.dp
+                    val actionButtonIconSize = if (minimalActions) 20.dp else 24.dp
+                    val actionContainerColor =
+                        if (minimalActions) Color.Transparent else textButtonColor
+                    val actionContentColor =
+                        if (minimalActions) TextBackgroundColor.copy(alpha = 0.7f) else iconButtonColor
+                    val minimalActionShape = RoundedCornerShape(12.dp)
                     val shareShape = RoundedCornerShape(
                         topStart = 50.dp, bottomStart = 50.dp,
                         topEnd = 3.dp, bottomEnd = 3.dp
@@ -1766,17 +1818,17 @@ fun BottomSheetPlayer(
                             if (showLyrics) {
                                 FilledIconButton(
                                     onClick = { isFullScreen = !isFullScreen },
-                                    shape = shareShape,
+                                    shape = if (minimalActions) minimalActionShape else shareShape,
                                     colors = IconButtonDefaults.filledIconButtonColors(
-                                        containerColor = textButtonColor,
-                                        contentColor = iconButtonColor,
+                                        containerColor = actionContainerColor,
+                                        contentColor = actionContentColor,
                                     ),
-                                    modifier = Modifier.size(42.dp),
+                                    modifier = Modifier.size(actionButtonSize),
                                 ) {
                                     Icon(
                                         painter = painterResource(R.drawable.fullscreen),
                                         contentDescription = null,
-                                        modifier = Modifier.size(24.dp)
+                                        modifier = Modifier.size(actionButtonIconSize)
                                     )
                                 }
                             } else {
@@ -1812,31 +1864,31 @@ fun BottomSheetPlayer(
                                             }
                                         }
                                     },
-                                    shape = shareShape,
+                                    shape = if (minimalActions) minimalActionShape else shareShape,
                                     colors = IconButtonDefaults.filledIconButtonColors(
-                                        containerColor = textButtonColor,
-                                        contentColor = iconButtonColor,
+                                        containerColor = actionContainerColor,
+                                        contentColor = actionContentColor,
                                     ),
-                                    modifier = Modifier.size(42.dp),
+                                    modifier = Modifier.size(actionButtonSize),
                                 ) {
                                     when (download?.state) {
                                         Download.STATE_COMPLETED -> {
                                             Icon(
                                                 painter = painterResource(R.drawable.offline),
                                                 contentDescription = null,
-                                                modifier = Modifier.size(24.dp)
+                                                modifier = Modifier.size(actionButtonIconSize)
                                             )
                                         }
                                         Download.STATE_QUEUED, Download.STATE_DOWNLOADING -> {
                                             CircularWavyProgressIndicator(
-                                                modifier = Modifier.size(24.dp),
+                                                modifier = Modifier.size(actionButtonIconSize),
                                             )
                                         }
                                         else -> {
                                             Icon(
                                                 painter = painterResource(R.drawable.download),
                                                 contentDescription = null,
-                                                modifier = Modifier.size(24.dp)
+                                                modifier = Modifier.size(actionButtonIconSize)
                                             )
                                         }
                                     }
@@ -1865,33 +1917,33 @@ fun BottomSheetPlayer(
                                             )
                                         }
                                     },
-                                    shape = favShape,
+                                    shape = if (minimalActions) minimalActionShape else favShape,
                                     colors = IconButtonDefaults.filledIconButtonColors(
-                                        containerColor = textButtonColor,
-                                        contentColor = iconButtonColor,
+                                        containerColor = actionContainerColor,
+                                        contentColor = actionContentColor,
                                     ),
-                                    modifier = Modifier.size(42.dp),
+                                    modifier = Modifier.size(actionButtonSize),
                                 ) {
                                     Icon(
                                         painter = painterResource(R.drawable.more_horiz),
                                         contentDescription = null,
-                                        modifier = Modifier.size(24.dp)
+                                        modifier = Modifier.size(actionButtonIconSize)
                                     )
                                 }
                             } else {
                                 FilledIconButton(
                                     onClick = playerConnection::toggleLike,
-                                    shape = favShape,
+                                    shape = if (minimalActions) minimalActionShape else favShape,
                                     colors = IconButtonDefaults.filledIconButtonColors(
-                                        containerColor = textButtonColor,
-                                        contentColor = iconButtonColor,
+                                        containerColor = actionContainerColor,
+                                        contentColor = actionContentColor,
                                     ),
-                                    modifier = Modifier.size(42.dp),
+                                    modifier = Modifier.size(actionButtonSize),
                                 ) {
                                     HeartBurstIcon(
                                         isLiked = currentSong?.song?.liked == true,
-                                        iconSize = 24.dp,
-                                        unlikedColor = iconButtonColor
+                                        iconSize = actionButtonIconSize,
+                                        unlikedColor = actionContentColor
                                     )
                                 }
                             }
@@ -2420,6 +2472,208 @@ fun BottomSheetPlayer(
                         )
                     }
                     if (useNewPlayerDesign) {
+                        // Shared transport actions for the PILL / MINIMAL style
+                        // variants below. The default row keeps its own handlers.
+                        val onPlayPauseClick: () -> Unit = {
+                            if (isListenTogetherGuest) {
+                                playerConnection.toggleMute()
+                            } else if (isCasting) {
+                                if (castIsPlaying) castHandler?.pause() else castHandler?.play()
+                            } else if (playbackState == STATE_ENDED) {
+                                playerConnection.player.seekTo(0, 0)
+                                playerConnection.player.playWhenReady = true
+                            } else {
+                                playerConnection.togglePlayPause()
+                            }
+                        }
+                        val playPausePainter = painterResource(
+                            if (isListenTogetherGuest) {
+                                if (isMuted) R.drawable.volume_off else R.drawable.volume_up
+                            } else if (playbackState == STATE_ENDED) {
+                                R.drawable.replay
+                            } else if (effectiveIsPlaying) {
+                                R.drawable.pause
+                            } else {
+                                R.drawable.play
+                            }
+                        )
+                        val playPauseDescription = if (isListenTogetherGuest) {
+                            if (isMuted) stringResource(R.string.unmute) else stringResource(R.string.mute)
+                        } else {
+                            if (effectiveIsPlaying) stringResource(R.string.pause) else stringResource(R.string.play)
+                        }
+                        when (playerStyle) {
+                            PlayerStyle.PILL -> {
+                                // Wide pill play button with pill skip buttons.
+                                Row(
+                                    horizontalArrangement = Arrangement.Center,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = PlayerHorizontalPadding)
+                                ) {
+                                    FilledIconButton(
+                                        onClick = playerConnection::seekToPrevious,
+                                        enabled = canSkipPrevious && !isListenTogetherGuest,
+                                        shape = RoundedCornerShape(32.dp),
+                                        colors = IconButtonDefaults.filledIconButtonColors(
+                                            containerColor = sideButtonContainerColor,
+                                            contentColor = sideButtonContentColor,
+                                        ),
+                                        modifier = Modifier.size(width = 87.dp, height = 67.dp)
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.skip_previous),
+                                            contentDescription = null,
+                                            modifier = Modifier.size(32.dp)
+                                        )
+                                    }
+
+                                    Spacer(modifier = Modifier.width(16.dp))
+
+                                    FilledIconButton(
+                                        onClick = onPlayPauseClick,
+                                        shape = RoundedCornerShape(32.dp),
+                                        colors = IconButtonDefaults.filledIconButtonColors(
+                                            containerColor = textButtonColor,
+                                            contentColor = iconButtonColor,
+                                        ),
+                                        modifier = Modifier.size(width = 134.dp, height = 84.dp)
+                                    ) {
+                                        Icon(
+                                            painter = playPausePainter,
+                                            contentDescription = playPauseDescription,
+                                            modifier = Modifier.size(36.dp)
+                                        )
+                                    }
+
+                                    Spacer(modifier = Modifier.width(16.dp))
+
+                                    FilledIconButton(
+                                        onClick = playerConnection::seekToNext,
+                                        enabled = canSkipNext && !isListenTogetherGuest,
+                                        shape = RoundedCornerShape(32.dp),
+                                        colors = IconButtonDefaults.filledIconButtonColors(
+                                            containerColor = sideButtonContainerColor,
+                                            contentColor = sideButtonContentColor,
+                                        ),
+                                        modifier = Modifier.size(width = 87.dp, height = 67.dp)
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.skip_next),
+                                            contentDescription = null,
+                                            modifier = Modifier.size(32.dp)
+                                        )
+                                    }
+                                }
+                            }
+                            PlayerStyle.MINIMAL -> {
+                                // Ghost icon controls with shuffle and repeat
+                                // flanking the transport.
+                                Row(
+                                    horizontalArrangement = Arrangement.SpaceEvenly,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = PlayerHorizontalPadding)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .clickable {
+                                                playerConnection.player.shuffleModeEnabled = !shuffleModeEnabled
+                                            },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.shuffle),
+                                            contentDescription = null,
+                                            tint = TextBackgroundColor.copy(
+                                                alpha = if (shuffleModeEnabled) 1f else 0.4f
+                                            ),
+                                            modifier = Modifier.size(22.dp)
+                                        )
+                                    }
+
+                                    Box(
+                                        modifier = Modifier
+                                            .size(52.dp)
+                                            .clip(RoundedCornerShape(14.dp))
+                                            .background(TextBackgroundColor.copy(alpha = 0.08f))
+                                            .clickable(enabled = canSkipPrevious) {
+                                                playerConnection.seekToPrevious()
+                                            },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.skip_previous),
+                                            contentDescription = null,
+                                            tint = TextBackgroundColor.copy(alpha = if (canSkipPrevious) 0.9f else 0.4f),
+                                            modifier = Modifier.size(26.dp)
+                                        )
+                                    }
+
+                                    Box(
+                                        modifier = Modifier
+                                            .size(70.dp)
+                                            .clip(CircleShape)
+                                            .background(textButtonColor)
+                                            .clickable { onPlayPauseClick() },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            painter = playPausePainter,
+                                            contentDescription = playPauseDescription,
+                                            tint = icBackgroundColor,
+                                            modifier = Modifier.size(34.dp)
+                                        )
+                                    }
+
+                                    Box(
+                                        modifier = Modifier
+                                            .size(52.dp)
+                                            .clip(RoundedCornerShape(14.dp))
+                                            .background(TextBackgroundColor.copy(alpha = 0.08f))
+                                            .clickable(enabled = canSkipNext) {
+                                                playerConnection.seekToNext()
+                                            },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.skip_next),
+                                            contentDescription = null,
+                                            tint = TextBackgroundColor.copy(alpha = if (canSkipNext) 0.9f else 0.4f),
+                                            modifier = Modifier.size(26.dp)
+                                        )
+                                    }
+
+                                    Box(
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .clickable {
+                                                playerConnection.player.toggleRepeatMode()
+                                            },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(
+                                                when (repeatMode) {
+                                                    Player.REPEAT_MODE_ONE -> R.drawable.repeat_one
+                                                    else -> R.drawable.repeat
+                                                }
+                                            ),
+                                            contentDescription = null,
+                                            tint = TextBackgroundColor.copy(
+                                                alpha = if (repeatMode == Player.REPEAT_MODE_OFF) 0.4f else 1f
+                                            ),
+                                            modifier = Modifier.size(22.dp)
+                                        )
+                                    }
+                                }
+                            }
+                            else -> {
                         Row(
                             horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically,
@@ -2575,6 +2829,8 @@ fun BottomSheetPlayer(
                                     contentDescription = null,
                                     modifier = Modifier.size(32.dp)
                                 )
+                            }
+                        }
                             }
                         }
                     } else {

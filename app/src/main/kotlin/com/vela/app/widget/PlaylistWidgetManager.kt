@@ -604,7 +604,7 @@ class PlaylistWidgetManager @Inject constructor(
     private fun createVelaSymbolBitmap(size: Int): Bitmap {
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val drawable = context.getDrawable(R.drawable.ic_launcher_nobg)?.mutate()
+        val drawable = context.getDrawable(R.drawable.widget_mascot_logo)?.mutate()
         if (drawable != null) {
             // Preserve the original full-colour mascot artwork.
             val maxIconSize = (size * 0.76f).toInt()

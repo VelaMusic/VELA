@@ -9,12 +9,14 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -84,7 +86,10 @@ fun ListeningSummaryScreen(
     }
   }
 
+  val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
+
   Scaffold(
+    modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
     topBar = {
       TopAppBar(
         title = { Text(text = "Listening Summary") },
@@ -92,7 +97,8 @@ fun ListeningSummaryScreen(
           IconButton(onClick = { navController.navigateUp() }) {
             Icon(painter = painterResource(id = R.drawable.arrow_back), contentDescription = "Back")
           }
-        }
+        },
+        scrollBehavior = scrollBehavior
       )
     }
   ) { paddingValues ->
@@ -100,6 +106,7 @@ fun ListeningSummaryScreen(
       modifier = Modifier.fillMaxSize().padding(paddingValues).padding(horizontal = 16.dp),
       verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+      // Music vibe hero card
       item {
         if (
           vibeSummary.dominantVibePlayTime > 0 || vibeSummary.dominantVibe == "✨ Diverse"
@@ -108,32 +115,45 @@ fun ListeningSummaryScreen(
             modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
             colors =
               CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.secondaryContainer
+                containerColor = MaterialTheme.colorScheme.primaryContainer
               ),
-            shape = RoundedCornerShape(16.dp)
+            shape = RoundedCornerShape(28.dp)
           ) {
-            Column(modifier = Modifier.padding(16.dp)) {
+            Column(modifier = Modifier.padding(20.dp)) {
               Text(
-                text = "Your Music Vibe This Week",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                text = "YOUR MUSIC VIBE THIS WEEK",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+              )
+              Spacer(modifier = Modifier.height(8.dp))
+              Text(
+                text = vibeSummary.dominantVibe,
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
               )
               Spacer(modifier = Modifier.height(4.dp))
-              Text(text = "${vibeSummary.dominantVibe} is your most-played style this week!")
+              Text(
+                text = "${vibeSummary.dominantVibe} is your most-played style this week!",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+              )
 
               val direction = if (vibeSummary.percentageChange >= 0) "increased" else "decreased"
+              Spacer(modifier = Modifier.height(8.dp))
               if (vibeSummary.previousVibePlayTime > 0) {
                 Text(
                   text =
                     "Your ${vibeSummary.dominantVibe.split(" ")[1]} listening $direction by ${kotlin.math.abs(vibeSummary.percentageChange)}% compared with last week.",
                   style = MaterialTheme.typography.bodySmall,
-                  color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
+                  color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                 )
               } else {
                 Text(
                   text = "You discovered this vibe this week!",
                   style = MaterialTheme.typography.bodySmall,
-                  color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
+                  color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                 )
               }
             }
@@ -146,13 +166,13 @@ fun ListeningSummaryScreen(
       item {
         Card(
           modifier = Modifier.fillMaxWidth(),
-          shape = RoundedCornerShape(16.dp),
+          shape = RoundedCornerShape(28.dp),
           colors =
             CardDefaults.cardColors(
-              containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+              containerColor = MaterialTheme.colorScheme.surfaceContainer
             )
         ) {
-          Column(modifier = Modifier.padding(16.dp)) {
+          Column(modifier = Modifier.padding(20.dp)) {
             Row(
               modifier = Modifier.fillMaxWidth(),
               horizontalArrangement = Arrangement.SpaceBetween,
@@ -168,14 +188,13 @@ fun ListeningSummaryScreen(
                 Text(
                   text = formatMs(weekTotalMs),
                   style = MaterialTheme.typography.headlineLarge,
-                  fontWeight = FontWeight.Normal
+                  fontWeight = FontWeight.Bold
                 )
               }
-              androidx.compose.material3.IconButton(onClick = { showDatePicker = true }) {
+              FilledTonalIconButton(onClick = { showDatePicker = true }) {
                 Icon(
                   painter = painterResource(id = R.drawable.ic_calendar_month),
-                  contentDescription = "Select Date",
-                  tint = MaterialTheme.colorScheme.onSurfaceVariant
+                  contentDescription = "Select Date"
                 )
               }
             }
@@ -209,18 +228,10 @@ fun ListeningSummaryScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             // Week navigation pill
-            OutlinedCard(
+            Surface(
               modifier = Modifier.fillMaxWidth(),
-              shape = RoundedCornerShape(50),
-              border =
-                androidx.compose.foundation.BorderStroke(
-                  1.dp,
-                  MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
-                ),
-              colors =
-                CardDefaults.outlinedCardColors(
-                  containerColor = androidx.compose.ui.graphics.Color.Transparent
-                )
+              shape = CircleShape,
+              color = MaterialTheme.colorScheme.surfaceContainerHigh
             ) {
               Row(
                 modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 16.dp),
@@ -264,7 +275,7 @@ fun ListeningSummaryScreen(
               if (showDailyBreakdown) {
                 MaterialTheme.colorScheme.primaryContainer
               } else {
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                MaterialTheme.colorScheme.surfaceContainer
               },
             label = "containerColor"
           )
@@ -275,7 +286,7 @@ fun ListeningSummaryScreen(
         Card(
           onClick = { showDailyBreakdown = !showDailyBreakdown },
           modifier = Modifier.fillMaxWidth(),
-          shape = RoundedCornerShape(50),
+          shape = CircleShape,
           colors = CardDefaults.cardColors(containerColor = containerColor)
         ) {
           Row(
@@ -317,12 +328,12 @@ fun ListeningSummaryScreen(
 
             val topRadius by
               animateDpAsState(
-                targetValue = if (isFirst || prevExpanded) 16.dp else 2.dp,
+                targetValue = if (isFirst || prevExpanded) 24.dp else 4.dp,
                 label = "topRadius_$index"
               )
             val bottomRadius by
               animateDpAsState(
-                targetValue = if (isExpanded || isLast) 16.dp else 2.dp,
+                targetValue = if (isExpanded || isLast) 24.dp else 4.dp,
                 label = "bottomRadius_$index"
               )
             val cardShape =
@@ -339,7 +350,7 @@ fun ListeningSummaryScreen(
               onClick = { expandedStates[index].value = !expandedStates[index].value },
               colors =
                 CardDefaults.cardColors(
-                  containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                  containerColor = MaterialTheme.colorScheme.surfaceContainer
                 )
             ) {
               Column(modifier = Modifier.fillMaxWidth()) {

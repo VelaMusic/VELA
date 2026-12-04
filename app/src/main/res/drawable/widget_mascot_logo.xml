@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- L1 mascot artwork (matches the launcher icon) shown on home-screen widgets
+     when no track artwork is available. Point widgets here — not at the old
+     wave-mark logo — so the widget brand always matches the launcher icon. -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@mipmap/ic_launcher_l1_foreground"
+    android:gravity="center" />

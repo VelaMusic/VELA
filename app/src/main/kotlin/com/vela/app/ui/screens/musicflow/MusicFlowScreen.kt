@@ -100,6 +100,7 @@ import com.vela.app.ui.component.musicflow.MusicFlowPage
 import com.vela.app.ui.component.musicflow.MusicFlowPageActions
 import com.vela.app.ui.component.musicflow.MusicFlowPagePlaceholder
 import com.vela.app.ui.component.musicflow.MusicFlowTopMenu
+import com.vela.app.ui.component.musicflow.navBarClearance
 import com.vela.app.ui.menu.AddToPlaylistDialog
 import com.vela.app.ui.menu.YouTubeSongMenu
 import com.vela.app.ui.player.InlineLyricsView
@@ -327,7 +328,7 @@ fun MusicFlowScreen(
             .windowInsetsPadding(WindowInsets.safeDrawing)
       ) {
         Box(
-          modifier = Modifier.fillMaxSize().padding(top = 64.dp, start = 16.dp, end = 16.dp, bottom = 24.dp),
+          modifier = Modifier.fillMaxSize().padding(top = 64.dp, start = 16.dp, end = 16.dp, bottom = 24.dp + navBarClearance()),
         ) {
           InlineLyricsView(
             mediaMetadata = mediaMetadata,

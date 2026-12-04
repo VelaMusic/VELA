@@ -267,7 +267,7 @@ fun LocalPlaylistScreen(
                                 val artist = song.artists.joinToString(", ") { it.name }.replace("\"", "\"\"")
                                 val album = song.album?.title?.replace("\"", "\"\"") ?: ""
                                 val duration = song.song.duration
-                                val url = "https://music.youtube.com/watch?v=${song.song.id}"
+                                val url = "https://velamusic.in/watch?v=${song.song.id}"
                                 writer.write("\"$title\",\"$artist\",\"$album\",$duration,$url\n")
                             }
                         }

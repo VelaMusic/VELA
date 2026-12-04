@@ -79,7 +79,6 @@ import com.vela.app.constants.GridItemSize
 import com.vela.app.constants.GridItemsSizeKey
 import com.vela.app.constants.HidePlayerThumbnailKey
 import com.vela.app.constants.LibraryFilter
-import com.vela.app.constants.ListenTogetherInTopBarKey
 import com.vela.app.constants.LyricsAnimationStyle
 import com.vela.app.constants.LyricsAnimationStyleKey
 import com.vela.app.constants.LyricsTextPositionKey
@@ -88,8 +87,9 @@ import com.vela.app.constants.PlayerBackgroundStyle
 import com.vela.app.constants.PlayerBackgroundStyleKey
 import com.vela.app.constants.PlayerButtonsStyle
 import com.vela.app.constants.PlayerButtonsStyleKey
+import com.vela.app.constants.PlayerStyle
+import com.vela.app.constants.PlayerStyleKey
 
-import com.vela.app.constants.RotatingThumbnailKey
 import com.vela.app.constants.FontChoice
 import com.vela.app.constants.SelectedFontKey
 import com.vela.app.constants.SelectedThemeColorKey
@@ -155,7 +155,9 @@ highlightKey: String? = null) {
     )
     val (enableHaptics, onEnableHapticsChange) = rememberPreference(
         com.vela.app.constants.EnableHapticsKey,
-        defaultValue = false
+        // Keep in sync with MainActivity — haptics default ON, otherwise a
+        // fresh install feels no tap/scroll feedback at all.
+        defaultValue = true
     )
     val (selectedThemeColorInt) = rememberPreference(
         SelectedThemeColorKey,
@@ -214,6 +216,10 @@ highlightKey: String? = null) {
         PlayerButtonsStyleKey,
         defaultValue = PlayerButtonsStyle.DEFAULT
     )
+    val (playerStyle, onPlayerStyleChange) = rememberEnumPreference(
+        PlayerStyleKey,
+        defaultValue = PlayerStyle.MATERIAL_YOU
+    )
     val (lyricsPosition, onLyricsPositionChange) = rememberEnumPreference(
         LyricsTextPositionKey,
         defaultValue = LyricsPosition.LEFT
@@ -254,10 +260,6 @@ highlightKey: String? = null) {
         CanvasThumbnailAnimationKey,
         defaultValue = false
     )
-    val (rotatingThumbnail, onRotatingThumbnailChange) = rememberPreference(
-        RotatingThumbnailKey,
-        defaultValue = false
-    )
     val (gridItemSize, onGridItemSizeChange) = rememberEnumPreference(
         GridItemsSizeKey,
         // Keep in sync with grid read-sites (Items.kt and all screens) — default is BIG
@@ -282,13 +284,6 @@ highlightKey: String? = null) {
         }
         showRestartDialog = true
     }
-
-    val (listenTogetherInTopBar, onListenTogetherInTopBarChange) = rememberPreference(
-        ListenTogetherInTopBarKey,
-        // Keep in sync with MainActivity/ListenTogetherScreen — default is the nav bar
-        // (see UI/UX overhaul 61a894e: "Default Listen Together to the navigation bar")
-        defaultValue = false
-    )
 
     val (swipeToSong, onSwipeToSongChange) = rememberPreference(
         SwipeToSongKey,
@@ -359,6 +354,10 @@ highlightKey: String? = null) {
     }
 
     var showPlayerButtonsStyleDialog by rememberSaveable {
+        mutableStateOf(false)
+    }
+
+    var showPlayerStyleDialog by rememberSaveable {
         mutableStateOf(false)
     }
 
@@ -676,6 +675,27 @@ highlightKey: String? = null) {
                     PlayerButtonsStyle.DEFAULT -> stringResource(R.string.default_style)
                     PlayerButtonsStyle.PRIMARY -> stringResource(R.string.primary_color_style)
                     PlayerButtonsStyle.TERTIARY -> stringResource(R.string.tertiary_color_style)
+                }
+            }
+        )
+    }
+
+    if (showPlayerStyleDialog) {
+        EnumDialog(
+            onDismiss = { showPlayerStyleDialog = false },
+            onSelect = {
+                onPlayerStyleChange(it)
+                showPlayerStyleDialog = false
+            },
+            title = stringResource(R.string.player_style),
+            current = playerStyle,
+            values = PlayerStyle.values().toList(),
+            valueText = {
+                when (it) {
+                    PlayerStyle.MATERIAL_YOU -> stringResource(R.string.player_style_material_you)
+                    PlayerStyle.PILL -> stringResource(R.string.player_style_pill)
+                    PlayerStyle.MINIMAL -> stringResource(R.string.player_style_minimal)
+                    PlayerStyle.FULL_BLEED -> stringResource(R.string.player_style_full_bleed)
                 }
             }
         )
@@ -1429,6 +1449,22 @@ highlightKey: String? = null) {
                     },
                     onClick = { showPlayerButtonsStyleDialog = true }
                 ),
+                if (useNewPlayerDesign) Material3SettingsItem(
+    isHighlighted = (highlightKey == stringResource(R.string.player_style)),
+                    icon = painterResource(R.drawable.palette),
+                    title = { Text(stringResource(R.string.player_style)) },
+                    description = {
+                        Text(
+                            when (playerStyle) {
+                                PlayerStyle.MATERIAL_YOU -> stringResource(R.string.player_style_material_you)
+                                PlayerStyle.PILL -> stringResource(R.string.player_style_pill)
+                                PlayerStyle.MINIMAL -> stringResource(R.string.player_style_minimal)
+                                PlayerStyle.FULL_BLEED -> stringResource(R.string.player_style_full_bleed)
+                            }
+                        )
+                    },
+                    onClick = { showPlayerStyleDialog = true }
+                ) else null,
                 Material3SettingsItem(
     isHighlighted = (highlightKey == stringResource(R.string.player_slider_style)),
                     icon = painterResource(R.drawable.sliders),
@@ -1489,28 +1525,6 @@ highlightKey: String? = null) {
                         )
                     },
                     onClick = { onCanvasThumbnailAnimationChange(!canvasThumbnailAnimation) }
-                ),
-                Material3SettingsItem(
-    isHighlighted = (highlightKey == stringResource(R.string.rotating_thumbnail)),
-                    icon = painterResource(R.drawable.image),
-                    title = { Text(stringResource(R.string.rotating_thumbnail)) },
-                    description = { Text(stringResource(R.string.rotating_thumbnail_desc)) },
-                    trailingContent = {
-                        Switch(
-                            checked = rotatingThumbnail,
-                            onCheckedChange = onRotatingThumbnailChange,
-                            thumbContent = {
-                                Icon(
-                                    painter = painterResource(
-                                        id = if (rotatingThumbnail) R.drawable.check else R.drawable.close
-                                    ),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(SwitchDefaults.IconSize)
-                                )
-                            }
-                        )
-                    },
-                    onClick = { onRotatingThumbnailChange(!rotatingThumbnail) }
                 ),
                 // Show comment button hidden
                 /* Material3SettingsItem(
@@ -1954,28 +1968,6 @@ highlightKey: String? = null) {
                         )
                     },
                     onClick = { onSwipeToRemoveSongChange(!swipeToRemoveSong) }
-                ),
-                Material3SettingsItem(
-    isHighlighted = (highlightKey == stringResource(R.string.listen_together_in_top_bar)),
-                    icon = painterResource(R.drawable.group_outlined),
-                    title = { Text(stringResource(R.string.listen_together_in_top_bar)) },
-                    description = { Text(stringResource(R.string.listen_together_in_top_bar_desc)) },
-                    trailingContent = {
-                        Switch(
-                            checked = listenTogetherInTopBar,
-                            onCheckedChange = onListenTogetherInTopBarChange,
-                            thumbContent = {
-                                Icon(
-                                    painter = painterResource(
-                                        id = if (listenTogetherInTopBar) R.drawable.check else R.drawable.close
-                                    ),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(SwitchDefaults.IconSize)
-                                )
-                            }
-                        )
-                    },
-                    onClick = { onListenTogetherInTopBarChange(!listenTogetherInTopBar) }
                 ),
                 Material3SettingsItem(
     isHighlighted = (highlightKey == stringResource(R.string.grid_cell_size)),
