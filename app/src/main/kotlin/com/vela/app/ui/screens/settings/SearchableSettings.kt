@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.vela.app.BuildConfig
 import com.vela.app.R
+import com.vela.app.utils.remoteconfig.RemoteConfigManager
 
 data class SearchableSetting(
     val title: String,
@@ -14,7 +15,7 @@ data class SearchableSetting(
 
 @Composable
 fun getAllSearchableSettings(): List<SearchableSetting> {
-    return listOf(
+    val all = listOf(
             SearchableSetting(stringResource(R.string.about), null, "About", "settings/about"),
             SearchableSetting("GitHub (developer)", "VihaanAngaria", "About", "settings/about"),
             SearchableSetting("LinkedIn (developer)", "Vihaan Angaria", "About", "settings/about"),
@@ -404,4 +405,8 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
 
 ,
     )
+    // Keep the Extensions entry out of search results while the Remote Config
+    // flag hides it, so a hidden Extensions screen can't be reached by search.
+    return if (RemoteConfigManager.extensionsSettingsVisible) all
+    else all.filterNot { it.route == "settings/extensions" }
 }

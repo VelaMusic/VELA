@@ -49,6 +49,7 @@ import com.vela.app.ui.component.IconButton
 import com.vela.app.ui.component.Material3SettingsGroup
 import com.vela.app.ui.component.Material3SettingsItem
 import com.vela.app.ui.utils.backToMain
+import com.vela.app.utils.remoteconfig.RemoteConfigManager
 import com.vela.app.vela.updater.getUpdateAvailableState
 
 
@@ -268,7 +269,8 @@ fun SettingsScreen(
                     )
                 )
             }
-            if (extensionsText.lowercase().contains(searchLower) || extensionsDesc.lowercase().contains(searchLower)) {
+            if (RemoteConfigManager.extensionsSettingsVisible &&
+                (extensionsText.lowercase().contains(searchLower) || extensionsDesc.lowercase().contains(searchLower))) {
                 add(
                     Material3SettingsItem(
                         icon = painterResource(R.drawable.link),
