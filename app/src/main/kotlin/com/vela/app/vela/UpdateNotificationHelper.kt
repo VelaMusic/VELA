@@ -40,7 +40,7 @@ object UpdateNotificationHelper {
         val pending = PendingIntent.getActivity(context, NOTIFICATION_ID, intent, flags)
 
         val notif = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_vela_symbol)
+            .setSmallIcon(R.drawable.ic_notification_mascot)
             .setContentTitle("Update Available — VELA $versionName")
             .setContentText("Bugs are fixed and new features are introduced. Update now!")
             .setContentIntent(pending)

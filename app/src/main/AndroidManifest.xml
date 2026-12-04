@@ -80,7 +80,7 @@
         <meta-data android:name="google_analytics_adid_collection_enabled" android:value="false" />
 
         <!-- Firebase Cloud Messaging defaults for background notification messages -->
-        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_vela_symbol" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_notification_mascot" />
         <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="vela" />
         <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/fcm_notification_color" />
 
