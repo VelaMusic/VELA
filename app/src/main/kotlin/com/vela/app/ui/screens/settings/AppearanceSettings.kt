@@ -427,12 +427,18 @@ highlightKey: String? = null) {
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                 ) {
                     Image(
+                        // Load the raster foreground PNG, NOT the adaptive-icon
+                        // resource: on API 26+ R.mipmap.ic_launcher_lX resolves
+                        // to the <adaptive-icon> XML, which painterResource
+                        // cannot load (IllegalArgumentException: "Only
+                        // VectorDrawables and rasterized asset types are
+                        // supported"). That crashed Appearance on open.
                         painter = painterResource(
                             when (icon) {
-                                AppIcon.L1 -> R.mipmap.ic_launcher_l1
-                                AppIcon.L2 -> R.mipmap.ic_launcher_l2
-                                AppIcon.L3 -> R.mipmap.ic_launcher_l3
-                                AppIcon.L4 -> R.mipmap.ic_launcher_l4
+                                AppIcon.L1 -> R.mipmap.ic_launcher_l1_foreground
+                                AppIcon.L2 -> R.mipmap.ic_launcher_l2_foreground
+                                AppIcon.L3 -> R.mipmap.ic_launcher_l3_foreground
+                                AppIcon.L4 -> R.mipmap.ic_launcher_l4_foreground
                             }
                         ),
                         contentDescription = null,
@@ -1110,12 +1116,15 @@ highlightKey: String? = null) {
 
                 add(
                     Material3SettingsItem(
+                        // Raster foreground PNG — see the dialog above: the
+                        // adaptive-icon resource crashes painterResource
+                        // on API 26+.
                         icon = painterResource(
                             when (appIcon) {
-                                AppIcon.L1 -> R.mipmap.ic_launcher_l1
-                                AppIcon.L2 -> R.mipmap.ic_launcher_l2
-                                AppIcon.L3 -> R.mipmap.ic_launcher_l3
-                                AppIcon.L4 -> R.mipmap.ic_launcher_l4
+                                AppIcon.L1 -> R.mipmap.ic_launcher_l1_foreground
+                                AppIcon.L2 -> R.mipmap.ic_launcher_l2_foreground
+                                AppIcon.L3 -> R.mipmap.ic_launcher_l3_foreground
+                                AppIcon.L4 -> R.mipmap.ic_launcher_l4_foreground
                             }
                         ),
                         tintIcon = false,
