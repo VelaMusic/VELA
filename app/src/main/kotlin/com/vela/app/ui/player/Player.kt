@@ -959,9 +959,8 @@ fun BottomSheetPlayer(
         }
     }
 
-    // NomaTune rule: Little hides the queue peek entirely.
     val dismissedBound =
-        (if (playerStyle == PlayerStyle.V5) 0.dp else QueuePeekHeight) +
+        QueuePeekHeight +
             WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()
 
     val queueSheetState = rememberBottomSheetState(
@@ -982,7 +981,6 @@ fun BottomSheetPlayer(
 
     val bottomSheetBackgroundColor = when {
         playerStyle == PlayerStyle.V7 || playerStyle == PlayerStyle.V8 -> Color.Black
-        playerStyle == PlayerStyle.V5 -> MaterialTheme.colorScheme.primaryContainer
         isLocalMedia -> Color.Black
         playerBackground in listOf(PlayerBackgroundStyle.BLUR, PlayerBackgroundStyle.GRADIENT, PlayerBackgroundStyle.GLOW_ANIMATED, PlayerBackgroundStyle.APPLE_MUSIC) ->
             MaterialTheme.colorScheme.surfaceContainer
@@ -1809,7 +1807,7 @@ fun BottomSheetPlayer(
                                 topEnd = 50.dp, bottomEnd = 50.dp
                             ),
                         )
-                        PlayerStyle.V3, PlayerStyle.V5 -> PlayerActionStyle(
+                        PlayerStyle.V3 -> PlayerActionStyle(
                             size = 36.dp, iconSize = 20.dp,
                             containerColor = Color.Transparent,
                             contentColor = TextBackgroundColor.copy(alpha = 0.7f),
@@ -2825,99 +2823,6 @@ fun BottomSheetPlayer(
         when (LocalConfiguration.current.orientation) {
             Configuration.ORIENTATION_LANDSCAPE -> {
                 when (playerStyle) {
-                    PlayerStyle.V5 -> {
-                        if (showInlineLyrics) {
-                            Box(
-                                contentAlignment = Alignment.TopCenter,
-                                modifier = Modifier.fillMaxSize(),
-                            ) {
-                                InlineLyricsView(
-                                    mediaMetadata = mediaMetadata,
-                                    showLyrics = true,
-                                    positionProvider = { effectivePosition }
-                                )
-                            }
-                        } else {
-                            val littleBackground = MaterialTheme.colorScheme.primaryContainer
-                            val littleTextColor = MaterialTheme.colorScheme.onPrimaryContainer
-                            val displayPositionMs = sliderPosition ?: position
-                            val progressFraction =
-                                remember(displayPositionMs, duration) {
-                                    if (duration <= 0L || duration == C.TIME_UNSET) {
-                                        0f
-                                    } else {
-                                        (displayPositionMs.toFloat() / duration.toFloat()).coerceIn(0f, 1f)
-                                    }
-                                }
-                            val progressOverlayColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
-                            val seekEnabled = duration > 0L && duration != C.TIME_UNSET
-
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(littleBackground),
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .fillMaxHeight(progressFraction)
-                                        .align(Alignment.TopStart)
-                                        .background(progressOverlayColor),
-                                )
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .littlePlayerOverlayGestures(
-                                            seekEnabled = seekEnabled,
-                                            durationMs = duration,
-                                            progressFraction = progressFraction,
-                                            canSkipPrevious = canSkipPrevious,
-                                            canSkipNext = canSkipNext,
-                                            onSeekToPositionMs = onSliderValueChange,
-                                            onSeekFinished = onSliderValueChangeFinished,
-                                            onSkipPrevious = playerConnection::seekToPrevious,
-                                            onSkipNext = playerConnection::seekToNext,
-                                        )
-                                        .windowInsetsPadding(
-                                            WindowInsets.systemBars.only(
-                                                WindowInsetsSides.Horizontal + WindowInsetsSides.Top + WindowInsetsSides.Bottom,
-                                            ),
-                                        ),
-                                ) {
-                                    mediaMetadata?.let { metadata ->
-                                        LandscapeLikeBox(modifier = Modifier.fillMaxSize()) {
-                                            LittlePlayerContent(
-                                                mediaMetadata = metadata,
-                                                sliderPosition = sliderPosition,
-                                                positionMs = position,
-                                                durationMs = duration,
-                                                textColor = littleTextColor,
-                                                liked = currentSongLiked,
-                                                onCollapse = state::collapseSoft,
-                                                onToggleLike = playerConnection::toggleLike,
-                                                onExpandQueue = openQueue,
-                                                onMenuClick = {
-                                                    menuState.show {
-                                                        PlayerMenu(
-                                                            mediaMetadata = metadata,
-                                                            navController = navController,
-                                                            playerBottomSheetState = state,
-                                                            onShowDetailsDialog = {
-                                                                bottomSheetPageState.show {
-                                                                    ShowMediaInfo(metadata.id)
-                                                                }
-                                                            },
-                                                            onDismiss = menuState::dismiss,
-                                                        )
-                                                    }
-                                                },
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
                     PlayerStyle.V7 -> {
                         if (showInlineLyrics) {
                             Box(
@@ -3161,100 +3066,6 @@ fun BottomSheetPlayer(
 
             else -> {
                 when (playerStyle) {
-                    PlayerStyle.V5 -> {
-                        if (showInlineLyrics) {
-                            Box(
-                                contentAlignment = Alignment.TopCenter,
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(bottom = bottomPadding),
-                            ) {
-                                InlineLyricsView(
-                                    mediaMetadata = mediaMetadata,
-                                    showLyrics = true,
-                                    positionProvider = { effectivePosition }
-                                )
-                            }
-                        } else {
-                            val littleBackground = MaterialTheme.colorScheme.primaryContainer
-                            val littleTextColor = MaterialTheme.colorScheme.onPrimaryContainer
-                            val displayPositionMs = sliderPosition ?: position
-                            val progressFraction =
-                                remember(displayPositionMs, duration) {
-                                    if (duration <= 0L || duration == C.TIME_UNSET) {
-                                        0f
-                                    } else {
-                                        (displayPositionMs.toFloat() / duration.toFloat()).coerceIn(0f, 1f)
-                                    }
-                                }
-                            val progressOverlayColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
-                            val seekEnabled = duration > 0L && duration != C.TIME_UNSET
-
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(littleBackground)
-                                    .padding(bottom = bottomPadding),
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .fillMaxHeight(progressFraction)
-                                        .align(Alignment.TopStart)
-                                        .background(progressOverlayColor),
-                                )
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .littlePlayerOverlayGestures(
-                                            seekEnabled = seekEnabled,
-                                            durationMs = duration,
-                                            progressFraction = progressFraction,
-                                            canSkipPrevious = canSkipPrevious,
-                                            canSkipNext = canSkipNext,
-                                            onSeekToPositionMs = onSliderValueChange,
-                                            onSeekFinished = onSliderValueChangeFinished,
-                                            onSkipPrevious = playerConnection::seekToPrevious,
-                                            onSkipNext = playerConnection::seekToNext,
-                                        )
-                                        .windowInsetsPadding(
-                                            WindowInsets.systemBars.only(
-                                                WindowInsetsSides.Horizontal + WindowInsetsSides.Top + WindowInsetsSides.Bottom,
-                                            ),
-                                        ),
-                                ) {
-                                    mediaMetadata?.let { metadata ->
-                                        LittlePlayerContent(
-                                            mediaMetadata = metadata,
-                                            sliderPosition = sliderPosition,
-                                            positionMs = position,
-                                            durationMs = duration,
-                                            textColor = littleTextColor,
-                                            liked = currentSongLiked,
-                                            onCollapse = state::collapseSoft,
-                                            onToggleLike = playerConnection::toggleLike,
-                                            onExpandQueue = openQueue,
-                                            onMenuClick = {
-                                                menuState.show {
-                                                    PlayerMenu(
-                                                        mediaMetadata = metadata,
-                                                        navController = navController,
-                                                        playerBottomSheetState = state,
-                                                        onShowDetailsDialog = {
-                                                            bottomSheetPageState.show {
-                                                                ShowMediaInfo(metadata.id)
-                                                            }
-                                                        },
-                                                        onDismiss = menuState::dismiss,
-                                                    )
-                                                }
-                                            },
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
                     PlayerStyle.V7 -> {
                         if (showInlineLyrics) {
                             Box(

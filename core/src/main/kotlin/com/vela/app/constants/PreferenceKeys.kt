@@ -502,11 +502,10 @@ enum class PlayerButtonsStyle {
  * the nine player designs of the reference player, ported exactly
  * (presentation only — playback logic is untouched, and no source names,
  * branding, icons, or user-visible strings are used):
+ * - V4 Cinematic (default): glass-card actions, morphing play button.
  * - V1 Classic: round filled action buttons, classic transport row.
  * - V2 Modern: wide pill play button with pill skip buttons.
  * - V3 Minimal: ghost icon controls, shuffle/repeat flanking the transport.
- * - V4 Cinematic (default): glass-card actions, morphing play button.
- * - V5 Little: compact full-screen player with a progress fill.
  * - V6 Expressive: expressive pill container transport.
  * - V7 Immersive: full-bleed artwork/canvas backdrop, bottom controls.
  * - V8 Immersive Extended: full-bleed backdrop with header, artwork,
@@ -515,11 +514,10 @@ enum class PlayerButtonsStyle {
  *   with queue, sleep timer and lyrics actions.
  */
 enum class PlayerStyle {
+    V4,
     V1,
     V2,
     V3,
-    V4,
-    V5,
     V6,
     V7,
     V8,
