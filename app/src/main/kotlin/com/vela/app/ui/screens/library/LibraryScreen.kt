@@ -4,6 +4,9 @@ package com.vela.app.ui.screens.library
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,7 +17,6 @@ import androidx.navigation.NavController
 import com.vela.app.R
 import com.vela.app.constants.ChipSortTypeKey
 import com.vela.app.constants.LibraryFilter
-import com.vela.app.ui.component.ChipsRow
 import com.vela.app.ui.component.Material3SettingsGroup
 import com.vela.app.ui.component.Material3SettingsItem
 import com.vela.app.utils.onlinePlaylistIdFromUrl
@@ -34,6 +36,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -46,6 +49,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -70,9 +74,31 @@ fun LibraryScreen(navController: NavController) {
     }
 
     val filterContent = @Composable {
-        Row {
-            ChipsRow(
-                chips =
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp)
+                .padding(top = 14.dp, bottom = 8.dp)
+        ) {
+            Text(
+                text = "Your collection",
+                style = MaterialTheme.typography.headlineMedium.copy(
+                    fontWeight = FontWeight.Bold
+                ),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = "Everything you have saved, all in one place.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 3.dp, bottom = 14.dp)
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 listOf(
                     LibraryFilter.PLAYLISTS to stringResource(R.string.filter_playlists),
                     LibraryFilter.SONGS to stringResource(R.string.filter_songs),
@@ -80,18 +106,17 @@ fun LibraryScreen(navController: NavController) {
                     LibraryFilter.ARTISTS to stringResource(R.string.filter_artists),
                     LibraryFilter.LOCAL to stringResource(R.string.filter_local),
                     LibraryFilter.SPOTIFY to stringResource(R.string.filter_spotify),
-                ),
-                currentValue = filterType,
-                onValueUpdate = {
-                    filterType =
-                        if (filterType == it) {
-                            LibraryFilter.LIBRARY
-                        } else {
-                            it
-                        }
-                },
-                modifier = Modifier.weight(1f),
-            )
+                ).forEach { (filter, label) ->
+                    FilterChip(
+                        selected = filterType == filter,
+                        onClick = {
+                            filterType = if (filterType == filter) LibraryFilter.LIBRARY else filter
+                        },
+                        label = { Text(label) },
+                        shape = CircleShape
+                    )
+                }
+            }
         }
     }
 

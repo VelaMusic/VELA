@@ -314,7 +314,7 @@ fun BottomSheetPlayer(
 
     val playerBackgroundPref by rememberEnumPreference(
         key = PlayerBackgroundStyleKey,
-        defaultValue = PlayerBackgroundStyle.GLOW_ANIMATED
+        defaultValue = PlayerBackgroundStyle.BLUR
     )
     val playerBackground = playerBackgroundPref
     val playerButtonsStyle by rememberEnumPreference(

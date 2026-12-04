@@ -218,7 +218,7 @@ fun MiniPlayer(
         // "Follow Theme" (DEFAULT) must track the app-wide pure black AMOLED setting,
         // otherwise the floating pill renders a gray surface on a pitch black app.
         val pureBlackMini by rememberPreference(PureBlackMiniPlayerKey, defaultValue = false)
-        val miniPlayerBackgroundStyle by rememberEnumPreference(MiniPlayerBackgroundStyleKey, defaultValue = PlayerBackgroundStyle.DEFAULT)
+        val miniPlayerBackgroundStyle by rememberEnumPreference(MiniPlayerBackgroundStyleKey, defaultValue = PlayerBackgroundStyle.BLUR)
         val isFollowTheme = miniPlayerBackgroundStyle == PlayerBackgroundStyle.DEFAULT
         val pureBlackGlobal by rememberPreference(PureBlackKey, defaultValue = false)
         val systemDark = isSystemInDarkTheme()
@@ -290,7 +290,7 @@ private fun NewMiniPlayer(
         if (darkTheme == DarkMode.AUTO) isSystemInDarkTheme else darkTheme == DarkMode.ON
     }
 
-    val miniPlayerBackground by rememberEnumPreference(MiniPlayerBackgroundStyleKey, defaultValue = PlayerBackgroundStyle.DEFAULT)
+    val miniPlayerBackground by rememberEnumPreference(MiniPlayerBackgroundStyleKey, defaultValue = PlayerBackgroundStyle.BLUR)
 
     // Follow Theme: match the app-wide pure black AMOLED setting instead of the
     // miniplayer-only override (port of upstream Echo Music color-match fix).
@@ -662,7 +662,7 @@ private fun LegacyMiniPlayer(
     // Follow Theme: match the app-wide pure black AMOLED setting instead of the
     // miniplayer-only override (port of upstream Echo Music color-match fix).
     val pureBlackMini by rememberPreference(PureBlackMiniPlayerKey, defaultValue = false)
-    val miniPlayerBackgroundStyle by rememberEnumPreference(MiniPlayerBackgroundStyleKey, defaultValue = PlayerBackgroundStyle.DEFAULT)
+    val miniPlayerBackgroundStyle by rememberEnumPreference(MiniPlayerBackgroundStyleKey, defaultValue = PlayerBackgroundStyle.BLUR)
     val systemDark = isSystemInDarkTheme()
     val darkMode by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
     val useDarkTheme = remember(darkMode, systemDark) {
