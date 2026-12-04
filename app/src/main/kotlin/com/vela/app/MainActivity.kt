@@ -1034,7 +1034,7 @@ class MainActivity : ComponentActivity() {
                 }
 
                 val currentTitle = when (navBackStackEntry?.destination?.route) {
-                    Screens.Home.route -> stringResource(R.string.app_name)
+                    Screens.Home.route -> "VELA"
                     Screens.Search.route -> stringResource(R.string.search)
                     Screens.Library.route -> stringResource(R.string.filter_library)
                     Screens.ListenTogether.route -> stringResource(R.string.together)
@@ -1125,8 +1125,9 @@ class MainActivity : ComponentActivity() {
                                             Text(
                                                 text = currentTitle,
                                                 style = MaterialTheme.typography.titleLarge.copy(
-                                                    fontWeight = FontWeight.Bold,
-                                                    fontSize = 24.sp
+                                                    fontWeight = FontWeight.ExtraBold,
+                                                    fontSize = 25.sp,
+                                                    letterSpacing = 1.2.sp
                                                 ),
                                             )
                                         },
