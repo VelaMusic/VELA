@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,6 +41,7 @@ import com.vela.app.LocalPlayerAwareWindowInsets
 import com.vela.app.constants.*
 import com.vela.app.ui.component.*
 import com.vela.app.ui.utils.backToMain
+import com.vela.app.utils.rememberEnumPreference
 import com.vela.app.utils.rememberPreference
 import com.vela.app.spotifyimport.SpotifyImportViewModel
 import com.vela.app.ui.screens.SpotifyLoginSheet
@@ -71,6 +73,7 @@ fun AccountSettingsScreen(
     }
     val (useLoginForBrowse, onUseLoginForBrowseChange) = rememberPreference(UseLoginForBrowse, true)
     val (ytmSync, onYtmSyncChange) = rememberPreference(YtmSyncKey, true)
+    val (recommendationSource, onRecommendationSourceChange) = rememberEnumPreference(key = RecommendationSourceKey, defaultValue = RecommendationSource.YOUTUBE)
 
     val homeViewModel: HomeViewModel = hiltViewModel()
     val accountSettingsViewModel: AccountSettingsViewModel = hiltViewModel()
@@ -84,6 +87,7 @@ fun AccountSettingsScreen(
     var showTokenEditor by remember { mutableStateOf(false) }
     var showLogoutDialog by remember { mutableStateOf(false) }
     var showListenBrainzTokenEditor by remember { mutableStateOf(false) }
+    var showRecommendationSourceDialog by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -323,6 +327,20 @@ fun AccountSettingsScreen(
                         }
                     ),
                     Material3SettingsItem(
+                        isHighlighted = (highlightKey == stringResource(R.string.recommendation_source)),
+                        icon = painterResource(R.drawable.home_outlined),
+                        title = { Text(stringResource(R.string.recommendation_source)) },
+                        description = {
+                            Text(
+                                when (recommendationSource) {
+                                    RecommendationSource.YOUTUBE -> stringResource(R.string.youtube_music)
+                                    RecommendationSource.SPOTIFY -> stringResource(R.string.spotify)
+                                }
+                            )
+                        },
+                        onClick = { showRecommendationSourceDialog = true }
+                    ),
+                    Material3SettingsItem(
                         isHighlighted = (highlightKey == stringResource(R.string.discord) || highlightKey == "Integrations" || highlightKey == stringResource(R.string.integrations)),
                         icon = painterResource(R.drawable.discord),
                         title = { Text(stringResource(R.string.discord)) },
@@ -472,6 +490,25 @@ fun AccountSettingsScreen(
                     showSpotifyLogin = false
                     spotifyImportViewModel.connectWithCookies(spDc = spDc, spKey = spKey)
                 },
+            )
+        }
+
+        if (showRecommendationSourceDialog) {
+            EnumDialog(
+                onDismiss = { showRecommendationSourceDialog = false },
+                onSelect = {
+                    onRecommendationSourceChange(it)
+                    showRecommendationSourceDialog = false
+                },
+                title = stringResource(R.string.recommendation_source),
+                current = recommendationSource,
+                values = RecommendationSource.values().toList(),
+                valueText = {
+                    when (it) {
+                        RecommendationSource.YOUTUBE -> stringResource(R.string.youtube_music)
+                        RecommendationSource.SPOTIFY -> stringResource(R.string.spotify)
+                    }
+                }
             )
         }
 

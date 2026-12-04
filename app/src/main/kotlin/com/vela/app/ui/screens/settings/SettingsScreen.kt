@@ -163,7 +163,7 @@ fun SettingsScreen(
 
         // Group 1: Important
         val importantItems = buildList {
-            if (systemUpdateText.lowercase().contains(searchLower) || systemUpdateDesc.lowercase().contains(searchLower)) {
+            if (RemoteConfigManager.systemUpdateSettingsVisible && (systemUpdateText.lowercase().contains(searchLower) || systemUpdateDesc.lowercase().contains(searchLower))) {
                 add(
                     Material3SettingsItem(
                         isHighlighted = (highlightKey == systemUpdateText),
@@ -174,7 +174,7 @@ fun SettingsScreen(
                     )
                 )
             }
-            if (accountText.lowercase().contains(searchLower) || accountDesc.lowercase().contains(searchLower)) {
+            if (RemoteConfigManager.accountSettingsVisible && (accountText.lowercase().contains(searchLower) || accountDesc.lowercase().contains(searchLower))) {
                 add(
                     Material3SettingsItem(
                         isHighlighted = (highlightKey == accountText),
@@ -189,7 +189,7 @@ fun SettingsScreen(
 
         // Group 2: Media & Player Experience
         val playerExperienceItems = buildList {
-            if (appearanceText.lowercase().contains(searchLower) || appearanceDesc.lowercase().contains(searchLower)) {
+            if (RemoteConfigManager.appearanceSettingsVisible && (appearanceText.lowercase().contains(searchLower) || appearanceDesc.lowercase().contains(searchLower))) {
                 add(
                     Material3SettingsItem(
                         isHighlighted = (highlightKey == appearanceText),
@@ -200,7 +200,7 @@ fun SettingsScreen(
                     )
                 )
             }
-            if (playerText.lowercase().contains(searchLower) || playerDesc.lowercase().contains(searchLower)) {
+            if (RemoteConfigManager.playerSettingsVisible && (playerText.lowercase().contains(searchLower) || playerDesc.lowercase().contains(searchLower))) {
                 add(
                     Material3SettingsItem(
                         isHighlighted = (highlightKey == playerText),
@@ -211,7 +211,7 @@ fun SettingsScreen(
                     )
                 )
             }
-            if (swipeFlowText.lowercase().contains(searchLower) || swipeFlowDesc.lowercase().contains(searchLower)) {
+            if (RemoteConfigManager.swipeFlowSettingsVisible && (swipeFlowText.lowercase().contains(searchLower) || swipeFlowDesc.lowercase().contains(searchLower))) {
                 add(
                     Material3SettingsItem(
                         isHighlighted = (highlightKey == swipeFlowText),
@@ -222,7 +222,7 @@ fun SettingsScreen(
                     )
                 )
             }
-            if (contentText.lowercase().contains(searchLower) || contentDesc.lowercase().contains(searchLower)) {
+            if (RemoteConfigManager.contentSettingsVisible && (contentText.lowercase().contains(searchLower) || contentDesc.lowercase().contains(searchLower))) {
                 add(
                     Material3SettingsItem(
                         isHighlighted = (highlightKey == contentText),
@@ -237,7 +237,7 @@ fun SettingsScreen(
 
         // Group 3: Features & Data
         val featuresDataItems = buildList {
-            if (aiLyricsText.lowercase().contains(searchLower) || aiLyricsDesc.lowercase().contains(searchLower)) {
+            if (RemoteConfigManager.aiLyricsSettingsVisible && (aiLyricsText.lowercase().contains(searchLower) || aiLyricsDesc.lowercase().contains(searchLower))) {
                 add(
                     Material3SettingsItem(
                         isHighlighted = (highlightKey == aiLyricsText),
@@ -258,7 +258,7 @@ fun SettingsScreen(
                     )
                 )
             }
-            if (listeningSummaryText.lowercase().contains(searchLower) || listeningSummaryDesc.lowercase().contains(searchLower)) {
+            if (RemoteConfigManager.listeningSummarySettingsVisible && (listeningSummaryText.lowercase().contains(searchLower) || listeningSummaryDesc.lowercase().contains(searchLower))) {
                 add(
                     Material3SettingsItem(
                         isHighlighted = (highlightKey == listeningSummaryText),
@@ -280,7 +280,7 @@ fun SettingsScreen(
                     )
                 )
             }
-            if (privacyText.lowercase().contains(searchLower) || privacyDesc.lowercase().contains(searchLower)) {
+            if (RemoteConfigManager.privacySettingsVisible && (privacyText.lowercase().contains(searchLower) || privacyDesc.lowercase().contains(searchLower))) {
                 add(
                     Material3SettingsItem(
                         isHighlighted = (highlightKey == privacyText),
@@ -291,7 +291,7 @@ fun SettingsScreen(
                     )
                 )
             }
-            if (storageText.lowercase().contains(searchLower) || storageDesc.lowercase().contains(searchLower)) {
+            if (RemoteConfigManager.storageSettingsVisible && (storageText.lowercase().contains(searchLower) || storageDesc.lowercase().contains(searchLower))) {
                 add(
                     Material3SettingsItem(
                         isHighlighted = (highlightKey == storageText),
@@ -306,7 +306,7 @@ fun SettingsScreen(
 
         // Group 4: System & Support
         val systemSupportItems = buildList {
-            if (backupText.lowercase().contains(searchLower) || backupDesc.lowercase().contains(searchLower)) {
+            if (RemoteConfigManager.backupSettingsVisible && (backupText.lowercase().contains(searchLower) || backupDesc.lowercase().contains(searchLower))) {
                 add(
                     Material3SettingsItem(
                         isHighlighted = (highlightKey == backupText),
@@ -348,7 +348,7 @@ fun SettingsScreen(
                     )
                 }
             }
-            if (aboutText.lowercase().contains(searchLower) || aboutDesc.lowercase().contains(searchLower)) {
+            if (RemoteConfigManager.aboutSettingsVisible && (aboutText.lowercase().contains(searchLower) || aboutDesc.lowercase().contains(searchLower))) {
                 add(
                     Material3SettingsItem(
                         isHighlighted = (highlightKey == aboutText),
