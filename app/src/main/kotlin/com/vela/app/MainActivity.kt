@@ -1034,7 +1034,7 @@ class MainActivity : ComponentActivity() {
                 }
 
                 val currentTitle = when (navBackStackEntry?.destination?.route) {
-                    Screens.Home.route -> stringResource(R.string.music)
+                    Screens.Home.route -> stringResource(R.string.app_name)
                     Screens.Search.route -> stringResource(R.string.search)
                     Screens.Library.route -> stringResource(R.string.filter_library)
                     Screens.ListenTogether.route -> stringResource(R.string.together)
@@ -1129,12 +1129,6 @@ class MainActivity : ComponentActivity() {
                                                     fontSize = 24.sp
                                                 ),
                                             )
-                                        },
-                                        navigationIcon = {
-                                            Box(modifier = Modifier.padding(start = 8.dp)) {
-                                                // Bright white note brand mark — see VELABrandMark.
-                                                VELABrandMark()
-                                            }
                                         },
                                         actions = {
                                             if (showHistoryButton) {
