@@ -337,7 +337,7 @@ fun UpdateScreen(navController: NavHostController) {
                                                 ContextCompat.startActivity(context, installIntent, null)
                                             }
                                         } else {
-                                            val urlToDownload = currentStatus.apkUrl ?: "https://github.com/VelaMusic/VELA/releases/download/${currentStatus.version}/vela.apk"
+                                            val urlToDownload = currentStatus.apkUrl ?: "https://github.com/VelaMusic/VELA/releases/download/${currentStatus.version}/Vela-${currentStatus.version}-universal-release.apk"
                                             
                                             val constraints = Constraints.Builder()
                                                 .setRequiredNetworkType(NetworkType.CONNECTED)
@@ -690,9 +690,10 @@ suspend fun checkForUpdate(
             
             val currentVersion = BuildConfig.VERSION_NAME
             val targetTagName = targetRelease.getString("tag_name")
-            val currentClean = currentVersion.removePrefix("b").removePrefix("v").trim()
-            val targetClean = targetTagName.removePrefix("b").removePrefix("v").trim()
-            val shouldShow = currentClean != targetClean
+            // Offer the update only when the release is actually newer — a plain
+            // inequality would also offer a "downgrade" to a dev build that is
+            // ahead of the latest release.
+            val shouldShow = isNewerVersion(targetTagName, currentVersion)
 
             if (shouldShow) {
                 val tagWithPrefix = targetRelease.getString("tag_name")
@@ -740,15 +741,31 @@ suspend fun checkForUpdate(
 
                 var apkSizeInMB = ""
                 var apkDownloadUrl = ""
+                // CI publishes the universal release APK as
+                // Vela-v<version>-universal-release.apk — prefer that exact asset
+                // so a release never resolves to some other APK; fall back to the
+                // first non-debug .apk for older releases.
+                val expectedApkName = "Vela-$targetTagName-universal-release.apk"
+                var fallbackApkUrl = ""
+                var fallbackApkSizeInMB = ""
                 for (j in 0 until assets.length()) {
                     val asset = assets.getJSONObject(j)
                     val assetName = asset.getString("name")
-                    if (assetName.endsWith(".apk", ignoreCase = true) && !assetName.lowercase().contains("debug")) {
-                        val apkSizeInBytes = asset.getLong("size")
-                        apkSizeInMB = String.format("%.1f", apkSizeInBytes / (1024.0 * 1024.0))
+                    if (!assetName.endsWith(".apk", ignoreCase = true) || assetName.lowercase().contains("debug")) continue
+                    val sizeInMB = String.format("%.1f", asset.getLong("size") / (1024.0 * 1024.0))
+                    if (assetName == expectedApkName) {
+                        apkSizeInMB = sizeInMB
                         apkDownloadUrl = asset.getString("browser_download_url")
                         break
                     }
+                    if (fallbackApkUrl.isEmpty()) {
+                        fallbackApkUrl = asset.getString("browser_download_url")
+                        fallbackApkSizeInMB = sizeInMB
+                    }
+                }
+                if (apkDownloadUrl.isEmpty()) {
+                    apkDownloadUrl = fallbackApkUrl
+                    apkSizeInMB = fallbackApkSizeInMB
                 }
 
                 if (apkDownloadUrl.isNotEmpty()) {

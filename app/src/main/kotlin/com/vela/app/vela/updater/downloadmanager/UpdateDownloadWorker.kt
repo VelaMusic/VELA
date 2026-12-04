@@ -72,7 +72,7 @@ class UpdateDownloadWorker(private val context: Context, workerParams: WorkerPar
                 downloadDir.mkdirs()
             }
 
-            val isZip = apkUrl.contains("nightly.link") || apkUrl.endsWith(".zip")
+            val isZip = apkUrl.endsWith(".zip")
             val downloadFile = if (isZip) File(downloadDir, "echo_temp.zip") else File(downloadDir, "vela.apk")
             val outputStream = FileOutputStream(downloadFile)
 
@@ -157,15 +157,6 @@ class UpdateDownloadWorker(private val context: Context, workerParams: WorkerPar
                 targetApkFile
             } else {
                 downloadFile
-            }
-
-            if (version.startsWith("nightly-r")) {
-                val runNumberString = version.removePrefix("nightly-r")
-                val runNumber = runNumberString.toIntOrNull()
-                if (runNumber != null) {
-                    val sharedPreferences = context.getSharedPreferences("update_settings", Context.MODE_PRIVATE)
-                    sharedPreferences.edit().putInt("last_installed_nightly_run", runNumber).apply()
-                }
             }
 
             DownloadNotificationManager.showDownloadComplete(version, finalFile.absolutePath)
