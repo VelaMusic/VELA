@@ -1,5 +1,6 @@
 package com.vela.app.ui.component.musicflow
 
+import android.content.res.Configuration
 import android.os.Build
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -56,6 +57,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -63,10 +65,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.media3.exoplayer.offline.Download
 import coil3.compose.AsyncImage
 import com.vela.app.R
+import com.vela.app.constants.FloatingToolbarBottomPadding
+import com.vela.app.constants.NavigationBarHeight
 import com.vela.app.lyrics.LyricsUtils.parseLyrics
 import com.vela.app.musicflow.MusicFlowItem
 import com.vela.app.ui.component.shimmer.ShimmerHost
@@ -87,6 +92,18 @@ data class MusicFlowPageActions(
   val onPrevious: () -> Unit = {},
   val onNext: () -> Unit = {},
 )
+
+/**
+ * Space to leave above the bottom navigation bar so the page's bottom overlay
+ * (title, artist, action buttons) is not covered by it. The nav bar is only
+ * at the bottom in portrait; in landscape the rail sits on the side instead.
+ */
+@Composable
+fun navBarClearance(): Dp {
+  val isPortrait =
+    LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
+  return if (isPortrait) NavigationBarHeight + FloatingToolbarBottomPadding else 0.dp
+}
 
 @Composable
 fun MusicFlowPage(
@@ -239,7 +256,7 @@ fun MusicFlowPage(
             )
           )
           .windowInsetsPadding(WindowInsets.safeDrawing)
-          .padding(bottom = 20.dp),
+          .padding(bottom = 20.dp + navBarClearance()),
     ) {
       // Song Title + Artist + "View artist" Pill
       MetadataSection(
@@ -533,7 +550,7 @@ fun MusicFlowPagePlaceholder(modifier: Modifier = Modifier) {
           Modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.safeDrawing)
-            .padding(bottom = 24.dp),
+            .padding(bottom = 24.dp + navBarClearance()),
       ) {
         TextPlaceholder(
           height = 24.dp,

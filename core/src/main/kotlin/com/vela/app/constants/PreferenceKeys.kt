@@ -497,6 +497,23 @@ enum class PlayerButtonsStyle {
     TERTIARY
 }
 
+/**
+ * Player presentation styles, selectable in Appearance settings. Material You
+ * is the default Vela look. The other styles adapt player layouts ported
+ * from the reference player's design variants (presentation only — playback
+ * logic is untouched, and no source names, branding, icons, or user-visible
+ * strings are used):
+ * - PILL: wide pill play button with pill skip buttons.
+ * - MINIMAL: ghost icon controls, shuffle/repeat flanking the transport.
+ * - FULL_BLEED: album art fills the whole player behind the controls.
+ */
+enum class PlayerStyle {
+    MATERIAL_YOU,
+    PILL,
+    MINIMAL,
+    FULL_BLEED,
+}
+
 enum class PlayerBackgroundStyle {
     DEFAULT,
     GRADIENT,
@@ -511,6 +528,7 @@ val TopSize = stringPreferencesKey("topSize")
 val HistoryDuration = floatPreferencesKey("historyDuration")
 
 val PlayerButtonsStyleKey = stringPreferencesKey("player_buttons_style")
+val PlayerStyleKey = stringPreferencesKey("playerStyle")
 val PlayerBackgroundStyleKey = stringPreferencesKey("playerBackgroundStyle")
 val MiniPlayerBackgroundStyleKey = stringPreferencesKey("miniPlayerBackgroundStyle")
 val ShowLyricsKey = booleanPreferencesKey("showLyrics")
@@ -580,7 +598,6 @@ val RepeatModeKey = intPreferencesKey("repeatMode")
 
 val SearchSourceKey = stringPreferencesKey("searchSource")
 val SwipeThumbnailKey = booleanPreferencesKey("swipeThumbnail")
-val RotatingThumbnailKey = booleanPreferencesKey("rotatingThumbnail")
 val CanvasThumbnailAnimationKey = booleanPreferencesKey("canvasThumbnailAnimation")
 val SwipeSensitivityKey = floatPreferencesKey("swipeSensitivity")
 

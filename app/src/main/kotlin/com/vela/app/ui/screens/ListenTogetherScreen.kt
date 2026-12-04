@@ -440,12 +440,6 @@ fun ListenTogetherScreen(
             }
         }
 
-        item(key = "settings_link") {
-            SettingsLinkCard(
-                onClick = { navController.navigate("settings/integrations/listen_together") }
-            )
-        }
-
         if (!isInRoom) {
             item(key = "info_card") {
                 Card(
@@ -1371,20 +1365,6 @@ private fun JoinCreateRoomSection(
             }
         }
     }
-}
-
-@Composable
-private fun SettingsLinkCard(onClick: () -> Unit) {
-    Material3SettingsGroup(
-        items = listOf(
-            Material3SettingsItem(
-                icon = painterResource(R.drawable.settings),
-                title = { Text(stringResource(R.string.settings)) },
-                description = { Text(stringResource(R.string.listen_together_settings_desc)) },
-                onClick = onClick
-            )
-        )
-    )
 }
 
 @Composable

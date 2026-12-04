@@ -315,6 +315,10 @@
     <string name="action_logout">Log out</string>
     <string name="action_login">Log in</string>
     <string name="login">Login</string>
+    <string name="login_with_youtube">Login with YouTube</string>
+    <string name="login_with_youtube_desc">Sign in to YouTube Music</string>
+    <string name="login_with_spotify">Login with Spotify</string>
+    <string name="login_with_spotify_desc">Sign in to connect Spotify</string>
     <string name="show_audio_quality_badge">Show Music Quality badge</string>
     <string name="not_logged_in">Not logged in</string>
     <string name="login_failed">Login failed</string>
@@ -334,7 +338,6 @@
     <string name="setting_desc_ai">AI-powered lyrics and translations</string>
     <string name="setting_desc_appearance">Themes, colors, and UI layout</string>
     <string name="setting_desc_player">Playback, quality, and equalizer</string>
-    <string name="setting_desc_listen_together">Sync playback with friends</string>
     <string name="setting_desc_content">Language, region, and providers</string>
     <string name="setting_desc_privacy">History and tracking</string>
     <string name="setting_desc_storage">Cache and downloads</string>
@@ -438,8 +441,6 @@
     <string name="audio_devices">Audio devices</string>
     <string name="bluetooth_headphones">Bluetooth headphones</string>
     <string name="license">GNU General Public License v3.0</string>
-    <string name="listen_together_smart_resync">Smart Network Resync</string>
-    <string name="listen_together_smart_resync_desc">Automatically catch up with the host after a connection drop</string>
     <string name="spotify_import_title">Import From Spotify</string>
     <string name="spotify_import_desc">Connect Spotify, choose playlists, and mirror them into local VELA playlists.</string>
     <string name="spotify_connect">Connect Spotify</string>
@@ -845,14 +846,10 @@
     <string name="liquid_glass_nav_bar_desc">Liquid glass effect on the navigation bar</string>
     <string name="liquid_glass_settings_desc">Manage Liquid Glass (Beta) settings</string>
     <string name="liquid_glass_desc">Manage Liquid Glass (Beta) settings</string>
-    <string name="listen_together_username_desc">Manage Username settings</string>
-    <string name="listen_together_join_room_desc">Manage Join room settings</string>
-    <string name="listen_together_blocked_users_desc">Manage Blocked Users settings</string>
-    <string name="listen_together_server_url_desc">Manage Server URL settings</string>
-    <string name="listen_together_logs_desc">Manage Connection logs settings</string>
-    <string name="listen_together_choose_server_desc">Manage Choose server settings</string>
     <!-- Recommendation source -->
     <string name="recommendation_source">Recommendation source</string>
     <string name="youtube_music">YouTube Music</string>
     <string name="spotify">Spotify</string>
+    <string name="spotify_recommendations_unavailable">Spotify recommendations aren\'t available right now</string>
+    <string name="spotify_recommendations_unavailable_desc">Check that Spotify is connected, then pull to refresh to try again.</string>
 </resources>

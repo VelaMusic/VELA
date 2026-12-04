@@ -22,7 +22,7 @@
             android:layout_width="64dp"
             android:layout_height="64dp"
             android:scaleType="centerCrop"
-            android:src="@drawable/ic_launcher_nobg"
+            android:src="@drawable/widget_mascot_logo"
             android:contentDescription="@string/album_art" />
 
         <LinearLayout

@@ -3,7 +3,8 @@ package com.music.innertube.utils
 import com.music.innertube.models.WatchEndpoint
 
 /**
- * Utility class for parsing YouTube and YouTube Music URLs.
+ * Utility class for parsing YouTube and YouTube Music URLs, as well as Vela
+ * share links (velamusic.in) that point at the same songs and artists.
  * Extracts video IDs, playlist IDs, and creates WatchEndpoints from URLs.
  */
 object YouTubeUrlParser {
@@ -31,6 +32,8 @@ object YouTubeUrlParser {
             Regex("""(?:https?://)?(?:www\.)?(?:music\.)?youtube\.com/watch\?v=([a-zA-Z0-9_-]{11})"""),
             Regex("""(?:https?://)?youtu\.be/([a-zA-Z0-9_-]{11})"""),
             Regex("""(?:https?://)?(?:www\.)?youtube\.com/shorts/([a-zA-Z0-9_-]{11})"""),
+            Regex("""(?:https?://)?(?:www\.)?velamusic\.in/watch\?.*v=([a-zA-Z0-9_-]{11})"""),
+            Regex("""(?:https?://)?(?:www\.)?velamusic\.in/([a-zA-Z0-9_-]{11})"""),
         )
 
     /**
@@ -40,6 +43,7 @@ object YouTubeUrlParser {
         listOf(
             Regex("""(?:https?://)?(?:www\.)?music\.youtube\.com/channel/([a-zA-Z0-9_-]+)"""),
             Regex("""(?:https?://)?(?:www\.)?music\.youtube\.com/browse/(MPRE[a-zA-Z0-9_-]+)"""),
+            Regex("""(?:https?://)?(?:www\.)?velamusic\.in/channel/([a-zA-Z0-9_-]+)"""),
         )
 
     /**
@@ -68,7 +72,7 @@ object YouTubeUrlParser {
         }
 
         // Check for artist URLs
-        if (trimmedUrl.contains("music.youtube.com")) {
+        if (trimmedUrl.contains("music.youtube.com") || trimmedUrl.contains("velamusic.in")) {
             for (pattern in ARTIST_URL_PATTERNS) {
                 pattern.find(trimmedUrl)?.let { matchResult ->
                     matchResult.groupValues.getOrNull(1)?.let { artistId ->

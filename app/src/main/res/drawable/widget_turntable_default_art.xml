@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Transparent VELA symbol used when the turntable widget has no track artwork. -->
+<!-- L1 mascot artwork used when the turntable widget has no track artwork. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:width="220dp"
         android:height="220dp"
-        android:drawable="@drawable/ic_launcher_nobg"
+        android:drawable="@drawable/widget_mascot_logo"
         android:gravity="center" />
 </layer-list>

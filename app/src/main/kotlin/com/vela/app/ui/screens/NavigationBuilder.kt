@@ -61,7 +61,6 @@ import com.vela.app.ui.screens.settings.ThemeScreen
 import com.vela.app.ui.screens.settings.FontSelectionScreen
 import com.vela.app.ui.screens.settings.AiSettings
 
-import com.vela.app.ui.screens.settings.integrations.ListenTogetherSettings
 import com.vela.app.ui.screens.recognition.RecognitionScreen
 import com.vela.app.ui.screens.recognition.RecognitionHistoryScreen
 import com.vela.app.ui.screens.settings.UpdateSettings
@@ -513,10 +512,6 @@ fun NavGraphBuilder.navigationBuilder(
 
     composable("settings/spotify_import") {
         SpotifyImportScreen(navController)
-    }
-
-    composable(route = "settings/integrations/listen_together") {
-        ListenTogetherSettings(navController, scrollBehavior)
     }
 
     composable(

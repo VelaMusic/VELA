@@ -651,7 +651,12 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        val (enableHaptics) = rememberPreference(com.vela.app.constants.EnableHapticsKey, defaultValue = false)
+        // Haptics default ON: the global tap/scroll haptic engine below only runs
+        // when this is enabled, and it shipped default-off so a fresh install
+        // felt no haptics at all. Users who explicitly turned it off keep
+        // their stored choice (rememberPreference only applies the default
+        // when nothing is persisted).
+        val (enableHaptics) = rememberPreference(com.vela.app.constants.EnableHapticsKey, defaultValue = true)
         val view = LocalView.current
         var lastScrollHapticTime by remember { mutableStateOf(0L) }
 
@@ -747,15 +752,14 @@ class MainActivity : ComponentActivity() {
                 val (previousTab, setPreviousTab) = rememberSaveable { mutableStateOf("home") }
 
                 val (listenTogetherInTopBar) = rememberPreference(ListenTogetherInTopBarKey, defaultValue = false)
-                val navigationItems = remember(listenTogetherInTopBar) { 
-                    if (listenTogetherInTopBar) {
-                        Screens.MainScreens.filter { it != Screens.ListenTogether }
-                    } else {
-                        Screens.MainScreens
+                val (musicFlowEnabled) = rememberPreference(MusicFlowEnabledKey, defaultValue = true)
+                val navigationItems = remember(listenTogetherInTopBar, musicFlowEnabled) {
+                    Screens.MainScreens.filter {
+                        (it != Screens.ListenTogether || !listenTogetherInTopBar) &&
+                            (it != Screens.MusicFlow || musicFlowEnabled)
                     }
                 }
                 val (useNewMiniPlayerDesign) = rememberPreference(UseNewMiniPlayerDesignKey, defaultValue = true)
-                val (musicFlowEnabled) = rememberPreference(MusicFlowEnabledKey, defaultValue = true)
                 val defaultOpenTab = remember {
                     dataStore[DefaultOpenTabKey].toEnum(defaultValue = NavigationTab.HOME)
                 }
@@ -821,7 +825,7 @@ class MainActivity : ComponentActivity() {
                 val isLandscape = configuration.containerDpSize.width > configuration.containerDpSize.height
 
                 val showRail =
-                    isLandscape && !inSearchScreen && currentRoute != "ambient_mode" && currentRoute != "music_flow"
+                    isLandscape && !inSearchScreen && currentRoute != "ambient_mode"
 
                 val navPadding = if (shouldShowNavigationBar && !showRail) {
                     NavigationBarHeight + FloatingToolbarBottomPadding
@@ -875,7 +879,8 @@ class MainActivity : ComponentActivity() {
 
                 val playerMediaMetadata = playerConnection?.player?.currentMediaItem?.mediaMetadata
                 val hasDockedPlayerAccessory =
-                    useFloatingNavBar && playerMediaMetadata != null && !showRail && shouldShowNavigationBar
+                    useFloatingNavBar && playerMediaMetadata != null && !showRail && shouldShowNavigationBar &&
+                        currentRoute != "music_flow"
 
                 val playerAwareWindowInsets = remember(
                     bottomInset,
@@ -1231,13 +1236,25 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
 
-                            if (!showRail && currentRoute != "update" && currentRoute != "listen_together/chat" && currentRoute != "ambient_mode" && currentRoute != "music_flow" && currentRoute != "uptime" && currentRoute?.startsWith("settings") != true) {
+                            // Swipe Flow is a full-screen player: the bottom nav stays visible
+                            // on it like any other tab, but the mini player stays hidden
+                            // (the flow screen itself is the player).
+                            val showBottomNav = currentRoute != "update" &&
+                                currentRoute != "listen_together/chat" &&
+                                currentRoute != "ambient_mode" &&
+                                currentRoute != "uptime" &&
+                                currentRoute?.startsWith("settings") != true
+                            val showMiniPlayer = showBottomNav && currentRoute != "music_flow"
+
+                            if (!showRail && showBottomNav) {
                                 Box {
-                                    BottomSheetPlayer(
-                                        state = playerBottomSheetState,
-                                        navController = navController,
-                                        pureBlack = pureBlack
-                                    )
+                                    if (showMiniPlayer) {
+                                        BottomSheetPlayer(
+                                            state = playerBottomSheetState,
+                                            navController = navController,
+                                            pureBlack = pureBlack
+                                        )
+                                    }
 
                                     val navSlideDistance = bottomInset + FloatingToolbarBottomPadding + NavigationBarHeight
 
@@ -1321,7 +1338,7 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
                             } else {
-                                if (currentRoute != "update" && currentRoute != "listen_together/chat" && currentRoute != "ambient_mode" && currentRoute != "music_flow" && currentRoute != "uptime" && currentRoute?.startsWith("settings") != true) {
+                                if (showMiniPlayer) {
                                     BottomSheetPlayer(
                                         state = playerBottomSheetState,
                                         navController = navController,
@@ -1401,12 +1418,6 @@ class MainActivity : ComponentActivity() {
                                     onItemClick = onRailItemClick,
                                     pureBlack = pureBlack,
                                     onSearchLongClick = onRailSearchLongClick,
-                                    onMusicFlowClick =
-                                        if (musicFlowEnabled) {
-                                            { navController.navigate("music_flow") { launchSingleTop = true } }
-                                        } else null,
-                                    musicFlowIconRes = R.drawable.swipe_vertical,
-                                    musicFlowContentDescription = stringResource(R.string.music_flow),
                                 )
                             }
                             Box(Modifier.weight(1f)) {
@@ -1639,7 +1650,9 @@ class MainActivity : ComponentActivity() {
             else -> {
                 val videoId = when {
                     path == "watch" -> uri.getQueryParameter("v")
-                    uri.host == "youtu.be" || uri.host == "vela.ct.ws" || uri.host == "velamusic.in" -> uri.pathSegments.firstOrNull()
+                    // A bare /listen link with no code is not a video: never treat
+                    // "listen" itself as a video id.
+                    path != "listen" && (uri.host == "youtu.be" || uri.host == "vela.ct.ws" || uri.host == "velamusic.in") -> uri.pathSegments.firstOrNull()
                     else -> null
                 }
 

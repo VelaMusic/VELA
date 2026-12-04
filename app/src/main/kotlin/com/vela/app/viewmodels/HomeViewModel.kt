@@ -55,6 +55,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -104,6 +105,13 @@ class HomeViewModel @Inject constructor(
     val forgottenFavorites = MutableStateFlow<List<Song>?>(null)
     val keepListening = MutableStateFlow<List<LocalItem>?>(null)
     val similarRecommendations = MutableStateFlow<List<SimilarRecommendation>?>(null)
+    /**
+     * True when Spotify is the chosen recommendation source but loading its
+     * recommendations yielded nothing (not logged in, no seeds, request
+     * failed, or every track failed to resolve). Home shows this state
+     * instead of silently substituting YouTube recommendations.
+     */
+    val spotifyRecommendationsUnavailable = MutableStateFlow(false)
     val accountPlaylists = MutableStateFlow<List<PlaylistItem>?>(null)
     val homePage = MutableStateFlow<HomePage?>(null)
     val explorePage = MutableStateFlow<ExplorePage?>(null)
@@ -524,6 +532,10 @@ class HomeViewModel @Inject constructor(
         } catch (e: Exception) { RecommendationSource.YOUTUBE }
 
         if (recommendationSource == RecommendationSource.SPOTIFY) {
+            // The user's chosen source is authoritative: when Spotify yields
+            // nothing (not logged in, no seeds, request failed, or every
+            // track failed to resolve), show the Spotify empty state
+            // instead of silently substituting YouTube recommendations.
             val spotifyRecs = try {
                 loadSpotifyRecommendationsUseCase(
                     hideExplicit = hideExplicit,
@@ -531,12 +543,11 @@ class HomeViewModel @Inject constructor(
                 )
             } catch (e: Exception) { null }
 
-            if (!spotifyRecs.isNullOrEmpty()) {
-                similarRecommendations.value = spotifyRecs.shuffled()
-                return
-            }
-            // Fall through to YouTube recommendations if Spotify fails
+            similarRecommendations.value = spotifyRecs.orEmpty().shuffled()
+            spotifyRecommendationsUnavailable.value = spotifyRecs.isNullOrEmpty()
+            return
         }
+        spotifyRecommendationsUnavailable.value = false
 
         coroutineScope {
             val artistDeferreds = database.mostPlayedArtists(fromTimeStamp, limit = 15).first()
@@ -657,16 +668,26 @@ class HomeViewModel @Inject constructor(
                 homePage.value?.sections?.flatMap { it.items }.orEmpty()
     }
 
+    /**
+     * Drop the cached recommendation state so the next load cannot present
+     * pre-login / pre-refresh recommendations as current. Called on explicit
+     * refresh and on YouTube login-state change.
+     */
+    private fun invalidateRecommendations() {
+        similarRecommendations.value = null
+        homePage.value = null
+    }
+
     private suspend fun load() {
         isLoading.value = true
 
-        
-        loadLocalDataPhase()
+        try {
+            loadLocalDataPhase()
 
-        
-        loadNetworkDataPhase()
-        
-        isLoading.value = false
+            loadNetworkDataPhase()
+        } finally {
+            isLoading.value = false
+        }
     }
 
     private val _isLoadingMore = MutableStateFlow(false)
@@ -833,6 +854,11 @@ class HomeViewModel @Inject constructor(
     fun refresh() {
         if (isRefreshing.value) return
         carouselShuffleSeed.value = Random.nextInt()
+        // Explicit refresh re-queries the source: drop the cached
+        // recommendations first so a failed/slow fetch cannot leave the
+        // previous (possibly pre-login) recommendations on screen as if
+        // they were fresh.
+        invalidateRecommendations()
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 isRefreshing.value = true
@@ -866,10 +892,16 @@ class HomeViewModel @Inject constructor(
 
         
         viewModelScope.launch(Dispatchers.IO) {
+            var firstEmission = true
             context.dataStore.data
                 .map { (try { it[InnerTubeCookieKey] } catch(e: Exception) { null }) }
                 .distinctUntilChanged()
                 .collectLatest { cookie ->
+                    // Capture immediately: if a login lands while the first
+                    // emission is still being handled, collectLatest cancels
+                    // this block and the next emission must still reload.
+                    val isFirstEmission = firstEmission
+                    firstEmission = false
                     carouselAccountSongs.value = emptyList()
                     accountPlaylists.value = null
                     if (!cookie.isNullOrEmpty()) {
@@ -886,6 +918,29 @@ class HomeViewModel @Inject constructor(
                         accountName.value = "Guest"
                         accountImageUrl.value = null
                     }
+                    if (!isFirstEmission) {
+                        // YouTube login state changed: the Home feed and
+                        // recommendations were fetched for the previous
+                        // account state, so drop them and fetch fresh ones
+                        // instead of serving the stale snapshot.
+                        invalidateRecommendations()
+                        load()
+                    }
+                }
+        }
+
+        // The recommendation source only affects the "Similar to" rows:
+        // reload them when the user picks a different source instead of
+        // leaving the previous source's rows on screen until the next
+        // refresh. drop(1) skips the current value at startup, which the
+        // initial load already covers.
+        viewModelScope.launch(Dispatchers.IO) {
+            context.dataStore.data
+                .map { (try { it[RecommendationSourceKey] } catch(e: Exception) { null }).toEnum(RecommendationSource.YOUTUBE) }
+                .distinctUntilChanged()
+                .drop(1)
+                .collectLatest {
+                    loadSimilarRecommendations()
                 }
         }
 

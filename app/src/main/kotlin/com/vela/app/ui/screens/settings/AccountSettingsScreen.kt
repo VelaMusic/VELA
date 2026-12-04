@@ -41,6 +41,8 @@ import com.vela.app.constants.*
 import com.vela.app.ui.component.*
 import com.vela.app.ui.utils.backToMain
 import com.vela.app.utils.rememberPreference
+import com.vela.app.spotifyimport.SpotifyImportViewModel
+import com.vela.app.ui.screens.SpotifyLoginSheet
 import com.vela.app.viewmodels.AccountSettingsViewModel
 import com.vela.app.viewmodels.HomeViewModel
 import com.vela.app.R
@@ -72,10 +74,13 @@ fun AccountSettingsScreen(
 
     val homeViewModel: HomeViewModel = hiltViewModel()
     val accountSettingsViewModel: AccountSettingsViewModel = hiltViewModel()
+    val spotifyImportViewModel: SpotifyImportViewModel = hiltViewModel()
     val accountName by homeViewModel.accountName.collectAsState()
     val accountImageUrl by homeViewModel.accountImageUrl.collectAsState()
+    val spotifyState by spotifyImportViewModel.uiState.collectAsState()
 
     var showToken by remember { mutableStateOf(false) }
+    var showSpotifyLogin by remember { mutableStateOf(false) }
     var showTokenEditor by remember { mutableStateOf(false) }
     var showLogoutDialog by remember { mutableStateOf(false) }
     var showListenBrainzTokenEditor by remember { mutableStateOf(false) }
@@ -111,54 +116,102 @@ fun AccountSettingsScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Material3SettingsGroup(scrollState = scrollState, 
+        Material3SettingsGroup(scrollState = scrollState,
                 title = stringResource(R.string.settings),
-                items = listOf(
-                    Material3SettingsItem(
-                        icon = if (isLoggedIn && !accountImageUrl.isNullOrBlank()) null else painterResource(R.drawable.login),
-                        title = {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                if (isLoggedIn && !accountImageUrl.isNullOrBlank()) {
-                                    AsyncImage(
-                                        model = accountImageUrl,
-                                        contentDescription = null,
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier
-                                            .size(40.dp)
-                                            .clip(CircleShape)
-                                    )
-                                    Spacer(modifier = Modifier.width(12.dp))
-                                }
-                                Text(
-                                    text = if (isLoggedIn) accountName else stringResource(R.string.login),
-                                    color = MaterialTheme.colorScheme.primary,
-                                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
-                                )
-                            }
-                        },
-                        trailingContent = if (isLoggedIn) ({
-                            OutlinedButton(
-
-
-
-
-                                onClick = {
-                                    showLogoutDialog = true
+                items = buildList {
+                    if (isLoggedIn) {
+                        add(
+                            Material3SettingsItem(
+                                icon = if (!accountImageUrl.isNullOrBlank()) null else painterResource(R.drawable.ic_youtube),
+                                title = {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        if (!accountImageUrl.isNullOrBlank()) {
+                                            AsyncImage(
+                                                model = accountImageUrl,
+                                                contentDescription = null,
+                                                contentScale = ContentScale.Crop,
+                                                modifier = Modifier
+                                                    .size(40.dp)
+                                                    .clip(CircleShape)
+                                            )
+                                            Spacer(modifier = Modifier.width(12.dp))
+                                        }
+                                        Text(
+                                            text = accountName,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
+                                        )
+                                    }
                                 },
-                                colors = ButtonDefaults.outlinedButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                    contentColor = MaterialTheme.colorScheme.onSurface
-                                )
-                            ) {
-                                Text(stringResource(R.string.action_logout))
-                            }
-                        }) else null,
-                        onClick = {
-                            if (isLoggedIn) navController.navigate("account")
-                            else navController.navigate("login")
-                        }
-                    )
-                )
+                                trailingContent = ({
+                                    OutlinedButton(
+                                        onClick = {
+                                            showLogoutDialog = true
+                                        },
+                                        colors = ButtonDefaults.outlinedButtonColors(
+                                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                            contentColor = MaterialTheme.colorScheme.onSurface
+                                        )
+                                    ) {
+                                        Text(stringResource(R.string.action_logout))
+                                    }
+                                }),
+                                onClick = {
+                                    navController.navigate("account")
+                                }
+                            )
+                        )
+                    } else {
+                        add(
+                            Material3SettingsItem(
+                                isHighlighted = (highlightKey == stringResource(R.string.login_with_youtube)),
+                                icon = painterResource(R.drawable.ic_youtube),
+                                title = {
+                                    Text(
+                                        text = stringResource(R.string.login_with_youtube),
+                                        color = MaterialTheme.colorScheme.primary,
+                                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
+                                    )
+                                },
+                                description = { Text(stringResource(R.string.login_with_youtube_desc)) },
+                                onClick = { navController.navigate("login") }
+                            )
+                        )
+                    }
+                    if (spotifyState.isAuthenticated) {
+                        add(
+                            Material3SettingsItem(
+                                isHighlighted = (highlightKey == stringResource(R.string.login_with_spotify) || highlightKey == "Spotify"),
+                                icon = painterResource(R.drawable.ic_spotify),
+                                title = {
+                                    Text(
+                                        text = if (spotifyState.accountName.isNotBlank()) stringResource(R.string.spotify_connected_as, spotifyState.accountName) else stringResource(R.string.spotify_account),
+                                        color = MaterialTheme.colorScheme.primary,
+                                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
+                                    )
+                                },
+                                description = { Text(stringResource(R.string.spotify_connected_status)) },
+                                onClick = { navController.navigate("settings/spotify_import") }
+                            )
+                        )
+                    } else {
+                        add(
+                            Material3SettingsItem(
+                                isHighlighted = (highlightKey == stringResource(R.string.login_with_spotify) || highlightKey == "Spotify"),
+                                icon = painterResource(R.drawable.ic_spotify),
+                                title = {
+                                    Text(
+                                        text = stringResource(R.string.login_with_spotify),
+                                        color = MaterialTheme.colorScheme.primary,
+                                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
+                                    )
+                                },
+                                description = { Text(stringResource(R.string.login_with_spotify_desc)) },
+                                onClick = { showSpotifyLogin = true }
+                            )
+                        )
+                    }
+                }
             )
 
             
@@ -412,6 +465,16 @@ fun AccountSettingsScreen(
             )
         }
         
+        if (showSpotifyLogin) {
+            SpotifyLoginSheet(
+                onDismiss = { showSpotifyLogin = false },
+                onCookiesCaptured = { spDc, spKey ->
+                    showSpotifyLogin = false
+                    spotifyImportViewModel.connectWithCookies(spDc = spDc, spKey = spKey)
+                },
+            )
+        }
+
         Spacer(Modifier.windowInsetsPadding(LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom)))
     }
 }

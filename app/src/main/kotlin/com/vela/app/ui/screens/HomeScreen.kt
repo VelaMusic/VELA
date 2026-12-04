@@ -193,6 +193,7 @@ sealed class HomeSection(val id: String, val baseWeight: Int) {
     data object ForgottenFavorites : HomeSection("forgotten_favorites", 30)
     data object FromTheCommunity : HomeSection("from_the_community", 20)
     data class SimilarRecommendation(val index: Int) : HomeSection("similar_recommendation_$index", 10)
+    data object SpotifyRecommendationsUnavailable : HomeSection("spotify_recommendations_unavailable", 10)
     data class HomePageSection(val index: Int) : HomeSection("home_page_section_$index", 10)
     data object MoodAndGenres : HomeSection("mood_and_genres", 5)
 }
@@ -584,6 +585,7 @@ fun HomeScreen(
     val forgottenFavorites by viewModel.forgottenFavorites.collectAsState()
     val keepListening by viewModel.keepListening.collectAsState()
     val similarRecommendations by viewModel.similarRecommendations.collectAsState()
+    val spotifyRecommendationsUnavailable by viewModel.spotifyRecommendationsUnavailable.collectAsState()
     val accountPlaylists by viewModel.accountPlaylists.collectAsState()
     val homePage by viewModel.homePage.collectAsState()
     val explorePage by viewModel.explorePage.collectAsState()
@@ -819,6 +821,7 @@ fun HomeScreen(
         forgottenFavorites,
         communityPlaylists,
         similarRecommendations,
+        spotifyRecommendationsUnavailable,
         homePage?.sections,
         explorePage?.moodAndGenres,
         aiRecommendedPlaylist
@@ -833,6 +836,10 @@ fun HomeScreen(
         if (keepListening?.isNotEmpty() == true) list.add(HomeSection.KeepListening)
         if (accountPlaylists?.isNotEmpty() == true) list.add(HomeSection.AccountPlaylists)
         if (forgottenFavorites?.isNotEmpty() == true) list.add(HomeSection.ForgottenFavorites)
+
+        if (spotifyRecommendationsUnavailable) {
+            list.add(HomeSection.SpotifyRecommendationsUnavailable)
+        }
 
         similarRecommendations?.indices?.forEach { i ->
             list.add(HomeSection.SimilarRecommendation(i))
@@ -908,6 +915,7 @@ fun HomeScreen(
                 when(section) {
                     is HomeSection.SimilarRecommendation -> 30 - section.index
                     is HomeSection.HomePageSection -> 900 - section.index
+                    HomeSection.SpotifyRecommendationsUnavailable -> 30
                     else -> defaultOrder[section] ?: 0
                 }
             }
@@ -964,13 +972,16 @@ fun HomeScreen(
                 contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues()
             ) {
                 item(key = "home_intro") {
+                    // Rotates daily (day-of-year); remember keeps it stable across
+                    // recompositions within one app session.
+                    val homeTagline = remember { todaysHomeTagline() }
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 8.dp)
                     ) {
                         Text(
-                            text = "MADE FOR YOUR MOMENT",
+                            text = homeTagline.eyebrow,
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.Bold
                             ),
@@ -978,14 +989,14 @@ fun HomeScreen(
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            text = "Find your next favorite.",
+                            text = homeTagline.headline,
                             style = MaterialTheme.typography.headlineMedium.copy(
                                 fontWeight = FontWeight.Bold
                             ),
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "A fresh mix of music, picked for you.",
+                            text = homeTagline.subline,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 3.dp)
@@ -1666,6 +1677,32 @@ fun HomeScreen(
                                             )
                                         }
                                     }
+                                }
+                            }
+                        }
+                        HomeSection.SpotifyRecommendationsUnavailable -> {
+                            item(key = "spotify_recommendations_unavailable") {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                                        .animateItem()
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.similar_to),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.spotify_recommendations_unavailable),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.spotify_recommendations_unavailable_desc),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
                                 }
                             }
                         }
