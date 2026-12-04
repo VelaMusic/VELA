@@ -17,6 +17,7 @@ import android.os.Handler
 import android.os.Looper
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
@@ -2913,46 +2914,119 @@ fun BottomSheetPlayer(
             Configuration.ORIENTATION_LANDSCAPE -> {
                 when (contentStyle) {
                     PlayerStyle.V7 -> {
-                        if (showInlineLyrics) {
-                            Box(
-                                contentAlignment = Alignment.TopCenter,
-                                modifier = Modifier.fillMaxSize(),
-                            ) {
-                                InlineLyricsView(
-                                    mediaMetadata = mediaMetadata,
-                                    showLyrics = true,
-                                    positionProvider = { effectivePosition }
-                                )
-                            }
-                        } else {
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
-                            ) {
-                                V7PlayerBackdrop(
-                                    thumbnailUrl = mediaMetadata?.thumbnailUrl,
-                                    canvasStaticUrl = canvasArtwork?.static,
-                                    canvasPrimaryUrl = canvasArtwork?.animatedVertical,
-                                    canvasFallbackUrl = canvasArtwork?.videoUrlVertical,
-                                    isPlaying = isPlaying,
-                                    disableBlur = disableBlur,
-                                    backdropBlurAmount = backdropBlurAmount,
-                                    label = "v7BackdropLandscape",
-                                )
-
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    modifier = Modifier
-                                        .align(Alignment.BottomCenter)
-                                        .padding(bottom = bottomPadding)
-                                        .windowInsetsPadding(
-                                            WindowInsets.systemBars.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
-                                        )
-                                        .nestedScroll(state.preUpPostDownNestedScrollConnection),
+                        AnimatedContent(
+                            targetState = showInlineLyrics,
+                            label = "Lyrics",
+                            transitionSpec = { fadeIn() togetherWith fadeOut() }
+                        ) { showLyrics ->
+                            if (showLyrics) {
+                                Box(
+                                    contentAlignment = Alignment.TopCenter,
+                                    modifier = Modifier.fillMaxSize(),
                                 ) {
+                                    InlineLyricsView(
+                                        mediaMetadata = mediaMetadata,
+                                        showLyrics = true,
+                                        positionProvider = { effectivePosition }
+                                    )
+                                }
+                            } else {
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                ) {
+                                    V7PlayerBackdrop(
+                                        thumbnailUrl = mediaMetadata?.thumbnailUrl,
+                                        canvasStaticUrl = canvasArtwork?.static,
+                                        canvasPrimaryUrl = canvasArtwork?.animatedVertical,
+                                        canvasFallbackUrl = canvasArtwork?.videoUrlVertical,
+                                        isPlaying = isPlaying,
+                                        disableBlur = disableBlur,
+                                        backdropBlurAmount = backdropBlurAmount,
+                                        label = "v7BackdropLandscape",
+                                    )
+
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        modifier = Modifier
+                                            .align(Alignment.BottomCenter)
+                                            .padding(bottom = bottomPadding)
+                                            .windowInsetsPadding(
+                                                WindowInsets.systemBars.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                                            )
+                                            .nestedScroll(state.preUpPostDownNestedScrollConnection),
+                                    ) {
+                                        mediaMetadata?.let { metadata ->
+                                            V8PlayerControlsContent(
+                                                mediaMetadata = metadata,
+                                                queueTitle = null,
+                                                playbackState = playbackState,
+                                                isPlaying = effectiveIsPlaying,
+                                                isLoading = isLoading,
+                                                canSkipPrevious = canSkipPrevious,
+                                                canSkipNext = canSkipNext,
+                                                currentSongLiked = currentSongLiked,
+                                                sliderPosition = sliderPosition,
+                                                position = position,
+                                                duration = duration,
+                                                volume = systemVolume,
+                                                currentFormat = v7CurrentFormatEntity,
+                                                playerConnection = playerConnection,
+                                                navController = navController,
+                                                state = state,
+                                                menuState = menuState,
+                                                bottomSheetPageState = bottomSheetPageState,
+                                                onSliderValueChange = onSliderValueChange,
+                                                onSliderValueChangeFinished = onSliderValueChangeFinished,
+                                                onVolumeChange = onPlayerVolumeChange,
+                                                landscape = true,
+                                                sleepTimerEnabled = sleepTimerEnabled,
+                                                onSleepTimerClick = {
+                                                    if (playerConnection.service.sleepTimer.isActive) {
+                                                        playerConnection.service.sleepTimer.clear()
+                                                    } else {
+                                                        showSleepTimerDialog = true
+                                                    }
+                                                },
+                                                onPlayPauseClickOverride = onPlayPauseClick,
+                                            )
+                                        }
+
+                                        Spacer(Modifier.height(16.dp))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    PlayerStyle.V8 -> {
+                        AnimatedContent(
+                            targetState = showInlineLyrics,
+                            label = "Lyrics",
+                            transitionSpec = { fadeIn() togetherWith fadeOut() }
+                        ) { showLyrics ->
+                            if (showLyrics) {
+                                Box(
+                                    contentAlignment = Alignment.TopCenter,
+                                    modifier = Modifier.fillMaxSize(),
+                                ) {
+                                    InlineLyricsView(
+                                        mediaMetadata = mediaMetadata,
+                                        showLyrics = true,
+                                        positionProvider = { effectivePosition }
+                                    )
+                                }
+                            } else {
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                ) {
+                                    V8PlayerBackdrop(
+                                        thumbnailUrl = mediaMetadata?.thumbnailUrl,
+                                        backdropBlurAmount = backdropBlurAmount,
+                                    )
+
                                     mediaMetadata?.let { metadata ->
-                                        V8PlayerControlsContent(
+                                        V8PlayerContent(
                                             mediaMetadata = metadata,
-                                            queueTitle = null,
+                                            queueTitle = queueTitle,
                                             playbackState = playbackState,
                                             isPlaying = effectiveIsPlaying,
                                             isLoading = isLoading,
@@ -2963,12 +3037,14 @@ fun BottomSheetPlayer(
                                             position = position,
                                             duration = duration,
                                             volume = systemVolume,
-                                            currentFormat = v7CurrentFormatEntity,
                                             playerConnection = playerConnection,
                                             navController = navController,
                                             state = state,
                                             menuState = menuState,
                                             bottomSheetPageState = bottomSheetPageState,
+                                            currentFormat = currentFormatEntity,
+                                            canvasPrimaryUrl = canvasArtwork?.preferredAnimationUrl,
+                                            canvasFallbackUrl = canvasArtwork?.videoUrl,
                                             onSliderValueChange = onSliderValueChange,
                                             onSliderValueChangeFinished = onSliderValueChangeFinished,
                                             onVolumeChange = onPlayerVolumeChange,
@@ -2982,62 +3058,82 @@ fun BottomSheetPlayer(
                                                 }
                                             },
                                             onPlayPauseClickOverride = onPlayPauseClick,
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .padding(bottom = bottomPadding)
+                                                .windowInsetsPadding(
+                                                    WindowInsets.systemBars.only(
+                                                        WindowInsetsSides.Top + WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
+                                                    ),
+                                                )
+                                                .nestedScroll(state.preUpPostDownNestedScrollConnection),
                                         )
                                     }
-
-                                    Spacer(Modifier.height(16.dp))
                                 }
                             }
                         }
                     }
-                    PlayerStyle.V8 -> {
-                        if (showInlineLyrics) {
-                            Box(
-                                contentAlignment = Alignment.TopCenter,
-                                modifier = Modifier.fillMaxSize(),
-                            ) {
-                                InlineLyricsView(
-                                    mediaMetadata = mediaMetadata,
-                                    showLyrics = true,
-                                    positionProvider = { effectivePosition }
-                                )
-                            }
-                        } else {
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
-                            ) {
-                                V8PlayerBackdrop(
-                                    thumbnailUrl = mediaMetadata?.thumbnailUrl,
-                                    backdropBlurAmount = backdropBlurAmount,
-                                )
-
+                    PlayerStyle.V9 -> {
+                        AnimatedContent(
+                            targetState = showInlineLyrics,
+                            label = "Lyrics",
+                            transitionSpec = { fadeIn() togetherWith fadeOut() }
+                        ) { showLyrics ->
+                            if (showLyrics) {
+                                Box(
+                                    contentAlignment = Alignment.TopCenter,
+                                    modifier = Modifier.fillMaxSize(),
+                                ) {
+                                    InlineLyricsView(
+                                        mediaMetadata = mediaMetadata,
+                                        showLyrics = true,
+                                        positionProvider = { effectivePosition }
+                                    )
+                                    Surface(
+                                        onClick = { showInlineLyrics = false },
+                                        shape = CircleShape,
+                                        color = textButtonColor.copy(alpha = 0.16f),
+                                        modifier = Modifier
+                                            .align(Alignment.TopEnd)
+                                            .padding(top = 12.dp, end = 16.dp)
+                                            .size(56.dp),
+                                    ) {
+                                        Box(
+                                            modifier = Modifier.fillMaxSize(),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Icon(
+                                                painter = painterResource(R.drawable.close),
+                                                contentDescription = null,
+                                                tint = TextBackgroundColor,
+                                                modifier = Modifier.size(26.dp),
+                                            )
+                                        }
+                                    }
+                                }
+                            } else {
                                 mediaMetadata?.let { metadata ->
-                                    V8PlayerContent(
+                                    V9PlayerContent(
                                         mediaMetadata = metadata,
-                                        queueTitle = queueTitle,
                                         playbackState = playbackState,
                                         isPlaying = effectiveIsPlaying,
                                         isLoading = isLoading,
                                         canSkipPrevious = canSkipPrevious,
                                         canSkipNext = canSkipNext,
-                                        currentSongLiked = currentSongLiked,
                                         sliderPosition = sliderPosition,
                                         position = position,
                                         duration = duration,
-                                        volume = systemVolume,
                                         playerConnection = playerConnection,
                                         navController = navController,
                                         state = state,
-                                        menuState = menuState,
-                                        bottomSheetPageState = bottomSheetPageState,
-                                        currentFormat = currentFormatEntity,
+                                        textBackgroundColor = TextBackgroundColor,
+                                        textButtonColor = textButtonColor,
+                                        iconButtonColor = iconButtonColor,
                                         canvasPrimaryUrl = canvasArtwork?.preferredAnimationUrl,
                                         canvasFallbackUrl = canvasArtwork?.videoUrl,
-                                        onSliderValueChange = onSliderValueChange,
-                                        onSliderValueChangeFinished = onSliderValueChangeFinished,
-                                        onVolumeChange = onPlayerVolumeChange,
-                                        landscape = true,
-                                        sleepTimerEnabled = sleepTimerEnabled,
+                                        onCollapseClick = { state.collapseSoft() },
+                                        onQueueClick = openQueue,
+                                        onLyricsClick = { showInlineLyrics = !showInlineLyrics },
                                         onSleepTimerClick = {
                                             if (playerConnection.service.sleepTimer.isActive) {
                                                 playerConnection.service.sleepTimer.clear()
@@ -3045,6 +3141,9 @@ fun BottomSheetPlayer(
                                                 showSleepTimerDialog = true
                                             }
                                         },
+                                        onSliderValueChange = onSliderValueChange,
+                                        onSliderValueChangeFinished = onSliderValueChangeFinished,
+                                        landscape = true,
                                         onPlayPauseClickOverride = onPlayPauseClick,
                                         modifier = Modifier
                                             .fillMaxSize()
@@ -3057,65 +3156,6 @@ fun BottomSheetPlayer(
                                             .nestedScroll(state.preUpPostDownNestedScrollConnection),
                                     )
                                 }
-                            }
-                        }
-                    }
-                    PlayerStyle.V9 -> {
-                        if (showInlineLyrics) {
-                            Box(
-                                contentAlignment = Alignment.TopCenter,
-                                modifier = Modifier.fillMaxSize(),
-                            ) {
-                                InlineLyricsView(
-                                    mediaMetadata = mediaMetadata,
-                                    showLyrics = true,
-                                    positionProvider = { effectivePosition }
-                                )
-                            }
-                        } else {
-                            mediaMetadata?.let { metadata ->
-                                V9PlayerContent(
-                                    mediaMetadata = metadata,
-                                    playbackState = playbackState,
-                                    isPlaying = effectiveIsPlaying,
-                                    isLoading = isLoading,
-                                    canSkipPrevious = canSkipPrevious,
-                                    canSkipNext = canSkipNext,
-                                    sliderPosition = sliderPosition,
-                                    position = position,
-                                    duration = duration,
-                                    playerConnection = playerConnection,
-                                    navController = navController,
-                                    state = state,
-                                    textBackgroundColor = TextBackgroundColor,
-                                    textButtonColor = textButtonColor,
-                                    iconButtonColor = iconButtonColor,
-                                    canvasPrimaryUrl = canvasArtwork?.preferredAnimationUrl,
-                                    canvasFallbackUrl = canvasArtwork?.videoUrl,
-                                    onCollapseClick = { state.collapseSoft() },
-                                    onQueueClick = openQueue,
-                                    onLyricsClick = { showInlineLyrics = !showInlineLyrics },
-                                    onSleepTimerClick = {
-                                        if (playerConnection.service.sleepTimer.isActive) {
-                                            playerConnection.service.sleepTimer.clear()
-                                        } else {
-                                            showSleepTimerDialog = true
-                                        }
-                                    },
-                                    onSliderValueChange = onSliderValueChange,
-                                    onSliderValueChangeFinished = onSliderValueChangeFinished,
-                                    landscape = true,
-                                    onPlayPauseClickOverride = onPlayPauseClick,
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(bottom = bottomPadding)
-                                        .windowInsetsPadding(
-                                            WindowInsets.systemBars.only(
-                                                WindowInsetsSides.Top + WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
-                                            ),
-                                        )
-                                        .nestedScroll(state.preUpPostDownNestedScrollConnection),
-                                )
                             }
                         }
                     }
@@ -3153,7 +3193,7 @@ fun BottomSheetPlayer(
                                 } else {
                                     Thumbnail(
                                         sliderPositionProvider = sliderPositionProvider,
-                                        modifier = Modifier.size(thumbnailSize),
+                                        modifier = Modifier.size(thumbnailSize).animateContentSize(),
                                         isPlayerExpanded = isExpandedProvider,
                                         isLandscape = true,
                                         isListenTogetherGuest = isListenTogetherGuest
@@ -3166,6 +3206,7 @@ fun BottomSheetPlayer(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier
                                 .weight(if (showInlineLyrics) 0.65f else 1f, false)
+                                .animateContentSize()
                                 .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top))
                         ) {
                             Spacer(Modifier.weight(1f))
@@ -3184,46 +3225,120 @@ fun BottomSheetPlayer(
             else -> {
                 when (contentStyle) {
                     PlayerStyle.V7 -> {
-                        if (showInlineLyrics) {
-                            Box(
-                                contentAlignment = Alignment.TopCenter,
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(bottom = bottomPadding),
-                            ) {
-                                InlineLyricsView(
-                                    mediaMetadata = mediaMetadata,
-                                    showLyrics = true,
-                                    positionProvider = { effectivePosition }
-                                )
-                            }
-                        } else {
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
-                            ) {
-                                V7PlayerBackdrop(
-                                    thumbnailUrl = mediaMetadata?.thumbnailUrl,
-                                    canvasStaticUrl = canvasArtwork?.static,
-                                    canvasPrimaryUrl = canvasArtwork?.animatedVertical,
-                                    canvasFallbackUrl = canvasArtwork?.videoUrlVertical,
-                                    isPlaying = isPlaying,
-                                    disableBlur = disableBlur,
-                                    backdropBlurAmount = backdropBlurAmount,
-                                    label = "v7BackdropPortrait",
-                                )
-
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
+                        AnimatedContent(
+                            targetState = showInlineLyrics,
+                            label = "Lyrics",
+                            transitionSpec = { fadeIn() togetherWith fadeOut() }
+                        ) { showLyrics ->
+                            if (showLyrics) {
+                                Box(
+                                    contentAlignment = Alignment.TopCenter,
                                     modifier = Modifier
-                                        .align(Alignment.BottomCenter)
-                                        .padding(bottom = bottomPadding)
-                                        .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
-                                        .nestedScroll(state.preUpPostDownNestedScrollConnection),
+                                        .fillMaxSize()
+                                        .padding(bottom = bottomPadding),
                                 ) {
+                                    InlineLyricsView(
+                                        mediaMetadata = mediaMetadata,
+                                        showLyrics = true,
+                                        positionProvider = { effectivePosition }
+                                    )
+                                }
+                            } else {
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                ) {
+                                    V7PlayerBackdrop(
+                                        thumbnailUrl = mediaMetadata?.thumbnailUrl,
+                                        canvasStaticUrl = canvasArtwork?.static,
+                                        canvasPrimaryUrl = canvasArtwork?.animatedVertical,
+                                        canvasFallbackUrl = canvasArtwork?.videoUrlVertical,
+                                        isPlaying = isPlaying,
+                                        disableBlur = disableBlur,
+                                        backdropBlurAmount = backdropBlurAmount,
+                                        label = "v7BackdropPortrait",
+                                    )
+
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        modifier = Modifier
+                                            .align(Alignment.BottomCenter)
+                                            .padding(bottom = bottomPadding)
+                                            .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
+                                            .nestedScroll(state.preUpPostDownNestedScrollConnection),
+                                    ) {
+                                        mediaMetadata?.let { metadata ->
+                                            V8PlayerControlsContent(
+                                                mediaMetadata = metadata,
+                                                queueTitle = null,
+                                                playbackState = playbackState,
+                                                isPlaying = effectiveIsPlaying,
+                                                isLoading = isLoading,
+                                                canSkipPrevious = canSkipPrevious,
+                                                canSkipNext = canSkipNext,
+                                                currentSongLiked = currentSongLiked,
+                                                sliderPosition = sliderPosition,
+                                                position = position,
+                                                duration = duration,
+                                                volume = systemVolume,
+                                                currentFormat = v7CurrentFormatEntity,
+                                                playerConnection = playerConnection,
+                                                navController = navController,
+                                                state = state,
+                                                menuState = menuState,
+                                                bottomSheetPageState = bottomSheetPageState,
+                                                onSliderValueChange = onSliderValueChange,
+                                                onSliderValueChangeFinished = onSliderValueChangeFinished,
+                                                onVolumeChange = onPlayerVolumeChange,
+                                                sleepTimerEnabled = sleepTimerEnabled,
+                                                onSleepTimerClick = {
+                                                    if (playerConnection.service.sleepTimer.isActive) {
+                                                        playerConnection.service.sleepTimer.clear()
+                                                    } else {
+                                                        showSleepTimerDialog = true
+                                                    }
+                                                },
+                                                onPlayPauseClickOverride = onPlayPauseClick,
+                                            )
+                                        }
+
+                                        Spacer(Modifier.height(24.dp))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    PlayerStyle.V8 -> {
+                        AnimatedContent(
+                            targetState = showInlineLyrics,
+                            label = "Lyrics",
+                            transitionSpec = { fadeIn() togetherWith fadeOut() }
+                        ) { showLyrics ->
+                            if (showLyrics) {
+                                Box(
+                                    contentAlignment = Alignment.TopCenter,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(bottom = bottomPadding),
+                                ) {
+                                    InlineLyricsView(
+                                        mediaMetadata = mediaMetadata,
+                                        showLyrics = true,
+                                        positionProvider = { effectivePosition }
+                                    )
+                                }
+                            } else {
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                ) {
+                                    V8PlayerBackdrop(
+                                        thumbnailUrl = mediaMetadata?.thumbnailUrl,
+                                        backdropBlurAmount = backdropBlurAmount,
+                                    )
+
                                     mediaMetadata?.let { metadata ->
-                                        V8PlayerControlsContent(
+                                        V8PlayerContent(
                                             mediaMetadata = metadata,
-                                            queueTitle = null,
+                                            queueTitle = queueTitle,
                                             playbackState = playbackState,
                                             isPlaying = effectiveIsPlaying,
                                             isLoading = isLoading,
@@ -3234,12 +3349,14 @@ fun BottomSheetPlayer(
                                             position = position,
                                             duration = duration,
                                             volume = systemVolume,
-                                            currentFormat = v7CurrentFormatEntity,
                                             playerConnection = playerConnection,
                                             navController = navController,
                                             state = state,
                                             menuState = menuState,
                                             bottomSheetPageState = bottomSheetPageState,
+                                            currentFormat = currentFormatEntity,
+                                            canvasPrimaryUrl = canvasArtwork?.preferredAnimationUrl,
+                                            canvasFallbackUrl = canvasArtwork?.videoUrl,
                                             onSliderValueChange = onSliderValueChange,
                                             onSliderValueChangeFinished = onSliderValueChangeFinished,
                                             onVolumeChange = onPlayerVolumeChange,
@@ -3252,63 +3369,84 @@ fun BottomSheetPlayer(
                                                 }
                                             },
                                             onPlayPauseClickOverride = onPlayPauseClick,
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .padding(bottom = bottomPadding)
+                                                .windowInsetsPadding(
+                                                    WindowInsets.systemBars.only(
+                                                        WindowInsetsSides.Top + WindowInsetsSides.Horizontal,
+                                                    ),
+                                                )
+                                                .nestedScroll(state.preUpPostDownNestedScrollConnection),
                                         )
                                     }
-
-                                    Spacer(Modifier.height(24.dp))
                                 }
                             }
                         }
                     }
-                    PlayerStyle.V8 -> {
-                        if (showInlineLyrics) {
-                            Box(
-                                contentAlignment = Alignment.TopCenter,
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(bottom = bottomPadding),
-                            ) {
-                                InlineLyricsView(
-                                    mediaMetadata = mediaMetadata,
-                                    showLyrics = true,
-                                    positionProvider = { effectivePosition }
-                                )
-                            }
-                        } else {
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
-                            ) {
-                                V8PlayerBackdrop(
-                                    thumbnailUrl = mediaMetadata?.thumbnailUrl,
-                                    backdropBlurAmount = backdropBlurAmount,
-                                )
-
+                    PlayerStyle.V9 -> {
+                        AnimatedContent(
+                            targetState = showInlineLyrics,
+                            label = "Lyrics",
+                            transitionSpec = { fadeIn() togetherWith fadeOut() }
+                        ) { showLyrics ->
+                            if (showLyrics) {
+                                Box(
+                                    contentAlignment = Alignment.TopCenter,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(bottom = bottomPadding),
+                                ) {
+                                    InlineLyricsView(
+                                        mediaMetadata = mediaMetadata,
+                                        showLyrics = true,
+                                        positionProvider = { effectivePosition }
+                                    )
+                                    Surface(
+                                        onClick = { showInlineLyrics = false },
+                                        shape = CircleShape,
+                                        color = textButtonColor.copy(alpha = 0.16f),
+                                        modifier = Modifier
+                                            .align(Alignment.TopEnd)
+                                            .padding(top = 12.dp, end = 16.dp)
+                                            .size(56.dp),
+                                    ) {
+                                        Box(
+                                            modifier = Modifier.fillMaxSize(),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Icon(
+                                                painter = painterResource(R.drawable.close),
+                                                contentDescription = null,
+                                                tint = TextBackgroundColor,
+                                                modifier = Modifier.size(26.dp),
+                                            )
+                                        }
+                                    }
+                                }
+                            } else {
                                 mediaMetadata?.let { metadata ->
-                                    V8PlayerContent(
+                                    V9PlayerContent(
                                         mediaMetadata = metadata,
-                                        queueTitle = queueTitle,
                                         playbackState = playbackState,
                                         isPlaying = effectiveIsPlaying,
                                         isLoading = isLoading,
                                         canSkipPrevious = canSkipPrevious,
                                         canSkipNext = canSkipNext,
-                                        currentSongLiked = currentSongLiked,
                                         sliderPosition = sliderPosition,
                                         position = position,
                                         duration = duration,
-                                        volume = systemVolume,
                                         playerConnection = playerConnection,
                                         navController = navController,
                                         state = state,
-                                        menuState = menuState,
-                                        bottomSheetPageState = bottomSheetPageState,
-                                        currentFormat = currentFormatEntity,
+                                        textBackgroundColor = TextBackgroundColor,
+                                        textButtonColor = textButtonColor,
+                                        iconButtonColor = iconButtonColor,
                                         canvasPrimaryUrl = canvasArtwork?.preferredAnimationUrl,
                                         canvasFallbackUrl = canvasArtwork?.videoUrl,
-                                        onSliderValueChange = onSliderValueChange,
-                                        onSliderValueChangeFinished = onSliderValueChangeFinished,
-                                        onVolumeChange = onPlayerVolumeChange,
-                                        sleepTimerEnabled = sleepTimerEnabled,
+                                        onCollapseClick = { state.collapseSoft() },
+                                        onQueueClick = openQueue,
+                                        onLyricsClick = { showInlineLyrics = !showInlineLyrics },
                                         onSleepTimerClick = {
                                             if (playerConnection.service.sleepTimer.isActive) {
                                                 playerConnection.service.sleepTimer.clear()
@@ -3316,6 +3454,8 @@ fun BottomSheetPlayer(
                                                 showSleepTimerDialog = true
                                             }
                                         },
+                                        onSliderValueChange = onSliderValueChange,
+                                        onSliderValueChangeFinished = onSliderValueChangeFinished,
                                         onPlayPauseClickOverride = onPlayPauseClick,
                                         modifier = Modifier
                                             .fillMaxSize()
@@ -3331,73 +3471,14 @@ fun BottomSheetPlayer(
                             }
                         }
                     }
-                    PlayerStyle.V9 -> {
-                        if (showInlineLyrics) {
-                            Box(
-                                contentAlignment = Alignment.TopCenter,
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(bottom = bottomPadding),
-                            ) {
-                                InlineLyricsView(
-                                    mediaMetadata = mediaMetadata,
-                                    showLyrics = true,
-                                    positionProvider = { effectivePosition }
-                                )
-                            }
-                        } else {
-                            mediaMetadata?.let { metadata ->
-                                V9PlayerContent(
-                                    mediaMetadata = metadata,
-                                    playbackState = playbackState,
-                                    isPlaying = effectiveIsPlaying,
-                                    isLoading = isLoading,
-                                    canSkipPrevious = canSkipPrevious,
-                                    canSkipNext = canSkipNext,
-                                    sliderPosition = sliderPosition,
-                                    position = position,
-                                    duration = duration,
-                                    playerConnection = playerConnection,
-                                    navController = navController,
-                                    state = state,
-                                    textBackgroundColor = TextBackgroundColor,
-                                    textButtonColor = textButtonColor,
-                                    iconButtonColor = iconButtonColor,
-                                    canvasPrimaryUrl = canvasArtwork?.preferredAnimationUrl,
-                                    canvasFallbackUrl = canvasArtwork?.videoUrl,
-                                    onCollapseClick = { state.collapseSoft() },
-                                    onQueueClick = openQueue,
-                                    onLyricsClick = { showInlineLyrics = !showInlineLyrics },
-                                    onSleepTimerClick = {
-                                        if (playerConnection.service.sleepTimer.isActive) {
-                                            playerConnection.service.sleepTimer.clear()
-                                        } else {
-                                            showSleepTimerDialog = true
-                                        }
-                                    },
-                                    onSliderValueChange = onSliderValueChange,
-                                    onSliderValueChangeFinished = onSliderValueChangeFinished,
-                                    onPlayPauseClickOverride = onPlayPauseClick,
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(bottom = bottomPadding)
-                                        .windowInsetsPadding(
-                                            WindowInsets.systemBars.only(
-                                                WindowInsetsSides.Top + WindowInsetsSides.Horizontal,
-                                            ),
-                                        )
-                                        .nestedScroll(state.preUpPostDownNestedScrollConnection),
-                                )
-                            }
-                        }
-                    }
                     else -> {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier =
                         Modifier
                             .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
-                            .padding(bottom = bottomPadding),
+                            .padding(bottom = bottomPadding)
+                            .animateContentSize(),
                     ) {
                         Box(
                             contentAlignment = Alignment.Center,
