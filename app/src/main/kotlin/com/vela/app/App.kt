@@ -136,6 +136,11 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
         // console without an app update (keys + defaults: RemoteConfigManager).
         com.vela.app.utils.remoteconfig.RemoteConfigManager.install(this)
 
+        // Firebase Cloud Messaging — push notifications (GMS flavor only).
+        // Fetches the device token at startup so it is ready in Settings >
+        // About, where it can be copied into the Firebase console for a test push.
+        com.vela.app.utils.messaging.VelaMessagingService.refreshToken(this)
+
         if (BuildConfig.DEBUG) {
             Timber.plant(Timber.DebugTree())
         }
