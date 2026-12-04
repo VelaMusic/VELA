@@ -17,11 +17,11 @@
 
         <ImageView
             android:id="@+id/widget_placeholder_icon"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:layout_gravity="center"
             android:scaleType="fitCenter"
-            android:src="@drawable/music_note"
+            android:src="@drawable/widget_mascot_logo"
             android:contentDescription="@string/album_art" />
 
         <ImageView
