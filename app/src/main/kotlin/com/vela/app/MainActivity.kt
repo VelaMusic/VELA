@@ -168,7 +168,6 @@ import com.vela.app.constants.DarkModeKey
 import com.vela.app.constants.DefaultOpenTabKey
 import com.vela.app.constants.DisableScreenshotKey
 import com.vela.app.constants.DynamicThemeKey
-import com.vela.app.constants.EnableDynamicIconKey
 import com.vela.app.constants.EnableHighRefreshRateKey
 import com.vela.app.constants.FloatingToolbarBottomPadding
 import com.vela.app.constants.FloatingToolbarHorizontalPadding
@@ -430,16 +429,13 @@ class MainActivity : ComponentActivity() {
         
         listenTogetherManager.initialize()
 
-        // Self-heal for devices that had a legacy icon selected before the
-        // legacy variants were removed in 1.0.8: their enabled launcher alias
-        // was deleted from the manifest, leaving the package with no working
-        // launcher entry (the icon opened App info instead of the app). The
-        // legacy aliases now exist as stubs carrying the current icon; if one
-        // of them is the active entry, switch back to the standard alias.
+        // Launcher icon: enforce the stored mascot choice (L1 default). This
+        // retires the old wave-mark launcher alias after the update and heals
+        // devices whose enabled alias was a legacy variant.
         try {
-            if (IconUtils.legacyIconActive(this)) {
-                IconUtils.setIcon(this, dataStore[EnableDynamicIconKey] ?: true, IconUtils.LEGACY_OFF)
-            }
+            val storedIcon = try { dataStore[AppIconKey] } catch (_: Exception) { null }
+            val icon = try { storedIcon?.let { AppIcon.valueOf(it) } } catch (_: Exception) { null } ?: AppIcon.L1
+            IconUtils.reconcileAppIcon(this, icon)
         } catch (_: Exception) {
         }
 
