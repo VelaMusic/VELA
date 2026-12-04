@@ -4,6 +4,6 @@
     <item
         android:width="220dp"
         android:height="220dp"
-        android:drawable="@drawable/ic_vela_symbol"
+        android:drawable="@drawable/ic_launcher_nobg"
         android:gravity="center" />
 </layer-list>
