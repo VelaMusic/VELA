@@ -425,7 +425,6 @@
     <string name="advanced_desc">Change the song\'s tempo and pitch</string>
     <string name="equalizer_desc">Adjust the audio equalizer</string>
     <string name="enable_dynamic_icon">Enable dynamic app icon</string>
-    <string name="app_icon">App icon</string>
     <string name="app_icon_desc">Choose the app icon</string>
     <string name="app_icon_l1">Orange</string>
     <string name="app_icon_l1_desc">Orange headphones (default)</string>
