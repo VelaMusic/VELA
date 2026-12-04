@@ -14,7 +14,7 @@
         android:layout_width="52dp"
         android:layout_height="52dp"
         android:scaleType="fitCenter"
-        android:src="@drawable/ic_vela_symbol"
+        android:src="@drawable/ic_launcher_nobg"
         android:contentDescription="@string/album_art" />
 
     <!-- Center Info & Progress -->

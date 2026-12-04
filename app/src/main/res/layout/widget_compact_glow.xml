@@ -14,7 +14,7 @@
         android:layout_width="76dp"
         android:layout_height="76dp"
         android:scaleType="fitCenter"
-        android:src="@drawable/ic_vela_symbol"
+        android:src="@drawable/ic_launcher_nobg"
         android:contentDescription="@string/album_art" />
 
     <!-- Centered Song Info -->
