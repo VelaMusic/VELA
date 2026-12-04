@@ -7,10 +7,10 @@
  * - PlayerDesignStyle V1..V8 is Vela's PlayerStyle enum (same entries, same
  *   labels: Cinematic / Classic / Modern / Minimal / Expressive /
  *   Immersive / Immersive Extended / Material Extended, default V4).
- * - NomaTune's per-style title-action look (sizes, shapes, container
- *   colors) is applied to Vela's own title-row buttons in BottomSheetPlayer
- *   (PlayerActionStyle); NomaTune's PlayerTopActions itself is not used,
- *   because Vela's title row has different buttons (fullscreen/download).
+ * - NomaTune's PlayerTopActions is ported into BottomSheetPlayer's title
+ *   row (PlayerActionStyle carries the per-style look): share + favourite /
+ *   menu per style, same sizes, shapes and container colors. Only the shared
+ *   URL differs (Vela shares a velamusic.in link, per the user's rule).
  * - Play/pause/prev/next in the V1-V6 transport take callbacks so the
  *   Listen Together guest + Cast handling in BottomSheetPlayer applies.
  * - V8/V9 content accepts an optional onPlayPauseClick override for the
@@ -113,6 +113,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.media3.common.C
 import androidx.media3.common.Player
+import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.common.Player.STATE_ENDED
 import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
@@ -137,6 +138,7 @@ import com.vela.app.ui.component.BottomSheetState
 import com.vela.app.ui.component.MenuState
 import com.vela.app.ui.component.PlayerSliderTrack
 import com.vela.app.ui.component.ResizableIconButton
+import com.vela.app.ui.component.SquigglesSpec
 import com.vela.app.ui.component.SquigglySlider
 import com.vela.app.ui.menu.PlayerMenu
 import com.vela.app.ui.theme.PlayerColorExtractor
@@ -1593,7 +1595,8 @@ private fun V8Artwork(
                 primaryUrl = canvasPrimaryUrl,
                 fallbackUrl = canvasFallbackUrl,
                 isPlaying = isPlaying,
-                                modifier = Modifier.fillMaxSize(),
+                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
+                modifier = Modifier.fillMaxSize(),
             )
         }
     }
@@ -2525,7 +2528,8 @@ private fun V9Artwork(
                 primaryUrl = canvasPrimaryUrl,
                 fallbackUrl = canvasFallbackUrl,
                 isPlaying = isPlaying,
-                                modifier = Modifier.fillMaxSize(),
+                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
+                modifier = Modifier.fillMaxSize(),
             )
         }
     }
@@ -2602,6 +2606,12 @@ private fun V9PlaybackProgress(
         activeTickColor = activeColor,
         inactiveTrackColor = inactiveColor,
     )
+    val squigglesSpec = remember(isPlaying) {
+        SquigglesSpec(
+            amplitude = if (isPlaying) 3.dp else 0.dp,
+            strokeWidth = 7.dp,
+        )
+    }
     Column(modifier = Modifier.fillMaxWidth()) {
         SquigglySlider(
             value = safeValue,
@@ -2614,6 +2624,7 @@ private fun V9PlaybackProgress(
             onValueChangeFinished = onSliderValueChangeFinished,
             colors = sliderColors,
             isPlaying = isPlaying,
+            squigglesSpec = squigglesSpec,
         )
 
         Row(
@@ -3291,7 +3302,8 @@ internal fun V7PlayerBackdrop(
                         primaryUrl = backdrop.canvasPrimaryUrl,
                         fallbackUrl = backdrop.canvasFallbackUrl,
                         isPlaying = isPlaying,
-                                                modifier = canvasStageModifier,
+                        resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
+                        modifier = canvasStageModifier,
                     )
                 }
             }

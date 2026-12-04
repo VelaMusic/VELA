@@ -31,10 +31,23 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+
+/**
+ * Wave spec mirroring NomaTune's me.saket.squiggles SquigglySlider.SquigglesSpec
+ * (Vela has no saket dependency): amplitude while playing, 0.dp while paused,
+ * and the stroke width. When null, the slider keeps its previous behaviour
+ * (6px amplitude, 5.dp stroke).
+ */
+data class SquigglesSpec(
+    val amplitude: Dp,
+    val strokeWidth: Dp,
+)
 
 @Composable
 fun SquigglySlider(
@@ -46,7 +59,9 @@ fun SquigglySlider(
     onValueChangeFinished: (() -> Unit)? = null,
     colors: SliderColors = SliderDefaults.colors(),
     isPlaying: Boolean = true,
+    squigglesSpec: SquigglesSpec? = null,
 ) {
+    val density = LocalDensity.current
     val primaryColor = colors.activeTrackColor
     val inactiveColor = colors.inactiveTrackColor
 
@@ -65,7 +80,7 @@ fun SquigglySlider(
 
     
     val waveLength = 80f
-    val lineAmplitude = 6f
+    val lineAmplitude = squigglesSpec?.let { with(density) { it.amplitude.toPx() } } ?: 6f
     val phaseSpeed = 24f 
     val transitionPeriods = 1.5f
     val minWaveEndpoint = 0f
@@ -157,7 +172,7 @@ fun SquigglySlider(
                 .fillMaxWidth()
                 .height(48.dp)
         ) {
-            val strokeWidth = 5.dp.toPx()
+            val strokeWidth = (squigglesSpec?.strokeWidth ?: 5.dp).toPx()
             val progress = if (duration > 0f) (position / duration).coerceIn(0f, 1f) else 0f
             val totalWidth = size.width
             val totalProgressPx = totalWidth * progress

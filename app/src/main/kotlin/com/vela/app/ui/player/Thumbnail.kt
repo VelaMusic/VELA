@@ -520,13 +520,12 @@ private fun ThumbnailHeader(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .padding(horizontal = 32.dp, vertical = 16.dp)
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .align(Alignment.Center)
-                .padding(horizontal = 48.dp)
         ) {
             
             if (listenTogetherRoleState?.value != RoomRole.NONE) {
@@ -542,7 +541,7 @@ private fun ThumbnailHeader(
                     color = textColor
                 )
             }
-            val playingFrom = albumTitle ?: queueTitle 
+            val playingFrom = queueTitle ?: albumTitle
             androidx.compose.animation.AnimatedContent(
                 targetState = playingFrom,
                 transitionSpec = { androidx.compose.animation.fadeIn() togetherWith androidx.compose.animation.fadeOut() },

@@ -29,6 +29,7 @@ import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
+import androidx.media3.ui.AspectRatioFrameLayout
 import com.music.innertube.YouTube
 import com.music.innertube.models.YouTubeClient
 import okhttp3.OkHttpClient
@@ -39,6 +40,7 @@ private fun updateTextureTransform(
     viewHeight: Int,
     videoWidth: Int,
     videoHeight: Int,
+    resizeMode: Int = AspectRatioFrameLayout.RESIZE_MODE_FIT,
 ) {
     if (viewWidth <= 0 || viewHeight <= 0 || videoWidth <= 0 || videoHeight <= 0) return
 
@@ -48,19 +50,30 @@ private fun updateTextureTransform(
     var scaleX = 1f
     var scaleY = 1f
 
-    if (viewRatio > videoRatio) {
-        scaleY = viewRatio / videoRatio
-    } else {
-        scaleX = videoRatio / viewRatio
-    }
+    if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_ZOOM) {
+        // Crop-fill: scale up until the view is covered.
+        if (viewRatio > videoRatio) {
+            scaleY = viewRatio / videoRatio
+        } else {
+            scaleX = videoRatio / viewRatio
+        }
 
-    // Cinematic letterbox cropping:
-    // Many 16:9 music videos have 2.35:1 or 2.39:1 letterbox bars.
-    // 16/9 = 1.78, active 2.35:1 picture height = 16 / 2.35 = 6.8 vs 9 -> 9 / 6.8 = 1.32x.
-    // Zooming by 1.32x crops those bars away completely while keeping the central subject focused.
-    val letterboxCrop = if (videoRatio > 1.2f) 1.32f else 1.0f
-    scaleX *= letterboxCrop
-    scaleY *= letterboxCrop
+        // Cinematic letterbox cropping:
+        // Many 16:9 music videos have 2.35:1 or 2.39:1 letterbox bars.
+        // 16/9 = 1.78, active 2.35:1 picture height = 16 / 2.35 = 6.8 vs 9 -> 9 / 6.8 = 1.32x.
+        // Zooming by 1.32x crops those bars away completely while keeping the central subject focused.
+        val letterboxCrop = if (videoRatio > 1.2f) 1.32f else 1.0f
+        scaleX *= letterboxCrop
+        scaleY *= letterboxCrop
+    } else {
+        // FIT (default, as in NomaTune): scale down until the whole video
+        // fits inside the view (letterboxed, never cropped).
+        if (viewRatio > videoRatio) {
+            scaleX = videoRatio / viewRatio
+        } else {
+            scaleY = viewRatio / viewRatio
+        }
+    }
 
     val matrix = Matrix()
     matrix.setScale(scaleX, scaleY, viewWidth / 2f, viewHeight / 2f)
@@ -75,6 +88,7 @@ fun CanvasArtworkPlayer(
     clipStartMs: Long? = null,
     clipEndMs: Long? = null,
     modifier: Modifier = Modifier,
+    resizeMode: Int = AspectRatioFrameLayout.RESIZE_MODE_FIT,
 ) {
     val context = LocalContext.current
     val primary = primaryUrl?.takeIf { it.isNotBlank() }
@@ -199,7 +213,7 @@ fun CanvasArtworkPlayer(
                         currentVideoWidth = videoSize.width
                         currentVideoHeight = videoSize.height
                         textureViewRef?.let { tv ->
-                            updateTextureTransform(tv, tv.width, tv.height, videoSize.width, videoSize.height)
+                            updateTextureTransform(tv, tv.width, tv.height, videoSize.width, videoSize.height, resizeMode)
                         }
                     }
                 }
@@ -265,7 +279,7 @@ fun CanvasArtworkPlayer(
                         addOnLayoutChangeListener { _, left, top, right, bottom, _, _, _, _ ->
                             val w = right - left
                             val h = bottom - top
-                            updateTextureTransform(this, w, h, currentVideoWidth, currentVideoHeight)
+                            updateTextureTransform(this, w, h, currentVideoWidth, currentVideoHeight, resizeMode)
                         }
                     }
                 addView(textureView)
@@ -276,7 +290,7 @@ fun CanvasArtworkPlayer(
         },
         update = { _ ->
             textureViewRef?.let { tv ->
-                updateTextureTransform(tv, tv.width, tv.height, currentVideoWidth, currentVideoHeight)
+                updateTextureTransform(tv, tv.width, tv.height, currentVideoWidth, currentVideoHeight, resizeMode)
             }
         },
         modifier = modifier.alpha(alpha),
