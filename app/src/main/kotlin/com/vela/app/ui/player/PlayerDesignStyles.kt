@@ -973,19 +973,23 @@ fun V8PlayerControlsContent(
     modifier: Modifier = Modifier,
     landscape: Boolean = false,
     onPlayPauseClickOverride: (() -> Unit)? = null,
+    sleepTimerEnabled: Boolean = false,
+    onSleepTimerClick: (() -> Unit)? = null,
 ) {
     val foreground = Color.White
     val secondaryForeground = foreground.copy(alpha = 0.72f)
     val artists = remember(mediaMetadata.artists) {
         mediaMetadata.artists.joinToString(", ") { it.name }
     }
-    val onMenuClick = remember(mediaMetadata, navController, state, menuState, bottomSheetPageState) {
+    val onMenuClick = remember(mediaMetadata, navController, state, menuState, bottomSheetPageState, sleepTimerEnabled, onSleepTimerClick) {
         {
             menuState.show {
                 PlayerMenu(
                     mediaMetadata = mediaMetadata,
                     navController = navController,
                     playerBottomSheetState = state,
+                    sleepTimerEnabled = sleepTimerEnabled,
+                    onSleepTimerClick = onSleepTimerClick,
                     onShowDetailsDialog = {
                         bottomSheetPageState.show {
                             ShowMediaInfo(mediaMetadata.id)
@@ -1140,6 +1144,8 @@ fun V8PlayerContent(
     modifier: Modifier = Modifier,
     landscape: Boolean = false,
     onPlayPauseClickOverride: (() -> Unit)? = null,
+    sleepTimerEnabled: Boolean = false,
+    onSleepTimerClick: (() -> Unit)? = null,
 ) {
     val foreground = Color.White
     val secondaryForeground = foreground.copy(alpha = 0.72f)
@@ -1154,6 +1160,8 @@ fun V8PlayerContent(
                 mediaMetadata = mediaMetadata,
                 navController = navController,
                 playerBottomSheetState = state,
+                sleepTimerEnabled = sleepTimerEnabled,
+                onSleepTimerClick = onSleepTimerClick,
                 onShowDetailsDialog = {
                     bottomSheetPageState.show {
                         ShowMediaInfo(mediaMetadata.id)
