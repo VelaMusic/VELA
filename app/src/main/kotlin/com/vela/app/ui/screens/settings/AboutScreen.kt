@@ -48,11 +48,15 @@ import com.vela.app.ui.utils.backToMain
 
 import androidx.compose.ui.platform.LocalContext
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import android.os.Build
 import android.widget.Toast
+import com.vela.app.constants.FcmTokenKey
+import com.vela.app.utils.rememberPreference
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -191,6 +195,12 @@ highlightKey: String? = null) {
                         subtitle = "t.me/velaapp",
                         onClick = { uriHandler.openUri("https://t.me/velaapp") },
                     )
+                }
+            }
+
+            item {
+                AboutSectionCard(title = "Notifications") {
+                    FcmTokenRow()
                 }
             }
 
@@ -490,6 +500,24 @@ private fun AboutActionRow(
             )
         }
     }
+}
+
+@Composable
+private fun FcmTokenRow() {
+    val context = LocalContext.current
+    val token by rememberPreference(FcmTokenKey, "")
+    AboutActionRow(
+        icon = painterResource(R.drawable.notification),
+        title = stringResource(R.string.fcm_token_title),
+        subtitle = token.ifEmpty { stringResource(R.string.fcm_token_missing) },
+        onClick = {
+            if (token.isNotEmpty()) {
+                val clipboard = context.getSystemService(ClipboardManager::class.java)
+                clipboard?.setPrimaryClip(ClipData.newPlainText("FCM token", token))
+                Toast.makeText(context, context.getString(R.string.fcm_token_copied), Toast.LENGTH_SHORT).show()
+            }
+        },
+    )
 }
 
 @Composable

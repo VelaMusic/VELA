@@ -257,6 +257,7 @@ dependencies {
     // this dependency up and uploads native symbols on release builds.
     "gmsImplementation"("com.google.firebase:firebase-crashlytics-ndk")
     "gmsImplementation"("com.google.firebase:firebase-config")
+    "gmsImplementation"("com.google.firebase:firebase-messaging")
 
     // Google Drive Sync - GMS flavor only
     "gmsImplementation"(libs.play.services.auth)

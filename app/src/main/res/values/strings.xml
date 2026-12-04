@@ -502,6 +502,12 @@
     <!-- Recognition Notification -->
     <string name="recognition_notification_channel_name">Music recognition</string>
     <string name="recognition_notification_channel_desc">Shows a notification while identifying a song from quick settings</string>
+    <!-- Firebase Cloud Messaging -->
+    <string name="fcm_channel_name">Vela</string>
+    <string name="fcm_channel_desc">General notifications from Vela</string>
+    <string name="fcm_token_title">Push notification token</string>
+    <string name="fcm_token_missing">Not available yet — check again shortly</string>
+    <string name="fcm_token_copied">Token copied</string>
     <string name="recognition_notification_listening">Listening for music…</string>
     <string name="recognition_notification_processing">Identifying…</string>
     <string name="recognition_notification_no_match">No match found</string>
