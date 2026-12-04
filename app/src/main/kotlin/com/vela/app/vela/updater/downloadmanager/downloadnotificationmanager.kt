@@ -267,7 +267,7 @@ object DownloadNotificationManager {
 
     private fun buildDownloadProgressLegacy(progress: Int, version: String): Notification {
         return NotificationCompat.Builder(appContext, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_vela_symbol) 
+            .setSmallIcon(R.drawable.ic_notification_mascot)
             .setContentTitle(appContext.getString(R.string.downloading_update))
             .setContentText(appContext.getString(R.string.version_progress, version, progress))
             .setProgress(100, progress, false)

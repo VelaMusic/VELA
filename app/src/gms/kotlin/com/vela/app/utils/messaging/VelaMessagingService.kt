@@ -1,6 +1,7 @@
 package com.vela.app.utils.messaging
 
 import android.Manifest
+import android.graphics.BitmapFactory
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -31,7 +32,8 @@ import timber.log.Timber
  * Send your first message). Two paths deliver a notification:
  * - Data messages (and notification messages while the app is in the foreground)
  *   arrive here in [onMessageReceived] and are shown through the "vela" channel
- *   with the mascot icon; tapping opens the app.
+ *   with the clean white mascot silhouette as the small icon and the full-colour
+ *   orange (L1) mascot as the large icon; tapping opens the app.
  * - Notification messages while the app is in the background are displayed by
  *   the Firebase SDK itself, using the manifest defaults
  *   (default_notification_icon / default_notification_channel_id /
@@ -74,7 +76,14 @@ class VelaMessagingService : FirebaseMessagingService() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_vela_symbol)
+            .setSmallIcon(R.drawable.ic_notification_mascot)
+            .setLargeIcon(
+                BitmapFactory.decodeResource(
+                    resources,
+                    R.drawable.ic_notification_mascot_large,
+                ),
+            )
+            .setColor(ContextCompat.getColor(this, R.color.fcm_notification_color))
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
