@@ -33,6 +33,37 @@ class SessionArtworkPlayer(
 
     private val listeners = mutableSetOf<Player.Listener>()
 
+    /**
+     * The media notification (shade + lock screen) only shows the transport
+     * buttons whose commands are in the session player's available commands:
+     * Media3's DefaultMediaNotificationProvider emits prev / play / next only
+     * for available commands, and on Android 13+ the shade/lock-screen
+     * player renders the same set from the session's PlaybackStateCompat.
+     * ExoPlayer only advertises COMMAND_SEEK_TO_NEXT_MEDIA_ITEM while the
+     * queue actually has a next item, so on the last (or only) song in the
+     * queue the Next button vanished entirely — while Previous survived (it
+     * stays available once past 3s in, to restart the current song) and
+     * Shuffle/Repeat stayed (they are unconditional custom-layout buttons
+     * from MusicService.updateNotification()). The session player therefore
+     * always advertises the seek-to-next/previous commands: tapping Next
+     * with no next item is a documented ExoPlayer no-op, and every
+     * queue-driven decision in the app still reads hasNextMediaItem() / the
+     * timeline, so auto-advance, load-more and crossfade are unaffected. The
+     * app UI keeps using the raw ExoPlayer directly and is unaffected.
+     *
+     * With these commands always present, the default provider shows
+     * previous / play-pause / next in compact view, and Shuffle/Repeat stay
+     * as expanded-view-only custom actions (they carry no compact-view
+     * index).
+     */
+    override fun getAvailableCommands(): Player.Commands =
+        super.getAvailableCommands().buildUpon()
+            .add(Player.COMMAND_SEEK_TO_PREVIOUS)
+            .add(Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)
+            .add(Player.COMMAND_SEEK_TO_NEXT)
+            .add(Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
+            .build()
+
     override fun getMediaMetadata(): MediaMetadata =
         withLyricInfo(super.getMediaMetadata().withAutomotiveArtworkUri(context))
 
