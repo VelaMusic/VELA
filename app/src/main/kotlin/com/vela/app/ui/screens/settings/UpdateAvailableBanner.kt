@@ -154,7 +154,7 @@ fun UpdateAvailableBanner(
                 ) {
                     Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                         Image(
-                            painter = painterResource(R.drawable.ic_vela_symbol),
+                            painter = painterResource(R.drawable.ic_launcher_nobg),
                             contentDescription = null,
                             modifier = Modifier.size(22.dp),
                             colorFilter = ColorFilter.tint(primary)
