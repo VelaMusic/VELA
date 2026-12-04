@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Widget background - transparent: the widget floats on the wallpaper with
-     no solid fill behind its content. -->
+<!-- Widget background - solid black: the widget sits on a black card instead of floating transparently on the wallpaper. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="@android:color/transparent" />
+    <solid android:color="#FF000000" />
     <corners android:radius="28dp" />
 </shape>

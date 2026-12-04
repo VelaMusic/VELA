@@ -26,6 +26,7 @@
                 android:id="@+id/widget_soundwave_logo"
                 android:layout_width="20dp"
                 android:layout_height="20dp"
+                android:src="@drawable/widget_mascot_logo"
                 android:contentDescription="@string/app_name" />
 
             <TextView
@@ -65,6 +66,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:scaleType="fitCenter"
+            android:src="@drawable/widget_mascot_logo"
             android:contentDescription="@string/album_art" />
 
         <ImageView

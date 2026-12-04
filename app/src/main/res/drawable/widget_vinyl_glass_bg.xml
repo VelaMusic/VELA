@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Vinyl widget - transparent: the glass card is gone, the record floats
-     on the wallpaper. -->
+<!-- Vinyl widget - solid black: the glass card is gone, the record sits on a black card. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
+    <solid android:color="#FF000000" />
     <corners android:radius="32dp" />
-    <solid android:color="@android:color/transparent" />
 </shape>

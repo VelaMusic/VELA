@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Widget background night - transparent on Android 12+, same as day. -->
+<!-- Widget background night - solid black on Android 12+, same as day. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="@android:color/transparent" />
+    <solid android:color="#FF000000" />
     <corners android:radius="@android:dimen/system_app_widget_background_radius" />
 </shape>

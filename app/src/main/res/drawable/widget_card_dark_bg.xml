@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Widget card - transparent: no solid fill or outline behind the content. -->
+<!-- Widget card - solid black: no longer transparent, the content sits on a black card. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="@android:color/transparent" />
+    <solid android:color="#FF000000" />
     <corners android:radius="28dp" />
 </shape>

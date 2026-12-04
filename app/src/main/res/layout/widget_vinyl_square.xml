@@ -28,6 +28,7 @@
                 android:layout_height="160dp"
                 android:layout_gravity="center"
                 android:scaleType="fitCenter"
+                android:src="@drawable/widget_mascot_logo"
                 android:contentDescription="@string/album_art" />
 
             <ImageView
