@@ -115,10 +115,16 @@ fun SettingsScreen(
         Text(
             text = stringResource(R.string.settings),
             style = MaterialTheme.typography.displaySmall.copy(
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.Bold
             ),
             color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(start = 8.dp, top = 16.dp, bottom = 8.dp)
+            modifier = Modifier.padding(start = 8.dp, top = 16.dp, bottom = 2.dp)
+        )
+        Text(
+            text = "Make VELA feel like yours.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
         )
 
         OutlinedTextField(
@@ -369,15 +375,39 @@ fun SettingsScreen(
 
         if (searchQuery.isEmpty()) {
             importantItems.takeIf { it.isNotEmpty() }?.let {
+                Text(
+                    text = "YOUR ACCOUNT",
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 8.dp, top = 10.dp, bottom = 1.dp)
+                )
                 Material3SettingsGroup(scrollState = scrollState, items = it)
             }
             playerExperienceItems.takeIf { it.isNotEmpty() }?.let {
+                Text(
+                    text = "LISTENING EXPERIENCE",
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 8.dp, top = 12.dp, bottom = 1.dp)
+                )
                 Material3SettingsGroup(scrollState = scrollState, items = it)
             }
             featuresDataItems.takeIf { it.isNotEmpty() }?.let {
+                Text(
+                    text = "FEATURES & DATA",
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 8.dp, top = 12.dp, bottom = 1.dp)
+                )
                 Material3SettingsGroup(scrollState = scrollState, items = it)
             }
             systemSupportItems.takeIf { it.isNotEmpty() }?.let {
+                Text(
+                    text = "SYSTEM & SUPPORT",
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 8.dp, top = 12.dp, bottom = 1.dp)
+                )
                 Material3SettingsGroup(scrollState = scrollState, items = it)
             }
         } else {
