@@ -1639,7 +1639,7 @@ class MainActivity : ComponentActivity() {
             else -> {
                 val videoId = when {
                     path == "watch" -> uri.getQueryParameter("v")
-                    uri.host == "youtu.be" || uri.host == "vela.ct.ws" -> uri.pathSegments.firstOrNull()
+                    uri.host == "youtu.be" || uri.host == "vela.ct.ws" || uri.host == "velamusic.in" -> uri.pathSegments.firstOrNull()
                     else -> null
                 }
 

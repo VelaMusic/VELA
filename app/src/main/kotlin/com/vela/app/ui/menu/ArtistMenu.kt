@@ -205,7 +205,7 @@ fun ArtistMenu(
                                         type = "text/plain"
                                         putExtra(
                                             Intent.EXTRA_TEXT,
-                                            "https://www.youtube.com/channel/${artist.id}"
+                                            "https://velamusic.in/channel/${artist.id}"
                                         )
                                     }
                                     context.startActivity(Intent.createChooser(intent, null))
