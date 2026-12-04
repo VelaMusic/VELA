@@ -21,7 +21,7 @@ private fun playbackSeedUri(mediaId: String): String {
     val scheme = mediaId.toUri().scheme?.lowercase(Locale.US)
     return when (scheme) {
         "content", "file", "android.resource", "http", "https" -> mediaId
-        else -> "https://music.youtube.com/watch?v=${Uri.encode(mediaId)}"
+        else -> "https://velamusic.in/watch?v=${Uri.encode(mediaId)}"
     }
 }
 

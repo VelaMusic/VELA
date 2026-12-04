@@ -762,7 +762,7 @@ private fun RoomStatusCard(
                     // have it (App Link, parsed by MainActivity.handleDeepLinkIntent
                     // which auto-joins the room) and shows a landing page with a
                     // download button for friends who don't.
-                    "https://github.com/VelaMusic/VELA/releases/latest/listen?code=$roomCode"
+                    "https://velamusic.in/listen?code=$roomCode"
                 }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
