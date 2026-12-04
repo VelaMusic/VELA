@@ -66,7 +66,7 @@ class PlaylistWidgetManager @Inject constructor(
     @Volatile
     private var cachedRoundedSource: Bitmap? = null
     private val fallbackArtworkCache = ConcurrentHashMap<FallbackArtworkKey, Bitmap>()
-    private val roundedAppIconCache = ConcurrentHashMap<Int, Bitmap>()
+    private val roundedVelaSymbolCache = ConcurrentHashMap<Int, Bitmap>()
 
     @Volatile
     private var lastWidgetState = WidgetState(
@@ -256,7 +256,7 @@ class PlaylistWidgetManager @Inject constructor(
         if (albumArt != null) {
             views.setImageViewBitmap(R.id.widget_playlist_album_art, getRoundedAlbumArt(albumArt))
         } else {
-            views.setImageViewBitmap(R.id.widget_playlist_album_art, getRoundedAppIcon(36f))
+            views.setImageViewBitmap(R.id.widget_playlist_album_art, getRoundedVelaSymbol(36f))
         }
 
         val playPauseIcon = if (isPlaying) R.drawable.ic_widget_pause else R.drawable.ic_widget_play
@@ -590,22 +590,39 @@ class PlaylistWidgetManager @Inject constructor(
         return bitmap
     }
 
-    private fun getRoundedAppIcon(cornerRadius: Float): Bitmap {
+    private fun getRoundedVelaSymbol(cornerRadius: Float): Bitmap {
         val cacheKey = cornerRadius.toInt()
-        roundedAppIconCache[cacheKey]?.let { return it }
+        roundedVelaSymbolCache[cacheKey]?.let { return it }
 
-        val drawable = context.packageManager.getApplicationIcon(context.packageName)
-        val size = 300
-        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        drawable.setBounds(0, 0, size, size)
-        drawable.draw(canvas)
-
+        val bitmap = createVelaSymbolBitmap(300)
         return getRoundedCornerBitmap(bitmap, cornerRadius).also {
-            roundedAppIconCache[cacheKey] = it
+            bitmap.recycle()
+            roundedVelaSymbolCache[cacheKey] = it
         }
     }
 
+    private fun createVelaSymbolBitmap(size: Int): Bitmap {
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val drawable = context.getDrawable(R.drawable.ic_vela_symbol)?.mutate()
+        if (drawable != null) {
+            drawable.setTint(context.resources.getColor(R.color.widget_text_primary))
+            val maxIconSize = (size * 0.76f).toInt()
+            val intrinsicWidth = drawable.intrinsicWidth.takeIf { it > 0 } ?: maxIconSize
+            val intrinsicHeight = drawable.intrinsicHeight.takeIf { it > 0 } ?: maxIconSize
+            val scale = minOf(
+                maxIconSize.toFloat() / intrinsicWidth,
+                maxIconSize.toFloat() / intrinsicHeight,
+            )
+            val iconWidth = (intrinsicWidth * scale).toInt().coerceAtLeast(1)
+            val iconHeight = (intrinsicHeight * scale).toInt().coerceAtLeast(1)
+            val left = (size - iconWidth) / 2
+            val top = (size - iconHeight) / 2
+            drawable.setBounds(left, top, left + iconWidth, top + iconHeight)
+            drawable.draw(canvas)
+        }
+        return bitmap
+    }
     private fun getOpenAppIntent(): PendingIntent {
         val intent = Intent(context, MainActivity::class.java)
         return PendingIntent.getActivity(

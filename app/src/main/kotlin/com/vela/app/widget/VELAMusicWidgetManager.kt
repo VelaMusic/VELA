@@ -496,27 +496,37 @@ class VELAWidgetManager @Inject constructor(
     }
     
     private fun getCircularDefaultIcon(): Bitmap {
-        // Load the custom turntable default art drawable and convert to bitmap
-        val drawable = context.getDrawable(R.drawable.widget_turntable_default_art)!!
-        val size = 300
-        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        drawable.setBounds(0, 0, size, size)
-        drawable.draw(canvas)
-        return bitmap
+        // Keep the VELA mark on a transparent canvas instead of painting the old dark disc.
+        return createVelaSymbolBitmap(300)
     }
     
     private fun getRoundedDefaultIcon(cornerRadius: Float): Bitmap {
-        // Get the launcher icon and make it rounded
-        val drawable = context.packageManager.getApplicationIcon(context.packageName)
-        val size = 300
-        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        drawable.setBounds(0, 0, size, size)
-        drawable.draw(canvas)
-        return getRoundedCornerBitmap(bitmap, cornerRadius)
+        val bitmap = createVelaSymbolBitmap(300)
+        return getRoundedCornerBitmap(bitmap, cornerRadius).also { bitmap.recycle() }
     }
 
+    private fun createVelaSymbolBitmap(size: Int): Bitmap {
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val drawable = context.getDrawable(R.drawable.ic_vela_symbol)?.mutate()
+        if (drawable != null) {
+            drawable.setTint(context.resources.getColor(R.color.widget_text_primary))
+            val maxIconSize = (size * 0.76f).toInt()
+            val intrinsicWidth = drawable.intrinsicWidth.takeIf { it > 0 } ?: maxIconSize
+            val intrinsicHeight = drawable.intrinsicHeight.takeIf { it > 0 } ?: maxIconSize
+            val scale = minOf(
+                maxIconSize.toFloat() / intrinsicWidth,
+                maxIconSize.toFloat() / intrinsicHeight,
+            )
+            val iconWidth = (intrinsicWidth * scale).toInt().coerceAtLeast(1)
+            val iconHeight = (intrinsicHeight * scale).toInt().coerceAtLeast(1)
+            val left = (size - iconWidth) / 2
+            val top = (size - iconHeight) / 2
+            drawable.setBounds(left, top, left + iconWidth, top + iconHeight)
+            drawable.draw(canvas)
+        }
+        return bitmap
+    }
     private fun getOpenAppIntent(): PendingIntent {
         val intent = Intent(context, MainActivity::class.java)
         return PendingIntent.getActivity(
