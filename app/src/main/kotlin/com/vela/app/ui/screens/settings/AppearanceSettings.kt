@@ -48,6 +48,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -124,8 +125,10 @@ import com.vela.app.ui.theme.DefaultThemeColor
 import com.vela.app.ui.theme.PlayerSliderColors
 import com.vela.app.ui.utils.backToMain
 import com.vela.app.utils.IconUtils
+import com.vela.app.widget.WidgetMascotLogo
 import com.vela.app.utils.rememberPreference
 import com.vela.app.utils.rememberEnumPreference
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import com.vela.app.constants.LyricsClickKey
 import com.vela.app.constants.LyricsGlowEffectKey
@@ -218,7 +221,7 @@ highlightKey: String? = null) {
     )
     val (playerStyle, onPlayerStyleChange) = rememberEnumPreference(
         PlayerStyleKey,
-        defaultValue = PlayerStyle.MATERIAL_YOU
+        defaultValue = PlayerStyle.V4
     )
     val (lyricsPosition, onLyricsPositionChange) = rememberEnumPreference(
         LyricsTextPositionKey,
@@ -268,6 +271,8 @@ highlightKey: String? = null) {
 
     
     val context = activity as Context
+    // Re-renders placed widgets with the new mascot after an icon switch.
+    val widgetRefreshScope = rememberCoroutineScope()
     val sharedPreferences = remember { context.getSharedPreferences("vela_settings", Context.MODE_PRIVATE) }
     val prefDensityScale = remember(sharedPreferences) {
         sharedPreferences.getFloat("density_scale_factor", 1.0f)
@@ -421,6 +426,13 @@ highlightKey: String? = null) {
                         .clickable {
                             onAppIconChange(icon)
                             IconUtils.setAppIcon(context, icon)
+                            // Widgets follow the chosen icon without a
+                            // reinstall: re-render every placed widget with
+                            // the new mascot now (also works while nothing
+                            // is playing).
+                            widgetRefreshScope.launch {
+                                WidgetMascotLogo.refreshAllWidgets(context)
+                            }
                             showAppIconDialog = false
                         }
                         .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -692,10 +704,15 @@ highlightKey: String? = null) {
             values = PlayerStyle.values().toList(),
             valueText = {
                 when (it) {
-                    PlayerStyle.MATERIAL_YOU -> stringResource(R.string.player_style_material_you)
-                    PlayerStyle.PILL -> stringResource(R.string.player_style_pill)
-                    PlayerStyle.MINIMAL -> stringResource(R.string.player_style_minimal)
-                    PlayerStyle.FULL_BLEED -> stringResource(R.string.player_style_full_bleed)
+                    PlayerStyle.V1 -> stringResource(R.string.player_style_v1)
+                    PlayerStyle.V2 -> stringResource(R.string.player_style_v2)
+                    PlayerStyle.V3 -> stringResource(R.string.player_style_v3)
+                    PlayerStyle.V4 -> stringResource(R.string.player_style_v4)
+                    PlayerStyle.V5 -> stringResource(R.string.player_style_v5)
+                    PlayerStyle.V6 -> stringResource(R.string.player_style_v6)
+                    PlayerStyle.V7 -> stringResource(R.string.player_style_v7)
+                    PlayerStyle.V8 -> stringResource(R.string.player_style_v8)
+                    PlayerStyle.V9 -> stringResource(R.string.player_style_v9)
                 }
             }
         )
@@ -1456,10 +1473,15 @@ highlightKey: String? = null) {
                     description = {
                         Text(
                             when (playerStyle) {
-                                PlayerStyle.MATERIAL_YOU -> stringResource(R.string.player_style_material_you)
-                                PlayerStyle.PILL -> stringResource(R.string.player_style_pill)
-                                PlayerStyle.MINIMAL -> stringResource(R.string.player_style_minimal)
-                                PlayerStyle.FULL_BLEED -> stringResource(R.string.player_style_full_bleed)
+                                PlayerStyle.V1 -> stringResource(R.string.player_style_v1)
+                                PlayerStyle.V2 -> stringResource(R.string.player_style_v2)
+                                PlayerStyle.V3 -> stringResource(R.string.player_style_v3)
+                                PlayerStyle.V4 -> stringResource(R.string.player_style_v4)
+                                PlayerStyle.V5 -> stringResource(R.string.player_style_v5)
+                                PlayerStyle.V6 -> stringResource(R.string.player_style_v6)
+                                PlayerStyle.V7 -> stringResource(R.string.player_style_v7)
+                                PlayerStyle.V8 -> stringResource(R.string.player_style_v8)
+                                PlayerStyle.V9 -> stringResource(R.string.player_style_v9)
                             }
                         )
                     },

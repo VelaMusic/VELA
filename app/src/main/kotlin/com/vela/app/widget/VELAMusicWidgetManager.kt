@@ -65,6 +65,28 @@ class VELAWidgetManager @Inject constructor(
     private var cachedRoundedAlbumArt: Bitmap? = null
     private var cachedBannerAlbumArt: Bitmap? = null
 
+    /**
+     * Last playback state passed to [updateWidgets]. The widget logo is
+     * resolved from the currently selected app icon at render time, so
+     * re-rendering from this state is how widgets pick up an icon change
+     * while nothing is playing (see [refreshForIconChange]).
+     */
+    private data class LastWidgetState(
+        val title: String,
+        val artist: String,
+        val artworkUri: String?,
+        val isPlaying: Boolean,
+        val isLiked: Boolean,
+        val duration: Long,
+        val currentPosition: Long,
+        val isShuffle: Boolean,
+        val repeatMode: Int,
+        val queueItems: List<WidgetQueueItem>,
+    )
+
+    @Volatile
+    private var lastWidgetState: LastWidgetState? = null
+
     suspend fun updateWidgets(
         title: String,
         artist: String,
@@ -77,6 +99,18 @@ class VELAWidgetManager @Inject constructor(
         repeatMode: Int = 0,
         queueItems: List<WidgetQueueItem> = emptyList()
     ) {
+        lastWidgetState = LastWidgetState(
+            title = title,
+            artist = artist,
+            artworkUri = artworkUri,
+            isPlaying = isPlaying,
+            isLiked = isLiked,
+            duration = duration,
+            currentPosition = currentPosition,
+            isShuffle = isShuffle,
+            repeatMode = repeatMode,
+            queueItems = queueItems,
+        )
         val appWidgetManager = AppWidgetManager.getInstance(context)
 
         // Use cached album art if URI hasn't changed, otherwise load new one
@@ -255,6 +289,29 @@ class VELAWidgetManager @Inject constructor(
             isLiked = isLiked,
             duration = duration,
             currentPosition = currentPosition,
+        )
+    }
+
+    /**
+     * Re-render every music widget from the last known playback state.
+     * Called when the app icon changes (see [WidgetMascotLogo.refreshAllWidgets])
+     * so the widget logo follows the new icon immediately, even when
+     * MusicService is not running and nothing is playing. No-op until the
+     * first [updateWidgets] call has stored a state.
+     */
+    suspend fun refreshForIconChange() {
+        val state = lastWidgetState ?: return
+        updateWidgets(
+            title = state.title,
+            artist = state.artist,
+            artworkUri = state.artworkUri,
+            isPlaying = state.isPlaying,
+            isLiked = state.isLiked,
+            duration = state.duration,
+            currentPosition = state.currentPosition,
+            isShuffle = state.isShuffle,
+            repeatMode = state.repeatMode,
+            queueItems = state.queueItems,
         )
     }
 
@@ -508,7 +565,10 @@ class VELAWidgetManager @Inject constructor(
     private fun createVelaSymbolBitmap(size: Int): Bitmap {
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val drawable = context.getDrawable(R.drawable.widget_mascot_logo)?.mutate()
+        // The mascot for the currently selected app icon, on a transparent
+        // canvas: the transparent widget_mascot_lX artwork (see
+        // WidgetMascotLogo), never the opaque launcher foreground.
+        val drawable = context.getDrawable(WidgetMascotLogo.drawableRes(context))?.mutate()
         if (drawable != null) {
             // Preserve the original full-colour mascot artwork.
             val maxIconSize = (size * 0.76f).toInt()
@@ -691,6 +751,9 @@ class VELAWidgetManager @Inject constructor(
         views.setTextViewText(R.id.widget_song_title, title)
         views.setTextViewText(R.id.widget_artist_name, artist)
 
+        // Header logo: the mascot for the currently selected app icon.
+        views.setImageViewResource(R.id.widget_soundwave_logo, WidgetMascotLogo.drawableRes(context))
+
         views.setImageViewBitmap(
             R.id.widget_album_art,
             bannerAlbumArt ?: getRoundedDefaultIcon(44f)
@@ -835,7 +898,10 @@ class VELAWidgetManager @Inject constructor(
             views.setFloat(R.id.widget_tonearm, "setRotation", if (isPlaying) 0f else -18f)
         }
 
-        val playIcon = if (isPlaying) R.drawable.ic_widget_pause_brown else R.drawable.ic_widget_play_brown
+        // Theme-aware icons, like the turntable widget: the vintage widget
+        // no longer has its cream background, so the brown icons would be
+        // unreadable on a dark wallpaper.
+        val playIcon = if (isPlaying) R.drawable.ic_widget_pause_secondary else R.drawable.ic_widget_play_secondary
         views.setImageViewResource(R.id.widget_play_pause, playIcon)
 
         if (duration > 0) {
@@ -1041,10 +1107,23 @@ class VELAWidgetManager @Inject constructor(
             val artPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
             canvas.drawBitmap(circularArt, src, dst, artPaint)
         } else {
-            val fallbackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = 0xFF7C3AED.toInt()
-            }
-            canvas.drawCircle(center, center, labelRadius, fallbackPaint)
+            // No track artwork: show the selected mascot on the transparent
+            // canvas instead of a solid purple disc. The symbol bitmap's
+            // mascot occupies ~55% of its width (76% draw scale x ~73%
+            // artwork), so draw it 1.55x the label to fill ~85% of the
+            // label, like track artwork does; the transparent corners and
+            // soft glow spill harmlessly onto the black vinyl.
+            val mascot = createVelaSymbolBitmap(300)
+            val side = labelRadius * 2f * 1.55f
+            val dst = RectF(
+                center - side / 2f, center - side / 2f,
+                center + side / 2f, center + side / 2f
+            )
+            canvas.drawBitmap(
+                mascot, null, dst,
+                Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+            )
+            mascot.recycle()
         }
 
         // Outer center ring rim

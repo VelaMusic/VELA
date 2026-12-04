@@ -190,18 +190,33 @@ constructor(
 
     val currentId = playerConnection.player.currentMediaItem?.mediaId
     val playingIndex = session.indexOf(currentId)
-    if (flowCoordinator.ownsPlayback() && playingIndex >= 0) {
-      session.select(playingIndex)
+    when {
+      // The flow already owns playback and the song is in the feed: resume on it.
+      flowCoordinator.ownsPlayback() && playingIndex >= 0 -> session.select(playingIndex)
+      // The song that's playing is not in this feed at all: the feed is stale
+      // (it was built around an earlier song in a previous visit — the
+      // session is process-scoped and start() is a no-op once it exists).
+      // Rebuild it around the song that's playing now, so opening the flow
+      // always lands on that song instead of silently showing old songs
+      // while the real song keeps playing elsewhere.
+      currentId != null && playingIndex < 0 -> session.reset(nowPlaying)
+      // The song is in the feed but not selected: land on it.
+      playingIndex >= 0 -> session.select(playingIndex)
     }
     canRestore.value = flowCoordinator.canRestorePreviousQueue()
     refreshStatus(currentId, flowCoordinator)
 
-    val selected = uiState.value.selectedSongId ?: return
+    // Read the feed state directly: uiState is a combine over it and may not
+    // have re-emitted yet when enter() runs, which used to make this read
+    // null and silently skip the prefetch below on first open.
+    val selected = session.state.value.selectedSongId ?: return
     val prefs = preferences.first()
     if (prefs.autoplay && !playerConnection.isPlaying.value && currentId != selected) {
       request(selected, playWhenReady = true)
     }
-    prefetchIfNeeded()
+    // Fill the rest of the feed in the background; the first paint only
+    // waited for the seed + first few pages (see MusicFlowSession.reset).
+    viewModelScope.launch { session.topUpToInitialTarget() }
     prefetchUpcomingLyrics(session.state.value.items, session.state.value.selectedIndex + 1)
   }
 

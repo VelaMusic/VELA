@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- L1 mascot artwork (matches the launcher icon) shown on home-screen widgets
-     when no track artwork is available. Point widgets here — not at the old
-     wave-mark logo — so the widget brand always matches the launcher icon. -->
+<!-- Static fallback only: the L1 mascot on a transparent background, used by
+     the widget-picker preview (widget_playlist_preview, which no manager
+     renders) and as the default src of the playlist artwork style. Every
+     placed widget resolves its logo at render time from the currently
+     selected app icon via WidgetMascotLogo — never rely on this file for the
+     rendered widget. The artwork is the transparent widget_mascot_l1 asset
+     keyed out of the opaque launcher foreground (see make_widget_mascots.py);
+     do NOT point this back at ic_launcher_l1_foreground — that paints a
+     solid black square behind the mascot. -->
 <bitmap xmlns:android="http://schemas.android.com/apk/res/android"
-    android:src="@mipmap/ic_launcher_l1_foreground"
+    android:src="@drawable/widget_mascot_l1"
     android:gravity="center" />

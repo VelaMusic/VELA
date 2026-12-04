@@ -42,7 +42,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -145,21 +144,23 @@ fun MusicFlowScreen(
     !preferences.dataSaver && (preferences.cellularPrefetch || !context.isActiveNetworkMetered())
   }
 
-  var progress by remember(currentMediaId) { mutableFloatStateOf(0f) }
-  var positionMs by remember(currentMediaId) { mutableLongStateOf(0L) }
-  var durationMs by remember(currentMediaId) { mutableLongStateOf(0L) }
+  val lyricsReady = currentLyrics.isUsableFor(currentMediaId)
 
-  LaunchedEffect(playerConnection, currentMediaId) {
+  var positionMs by remember(currentMediaId) { mutableLongStateOf(0L) }
+
+  // The lyric capsule is the only reader of the playback position, and it
+  // only highlights one line per ~second — polling at 50ms rewrote three
+  // state values 20x/second and recomposed the page on every tick. Poll at
+  // 250ms, and only while the capsule can actually be visible.
+  val lyricsPollActive = preferences.lyrics && lyricsReady
+  LaunchedEffect(playerConnection, currentMediaId, lyricsPollActive) {
     while (isActive) {
-      val (position, duration) = playerConnection.positionAndDuration()
-      positionMs = position
-      durationMs = duration
-      progress = if (duration > 0) position.toFloat() / duration else 0f
+      if (lyricsPollActive) {
+        positionMs = playerConnection.positionAndDuration().first
+      }
       delay(POSITION_POLL_MS)
     }
   }
-
-  val lyricsReady = currentLyrics.isUsableFor(currentMediaId)
 
   var lyricsExpanded by rememberSaveable { mutableStateOf(false) }
   var playlistTarget by remember { mutableStateOf<SongItem?>(null) }
@@ -224,7 +225,6 @@ fun MusicFlowScreen(
               val download by downloadUtil.getDownload(item.songId).collectAsState(initial = null)
               val isCurrent = item.songId == currentMediaId
               val currentLyricsText = if (isCurrent) currentLyrics?.lyrics else null
-              val songDuration = remember(item.song.duration) { (item.song.duration ?: 0) * 1000L }
 
               MusicFlowPage(
                 item = item,
@@ -236,9 +236,7 @@ fun MusicFlowScreen(
                 lyricsAvailable = isCurrent && lyricsReady,
                 showLyrics = isCurrent && preferences.lyrics,
                 lyricsText = currentLyricsText,
-                progress = { progress },
                 position = { if (isCurrent) positionMs else 0L },
-                duration = { if (isCurrent && durationMs > 0) durationMs else songDuration },
                 actions =
                   MusicFlowPageActions(
                     onTogglePlay = viewModel::togglePlayPause,
@@ -257,13 +255,6 @@ fun MusicFlowScreen(
                       }
                     },
                     onArtist = { navController.navigate("artist/$it") },
-                    onSeek = { fraction ->
-                      val (_, duration) = playerConnection.positionAndDuration()
-                      if (duration > 0) {
-                        progress = fraction
-                        playerConnection.seekTo((duration * fraction).toLong())
-                      }
-                    },
                     onPrevious = viewModel::previous,
                     onNext = viewModel::next,
                   ),
@@ -632,4 +623,4 @@ private fun Context.isReducedMotion(): Boolean =
 private fun Context.isActiveNetworkMetered(): Boolean =
   (getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager)?.isActiveNetworkMetered ?: true
 
-private const val POSITION_POLL_MS = 50L
+private const val POSITION_POLL_MS = 250L

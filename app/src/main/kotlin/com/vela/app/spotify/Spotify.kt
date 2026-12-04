@@ -15,6 +15,7 @@ import com.vela.app.spotify.models.SpotifyPlaylist
 import com.vela.app.spotify.models.SpotifyPlaylistOwner
 import com.vela.app.spotify.models.SpotifyPlaylistTrack
 import com.vela.app.spotify.models.SpotifyPlaylistTracksRef
+import com.vela.app.spotify.models.SpotifyRecentlyPlayedPage
 import com.vela.app.spotify.models.SpotifyRecommendations
 import com.vela.app.spotify.models.SpotifySavedTrack
 import com.vela.app.spotify.models.SpotifySearchResult
@@ -1092,6 +1093,21 @@ object Spotify {
                 if (seedGenres.isNotEmpty()) parameter("seed_genres", seedGenres.joinToString(","))
                 parameter("limit", limit)
             }
+        }
+
+    // ── Recently Played (REST — no GQL equivalent) ───────────────────
+    //
+    // Melo-equivalent "recently played" row: what the account played
+    // lately, on any device. The web-player token authorizes this the
+    // same way it authorizes me/top/tracks; a failure just drops the row.
+
+    suspend fun recentlyPlayed(limit: Int = 50): Result<List<SpotifyTrack>> =
+        runCatching {
+            val page =
+                authenticatedGet<SpotifyRecentlyPlayedPage>("me/player/recently-played", failFastOn429 = true) {
+                    parameter("limit", limit)
+                }
+            page.items.map { it.track }
         }
 
     // ── Search (GQL: searchDesktop) ─────────────────────────────────────

@@ -3,6 +3,7 @@ package com.vela.app.musicflow
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,7 +20,10 @@ data class MusicFlowFeedState(
   val error: MusicFlowFeedError? = null,
   val hasMore: Boolean = true,
   val isOffline: Boolean = false,
-)
+) {
+  val selectedSongId: String?
+    get() = items.getOrNull(selectedIndex)?.songId
+}
 
 /**
  * Process-scoped swipe discovery feed. Pages are append-only so a page index, once shown, always
@@ -76,7 +80,11 @@ class MusicFlowSession @Inject constructor(private val source: MusicFlowFeedSour
 
       var fetches = 0
       var error: MusicFlowFeedError? = null
-      while (_state.value.items.size < INITIAL_TARGET && cursor?.hasMore == true && fetches < MAX_FETCHES_PER_LOAD) {
+      // First paint only needs a few pages: the now-playing seed is already in
+      // the state, and the feed tops itself up in the background (see
+      // topUpToInitialTarget) instead of blocking the screen on up to
+      // MAX_FETCHES_PER_LOAD sequential radio round-trips.
+      while (_state.value.items.size < FIRST_PAINT_TARGET && cursor?.hasMore == true && fetches < MAX_FETCHES_PER_LOAD) {
         fetches++
         val outcome = fetchAndAppendLocked()
         if (outcome is FetchOutcome.Failed) {
@@ -132,6 +140,31 @@ class MusicFlowSession @Inject constructor(private val source: MusicFlowFeedSour
       }
       items.drop(before)
     }
+
+  /**
+   * Fills the feed up to [INITIAL_TARGET] (and keeps a [PREFETCH_THRESHOLD]-sized
+   * runway ahead of the selected page) without blocking the first paint.
+   * Runs in the background after the feed first opens; [loadMore] is the same
+   * bounded round the swipe path uses, so the two can never append twice.
+   * Stops on the first round that appends nothing (exhausted or failed).
+   */
+  suspend fun topUpToInitialTarget() {
+    while (true) {
+      val current = _state.value
+      val needsFill =
+        current.items.size < INITIAL_TARGET ||
+          current.items.size - current.selectedIndex <= PREFETCH_THRESHOLD
+      if (!needsFill || !current.hasMore) return
+      if (current.isInitialLoading) return
+      if (current.isLoadingMore) {
+        delay(TOP_UP_POLL_MS)
+        continue
+      }
+      val before = current.items.size
+      loadMore()
+      if (_state.value.items.size == before) return
+    }
+  }
 
   fun select(index: Int) {
     _state.update { current ->
@@ -224,8 +257,10 @@ class MusicFlowSession @Inject constructor(private val source: MusicFlowFeedSour
   companion object {
     private const val TAG = "MusicFlowSession"
     const val INITIAL_TARGET = 12
+    const val FIRST_PAINT_TARGET = 4
     const val PREFETCH_THRESHOLD = 4
     const val MAX_FETCHES_PER_LOAD = 3
     const val MAX_FEED_SIZE = 300
+    private const val TOP_UP_POLL_MS = 100L
   }
 }
