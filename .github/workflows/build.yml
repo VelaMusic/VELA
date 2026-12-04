@@ -43,7 +43,7 @@ jobs:
         ENCODED_KEYSTORE: ${{ secrets.KEYSTORE_BASE64 }}
       run: |
         if [ -z "$ENCODED_KEYSTORE" ]; then
-          echo "::warning::KEYSTORE_BASE64 is not configured; the release APK will be unsigned. The debug APK remains installable for testing."
+          echo "::warning::KEYSTORE_BASE64 is not configured; the release APK will be unsigned."
           echo "has_keystore=false" >> "$GITHUB_OUTPUT"
           exit 0
         fi
@@ -53,10 +53,8 @@ jobs:
         ls -la keystore.jks
 
     # Release builds use the configured release signing credentials when
-    # available. The debug variant uses Gradle's standard debug signing key
-    # and applicationIdSuffix=".debug", so it can be installed for testing
-    # without overwriting a production VELA installation.
-    - name: Build Universal GMS Release and Debug APKs
+    # available. Only the release APK is built — no debug APK.
+    - name: Build Universal GMS Release APK
       env:
         KEYSTORE_PATH: ${{ github.workspace }}/keystore.jks
         KEYSTORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
@@ -64,7 +62,7 @@ jobs:
         KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
       run: |
         chmod +x gradlew
-        ./gradlew :app:assembleUniversalGmsRelease :app:assembleUniversalGmsDebug --no-daemon --max-workers=2 --stacktrace
+        ./gradlew :app:assembleUniversalGmsRelease --no-daemon --max-workers=2 --stacktrace
 
     - name: Verify and name APKs
       id: verify_apk
@@ -74,30 +72,17 @@ jobs:
         VERSION_NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -1)
 
         RELEASE_APK=$(find app/build/outputs/apk/universalGms/release -name "*.apk" -type f 2>/dev/null | head -1)
-        DEBUG_APK=$(find app/build/outputs/apk/universalGms/debug -name "*.apk" -type f 2>/dev/null | head -1)
 
         if [ -z "$RELEASE_APK" ]; then
           echo "::error::Universal GMS release APK was not produced."
           exit 1
         fi
-        if [ -z "$DEBUG_APK" ]; then
-          echo "::error::Universal GMS debug APK was not produced."
-          exit 1
-        fi
 
         cp "$RELEASE_APK" "Vela-v${VERSION_NAME}-universal-release.apk"
-        cp "$DEBUG_APK" "Vela-v${VERSION_NAME}-universal-debug.apk"
 
         echo "=== Release APK ==="
         ls -lh "Vela-v${VERSION_NAME}-universal-release.apk"
-        echo "=== Debug APK (signed with the CI debug key; package com.vela.app.debug) ==="
-        ls -lh "Vela-v${VERSION_NAME}-universal-debug.apk"
         echo "release_apk=Vela-v${VERSION_NAME}-universal-release.apk" >> "$GITHUB_OUTPUT"
-        echo "debug_apk=Vela-v${VERSION_NAME}-universal-debug.apk" >> "$GITHUB_OUTPUT"
-
-    - name: Verify Debug APK signature
-      run: |
-        "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs Vela-v*-universal-debug.apk
 
     - name: Verify Release APK signature
       if: steps.decode_keystore.outputs.has_keystore == 'true'
@@ -111,7 +96,6 @@ jobs:
         name: Vela-Universal-GMS-APKs
         path: |
           Vela-v*-universal-release.apk
-          Vela-v*-universal-debug.apk
           app/build/outputs/apk/**/*.apk
         if-no-files-found: error
         retention-days: 30
