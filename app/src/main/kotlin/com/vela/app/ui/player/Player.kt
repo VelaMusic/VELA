@@ -1529,7 +1529,7 @@ fun BottomSheetPlayer(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
-                                        painter = painterResource(R.drawable.ic_launcher_nobg),
+                                        painter = painterResource(R.drawable.ic_vela_symbol),
                                         contentDescription = null,
                                         modifier = Modifier
                                             .size(32.dp),
