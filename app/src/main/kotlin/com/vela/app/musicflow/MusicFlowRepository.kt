@@ -127,15 +127,14 @@ constructor(
               async {
                 seed ?: return@async null
                 runCatching { radio(WatchEndpoint(videoId = seed.song.id, playlistId = "RDAMVM${seed.song.id}"), null) }
-                  .onSuccess { (songs, endpoint, continuation) ->
-                    Triple(songs.map { MusicFlowItem(it, seed.source) }, endpoint, continuation) to seed.source
-                  }
                   .onFailure {
                     if (it is CancellationException) throw it
                     networkFailure = it
                     Timber.tag(TAG).w(it, "Radio fetch failed for a swipe discovery seed")
                   }
-                  .getOrNull()
+                  .getOrNull()?.let { (songs, endpoint, continuation) ->
+                    Triple(songs.map { MusicFlowItem(it, seed.source) }, endpoint, continuation) to seed.source
+                  }
               }
             }.map { it.await() }
           }

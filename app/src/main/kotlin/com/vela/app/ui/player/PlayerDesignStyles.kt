@@ -56,6 +56,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -94,9 +95,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -112,6 +115,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -122,6 +126,7 @@ import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
 import coil3.compose.AsyncImage
 import coil3.imageLoader
+import coil3.request.allowHardware
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
@@ -131,6 +136,8 @@ import com.vela.app.constants.EnableHapticsKey
 import com.vela.app.constants.PlayerHorizontalPadding
 import com.vela.app.constants.PlayerStyle
 import com.vela.app.db.entities.FormatEntity
+import com.vela.app.extensions.togglePlayPause
+import com.vela.app.extensions.toggleRepeatMode
 import com.vela.app.models.MediaMetadata
 import com.vela.app.playback.PlayerConnection
 import com.vela.app.ui.component.BottomSheetPageState
@@ -149,6 +156,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import android.content.res.Configuration
+import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
 @Composable
@@ -996,9 +1004,10 @@ fun V8PlayerControlsContent(
     }
     val onTitleClick = remember(mediaMetadata.album, navController, state) {
         {
-            if (mediaMetadata.album != null) {
+            val album = mediaMetadata.album
+            if (album != null) {
                 state.snapTo(state.collapsedBound)
-                navController.navigate("album/${mediaMetadata.album.id}")
+                navController.navigate("album/${album.id}")
             }
         }
     }
@@ -1162,9 +1171,10 @@ fun V8PlayerContent(
     }
 
     val onTitleClick = {
-        if (mediaMetadata.album != null) {
+        val album = mediaMetadata.album
+        if (album != null) {
             state.snapTo(state.collapsedBound)
-            navController.navigate("album/${mediaMetadata.album.id}")
+            navController.navigate("album/${album.id}")
         }
     }
     val firstArtistId = mediaMetadata.artists.firstOrNull()?.id
@@ -2048,9 +2058,10 @@ fun V9PlayerContent(
         mediaMetadata.artists.joinToString(", ") { it.name }
     }
     val onTitleClick = {
-        if (mediaMetadata.album != null) {
+        val album = mediaMetadata.album
+        if (album != null) {
             state.snapTo(state.collapsedBound)
-            navController.navigate("album/${mediaMetadata.album.id}")
+            navController.navigate("album/${album.id}")
         }
     }
     val firstArtistId = mediaMetadata.artists.firstOrNull()?.id
@@ -2862,7 +2873,8 @@ private fun V9ActionPill(
     }
 }
 
-private fun V8PlayerBackdrop(
+@Composable
+internal fun V8PlayerBackdrop(
     thumbnailUrl: String?,
     backdropBlurAmount: Int,
     modifier: Modifier = Modifier,
@@ -3019,7 +3031,7 @@ private fun BackdropBlurApi30(
 }
 
 @Composable
-private fun V7PlayerBackdrop(
+internal fun V7PlayerBackdrop(
     thumbnailUrl: String?,
     canvasStaticUrl: String?,
     canvasPrimaryUrl: String?,
@@ -3359,7 +3371,7 @@ private data class V7PlayerBackdropState(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun LittlePlayerContent(
+internal fun LittlePlayerContent(
     mediaMetadata: MediaMetadata,
     sliderPosition: Long?,
     positionMs: Long,
@@ -3561,7 +3573,7 @@ private fun LittlePlayerContent(
 }
 
 @Composable
-private fun LandscapeLikeBox(
+internal fun LandscapeLikeBox(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
@@ -3601,7 +3613,7 @@ private fun LandscapeLikeBox(
     }
 }
 
-private fun Modifier.littlePlayerOverlayGestures(
+internal fun Modifier.littlePlayerOverlayGestures(
     seekEnabled: Boolean,
     durationMs: Long,
     progressFraction: Float,
