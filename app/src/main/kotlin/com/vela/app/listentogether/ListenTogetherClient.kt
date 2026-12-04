@@ -141,8 +141,13 @@ class ListenTogetherClient @Inject constructor(
 ) {
     companion object {
         private const val TAG = "ListenTogether"
-        private val DEFAULT_SERVER_URL = ListenTogetherServers.defaultServerUrl
-        private const val MAX_RECONNECT_ATTEMPTS = 15  
+        // Read live (not captured once): both values can change from Firebase
+        // Remote Config after app start, and the server URL also changes when
+        // server.json loads. See RemoteConfigManager.
+        private val DEFAULT_SERVER_URL: String
+            get() = ListenTogetherServers.defaultServerUrl
+        private val MAX_RECONNECT_ATTEMPTS: Int
+            get() = com.vela.app.utils.remoteconfig.RemoteConfigManager.togetherMaxReconnectAttempts.toInt()
         private const val INITIAL_RECONNECT_DELAY_MS = 1000L  
         private const val MAX_RECONNECT_DELAY_MS = 120000L  
         private const val PING_INTERVAL_MS = 25000L

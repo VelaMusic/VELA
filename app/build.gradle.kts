@@ -256,6 +256,7 @@ dependencies {
     // so native crashes are reported too. The Crashlytics Gradle plugin picks
     // this dependency up and uploads native symbols on release builds.
     "gmsImplementation"("com.google.firebase:firebase-crashlytics-ndk")
+    "gmsImplementation"("com.google.firebase:firebase-config")
 
     // Google Drive Sync - GMS flavor only
     "gmsImplementation"(libs.play.services.auth)
