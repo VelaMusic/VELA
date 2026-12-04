@@ -986,8 +986,22 @@ fun BottomSheetPlayer(
         }
     }
 
+    // Dynamic queue peek height, as in the reference player: V9's 72dp
+    // pill (+ 42dp sleep chip when the timer runs, + 24dp codec row)
+    // and the codec row on other styles do not fit the fixed 64dp peek.
+    val dynamicQueuePeekHeight =
+        if (playerStyle == PlayerStyle.V9) {
+            88.dp +
+                (if (showCodecOnPlayer) 24.dp else 0.dp) +
+                (if (sleepTimerEnabled) 42.dp else 0.dp)
+        } else if (showCodecOnPlayer) {
+            88.dp
+        } else {
+            QueuePeekHeight
+        }
+
     val dismissedBound =
-        QueuePeekHeight +
+        dynamicQueuePeekHeight +
             WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()
 
     val queueSheetState = rememberBottomSheetState(
@@ -1823,6 +1837,14 @@ fun BottomSheetPlayer(
                                 mediaMetadata = mediaMetadata,
                                 navController = navController,
                                 playerBottomSheetState = state,
+                                sleepTimerEnabled = sleepTimerEnabled,
+                                onSleepTimerClick = {
+                                    if (playerConnection.service.sleepTimer.isActive) {
+                                        playerConnection.service.sleepTimer.clear()
+                                    } else {
+                                        showSleepTimerDialog = true
+                                    }
+                                },
                                 onShowDetailsDialog = {
                                     mediaMetadata.id.let {
                                         bottomSheetPageState.show {
@@ -2951,6 +2973,14 @@ fun BottomSheetPlayer(
                                             onSliderValueChangeFinished = onSliderValueChangeFinished,
                                             onVolumeChange = onPlayerVolumeChange,
                                             landscape = true,
+                                            sleepTimerEnabled = sleepTimerEnabled,
+                                            onSleepTimerClick = {
+                                                if (playerConnection.service.sleepTimer.isActive) {
+                                                    playerConnection.service.sleepTimer.clear()
+                                                } else {
+                                                    showSleepTimerDialog = true
+                                                }
+                                            },
                                             onPlayPauseClickOverride = onPlayPauseClick,
                                         )
                                     }
@@ -3007,6 +3037,14 @@ fun BottomSheetPlayer(
                                         onSliderValueChangeFinished = onSliderValueChangeFinished,
                                         onVolumeChange = onPlayerVolumeChange,
                                         landscape = true,
+                                        sleepTimerEnabled = sleepTimerEnabled,
+                                        onSleepTimerClick = {
+                                            if (playerConnection.service.sleepTimer.isActive) {
+                                                playerConnection.service.sleepTimer.clear()
+                                            } else {
+                                                showSleepTimerDialog = true
+                                            }
+                                        },
                                         onPlayPauseClickOverride = onPlayPauseClick,
                                         modifier = Modifier
                                             .fillMaxSize()
@@ -3205,6 +3243,14 @@ fun BottomSheetPlayer(
                                             onSliderValueChange = onSliderValueChange,
                                             onSliderValueChangeFinished = onSliderValueChangeFinished,
                                             onVolumeChange = onPlayerVolumeChange,
+                                            sleepTimerEnabled = sleepTimerEnabled,
+                                            onSleepTimerClick = {
+                                                if (playerConnection.service.sleepTimer.isActive) {
+                                                    playerConnection.service.sleepTimer.clear()
+                                                } else {
+                                                    showSleepTimerDialog = true
+                                                }
+                                            },
                                             onPlayPauseClickOverride = onPlayPauseClick,
                                         )
                                     }
@@ -3262,6 +3308,14 @@ fun BottomSheetPlayer(
                                         onSliderValueChange = onSliderValueChange,
                                         onSliderValueChangeFinished = onSliderValueChangeFinished,
                                         onVolumeChange = onPlayerVolumeChange,
+                                        sleepTimerEnabled = sleepTimerEnabled,
+                                        onSleepTimerClick = {
+                                            if (playerConnection.service.sleepTimer.isActive) {
+                                                playerConnection.service.sleepTimer.clear()
+                                            } else {
+                                                showSleepTimerDialog = true
+                                            }
+                                        },
                                         onPlayPauseClickOverride = onPlayPauseClick,
                                         modifier = Modifier
                                             .fillMaxSize()
@@ -3408,6 +3462,8 @@ fun BottomSheetPlayer(
             pureBlack = pureBlack,
             showInlineLyrics = showInlineLyrics,
             playerBackground = playerBackground,
+            playerStyle = playerStyle,
+            showCodecOnPlayer = showCodecOnPlayer,
             onToggleLyrics = {
                 showInlineLyrics = !showInlineLyrics
             },
@@ -3499,7 +3555,9 @@ fun MoreActionsButton(
     navController: NavController,
     state: BottomSheetState,
     textButtonColor: Color,
-    iconButtonColor: Color
+    iconButtonColor: Color,
+    sleepTimerEnabled: Boolean = false,
+    onSleepTimerClick: (() -> Unit)? = null,
 ) {
     val menuState = LocalMenuState.current
     val bottomSheetPageState = LocalBottomSheetPageState.current
@@ -3515,6 +3573,8 @@ fun MoreActionsButton(
                         mediaMetadata = mediaMetadata,
                         navController = navController,
                         playerBottomSheetState = state,
+                        sleepTimerEnabled = sleepTimerEnabled,
+                        onSleepTimerClick = onSleepTimerClick,
                         onShowDetailsDialog = {
                             mediaMetadata.id.let {
                                 bottomSheetPageState.show {
@@ -3542,6 +3602,8 @@ private fun PlayerMoreMenuButton(
     state: BottomSheetState,
     textButtonColor: Color,
     iconButtonColor: Color,
+    sleepTimerEnabled: Boolean = false,
+    onSleepTimerClick: (() -> Unit)? = null,
 ) {
     val menuState = LocalMenuState.current
     val bottomSheetPageState = LocalBottomSheetPageState.current
@@ -3559,6 +3621,8 @@ private fun PlayerMoreMenuButton(
                         mediaMetadata = mediaMetadata,
                         navController = navController,
                         playerBottomSheetState = state,
+                        sleepTimerEnabled = sleepTimerEnabled,
+                        onSleepTimerClick = onSleepTimerClick,
                         onShowDetailsDialog = {
                             mediaMetadata.id.let {
                                 bottomSheetPageState.show {

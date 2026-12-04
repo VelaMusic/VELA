@@ -59,6 +59,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.SnackbarDuration
@@ -102,6 +103,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -115,9 +117,11 @@ import com.vela.app.LocalPlayerConnection
 import com.vela.app.R
 import com.vela.app.constants.ListItemHeight
 import com.vela.app.constants.PlayerBackgroundStyle
+import com.vela.app.constants.PlayerStyle
 import com.vela.app.constants.QueueEditLockKey
 import com.vela.app.constants.ShowCommentButtonKey
 import com.vela.app.constants.UseNewPlayerDesignKey
+import com.vela.app.db.entities.FormatEntity
 import com.vela.app.extensions.metadata
 import com.vela.app.extensions.move
 import com.vela.app.extensions.toggleRepeatMode
@@ -145,7 +149,9 @@ import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
 import android.bluetooth.BluetoothDevice
+import android.media.AudioDeviceInfo
 import android.os.Build
+import android.provider.Settings
 import android.os.Handler
 import android.os.Looper
 import com.vela.app.vela.isBluetoothHeadphoneConnected
@@ -176,6 +182,8 @@ fun Queue(
     pureBlack: Boolean,
     showInlineLyrics: Boolean,
     playerBackground: PlayerBackgroundStyle = PlayerBackgroundStyle.DEFAULT,
+    playerStyle: PlayerStyle = PlayerStyle.V4,
+    showCodecOnPlayer: Boolean = false,
     onToggleLyrics: () -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -317,27 +325,127 @@ fun Queue(
         },
         collapsedContent = {
             if (useNewPlayerDesign) {
-                // The old player's action bar (queue / sleep / lyrics /
-                // shuffle / repeat / menu) used to live here as the queue
-                // sheet's peek, below the new player styles' own controls.
-                // It duplicated controls the styles already carry, so the
-                // peek is now just a drag handle: swipe up to open the queue,
-                // or use the style's own Queue button.
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .windowInsetsPadding(
-                            WindowInsets.systemBars.only(
-                                WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
-                            ),
-                        ),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(width = 36.dp, height = 4.dp)
-                            .clip(RoundedCornerShape(2.dp))
-                            .background(TextBackgroundColor.copy(alpha = 0.4f))
+                // Per-style peek rows, restored from the reference player
+                // (NomaTune QueueFooter -> QueueCollapsedContentV*): queue,
+                // sleep timer and lyrics below the transport for every
+                // style, plus the menu where the style carries one. The
+                // bare drag handle that replaced them left lyrics and
+                // sleep unreachable in every style (except V9's own
+                // in-style buttons) and queue reachable only via an
+                // unlabelled swipe. No shuffle/repeat is restored here
+                // except inside V9's own lower pill, where the transport
+                // has none and the pill is the reference layout.
+                val onSleepTimerClick: () -> Unit = {
+                    if (!isListenTogetherGuest) {
+                        if (sleepTimerEnabled) {
+                            playerConnection.service.sleepTimer.clear()
+                        } else {
+                            showSleepTimerDialog = true
+                        }
+                    }
+                }
+                val onMenuClick: () -> Unit = {
+                    menuState.show {
+                        PlayerMenu(
+                            mediaMetadata = mediaMetadata,
+                            navController = navController,
+                            playerBottomSheetState = playerBottomSheetState,
+                            sleepTimerEnabled = sleepTimerEnabled,
+                            onSleepTimerClick = onSleepTimerClick,
+                            onShowDetailsDialog = {
+                                mediaMetadata?.id?.let {
+                                    bottomSheetPageState.show {
+                                        ShowMediaInfo(it)
+                                    }
+                                }
+                            },
+                            onDismiss = menuState::dismiss
+                        )
+                    }
+                }
+                val onExpandQueue: () -> Unit = { state.expandSoft() }
+                when (playerStyle) {
+                    PlayerStyle.V1 -> QueueCollapsedContentV1(
+                        showCodecOnPlayer = showCodecOnPlayer,
+                        currentFormat = currentFormat,
+                        textBackgroundColor = TextBackgroundColor,
+                        sleepTimerEnabled = sleepTimerEnabled,
+                        sleepTimerTimeLeft = sleepTimerTimeLeft,
+                        onExpandQueue = onExpandQueue,
+                        onSleepTimerClick = onSleepTimerClick,
+                        onShowLyrics = onToggleLyrics,
+                    )
+                    PlayerStyle.V2 -> QueueCollapsedContentV2(
+                        showCodecOnPlayer = showCodecOnPlayer,
+                        currentFormat = currentFormat,
+                        textBackgroundColor = TextBackgroundColor,
+                        textButtonColor = textButtonColor,
+                        iconButtonColor = iconButtonColor,
+                        sleepTimerEnabled = sleepTimerEnabled,
+                        sleepTimerTimeLeft = sleepTimerTimeLeft,
+                        onExpandQueue = onExpandQueue,
+                        onSleepTimerClick = onSleepTimerClick,
+                        onShowLyrics = onToggleLyrics,
+                        onMenuClick = onMenuClick,
+                    )
+                    PlayerStyle.V3 -> QueueCollapsedContentV3(
+                        showCodecOnPlayer = showCodecOnPlayer,
+                        currentFormat = currentFormat,
+                        textBackgroundColor = TextBackgroundColor,
+                        sleepTimerEnabled = sleepTimerEnabled,
+                        sleepTimerTimeLeft = sleepTimerTimeLeft,
+                        onExpandQueue = onExpandQueue,
+                        onSleepTimerClick = onSleepTimerClick,
+                        onShowLyrics = onToggleLyrics,
+                        onMenuClick = onMenuClick,
+                    )
+                    PlayerStyle.V4, PlayerStyle.V6 -> QueueCollapsedContentV4(
+                        showCodecOnPlayer = showCodecOnPlayer,
+                        currentFormat = currentFormat,
+                        textBackgroundColor = TextBackgroundColor,
+                        textButtonColor = textButtonColor,
+                        iconButtonColor = iconButtonColor,
+                        sleepTimerEnabled = sleepTimerEnabled,
+                        sleepTimerTimeLeft = sleepTimerTimeLeft,
+                        onExpandQueue = onExpandQueue,
+                        onSleepTimerClick = onSleepTimerClick,
+                        onShowLyrics = onToggleLyrics,
+                    )
+                    PlayerStyle.V7, PlayerStyle.V8 -> QueueCollapsedContentV7(
+                        showCodecOnPlayer = showCodecOnPlayer,
+                        currentFormat = currentFormat,
+                        textBackgroundColor = TextBackgroundColor,
+                        sleepTimerEnabled = sleepTimerEnabled,
+                        sleepTimerTimeLeft = sleepTimerTimeLeft,
+                        onExpandQueue = onExpandQueue,
+                        onShowLyrics = onToggleLyrics,
+                        onSleepTimerClick = onSleepTimerClick,
+                        onDeviceClick = {
+                            val intent = Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            context.startActivity(intent)
+                        },
+                    )
+                    PlayerStyle.V9 -> QueueCollapsedContentV9(
+                        showCodecOnPlayer = showCodecOnPlayer,
+                        currentFormat = currentFormat,
+                        textBackgroundColor = TextBackgroundColor,
+                        sleepTimerEnabled = sleepTimerEnabled,
+                        sleepTimerTimeLeft = sleepTimerTimeLeft,
+                        shuffleModeEnabled = shuffleModeEnabled,
+                        repeatMode = repeatMode,
+                        onShuffleClick = {
+                            if (!isListenTogetherGuest) {
+                                playerConnection.player.shuffleModeEnabled = !shuffleModeEnabled
+                            }
+                        },
+                        onRepeatModeClick = {
+                            if (!isListenTogetherGuest) {
+                                playerConnection.player.toggleRepeatMode()
+                            }
+                        },
+                        onMenuClick = onMenuClick,
+                        onSleepTimerClick = onSleepTimerClick,
                     )
                 }
             } else {
@@ -730,6 +838,16 @@ fun Queue(
                                         mediaMetadata = mediaMetadata,
                                         navController = navController,
                                         playerBottomSheetState = playerBottomSheetState,
+                                        sleepTimerEnabled = sleepTimerEnabled,
+                                        onSleepTimerClick = {
+                                            if (!isListenTogetherGuest) {
+                                                if (sleepTimerEnabled) {
+                                                    playerConnection.service.sleepTimer.clear()
+                                                } else {
+                                                    showSleepTimerDialog = true
+                                                }
+                                            }
+                                        },
                                         onShowDetailsDialog = {
                                             mediaMetadata?.id?.let {
                                                 bottomSheetPageState.show {
@@ -1279,5 +1397,1047 @@ fun Queue(
             videoId = mediaMetadata?.id ?: "",
             onDismiss = { showCommentSheet = false }
         )
+    }
+}
+
+/**
+ * Codec information row displayed when showCodecOnPlayer is enabled.
+ * Ported from the reference player's QueueComponents CodecInfoRow.
+ */
+@Composable
+private fun CodecInfoRow(
+    codec: String,
+    bitrate: String,
+    fileSize: String,
+    textColor: Color,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = 30.dp, end = 30.dp, top = 6.dp, bottom = 2.dp)
+    ) {
+        Text(
+            text = buildString {
+                append(codec)
+                if (bitrate != "Unknown") {
+                    append(" • ")
+                    append(bitrate)
+                }
+                if (fileSize.isNotEmpty()) {
+                    append(" • ")
+                    append(fileSize)
+                }
+            },
+            style = MaterialTheme.typography.labelSmall,
+            fontFamily = FontFamily.Monospace,
+            color = textColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+/**
+ * V1 Classic collapsed queue content (text buttons).
+ * Ported from the reference player's QueueCollapsedContentV1.
+ */
+@Composable
+private fun QueueCollapsedContentV1(
+    showCodecOnPlayer: Boolean,
+    currentFormat: FormatEntity?,
+    textBackgroundColor: Color,
+    sleepTimerEnabled: Boolean,
+    sleepTimerTimeLeft: Long,
+    onExpandQueue: () -> Unit,
+    onSleepTimerClick: () -> Unit,
+    onShowLyrics: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        if (showCodecOnPlayer && currentFormat != null) {
+            val codec = currentFormat.mimeType.substringAfter("/").uppercase()
+            val bitrate = "${currentFormat.bitrate / 1000} kbps"
+            val fileSize = if (currentFormat.contentLength > 0) {
+                "${(currentFormat.contentLength / 1024.0 / 1024.0).roundToInt()} MB"
+            } else ""
+
+            CodecInfoRow(
+                codec = codec,
+                bitrate = bitrate,
+                fileSize = fileSize,
+                textColor = textBackgroundColor.copy(alpha = 0.7f)
+            )
+        }
+
+        Row(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 30.dp, vertical = 12.dp)
+                .windowInsetsPadding(
+                    WindowInsets.systemBars
+                        .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
+                ),
+        ) {
+            TextButton(
+                onClick = onExpandQueue,
+                modifier = Modifier.weight(1f),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.queue_music),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = textBackgroundColor
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(id = R.string.queue),
+                        color = textBackgroundColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.basicMarquee()
+                    )
+                }
+            }
+
+            TextButton(
+                onClick = onSleepTimerClick,
+                modifier = Modifier.weight(1.2f),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.bedtime),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = textBackgroundColor
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    AnimatedContent(
+                        label = "sleepTimer",
+                        targetState = sleepTimerEnabled,
+                    ) { enabled ->
+                        if (enabled) {
+                            Text(
+                                text = makeTimeString(sleepTimerTimeLeft),
+                                color = textBackgroundColor,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.basicMarquee()
+                            )
+                        } else {
+                            Text(
+                                text = stringResource(id = R.string.sleep_timer),
+                                color = textBackgroundColor,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.basicMarquee()
+                            )
+                        }
+                    }
+                }
+            }
+
+            TextButton(
+                onClick = onShowLyrics,
+                modifier = Modifier.weight(1f),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.lyrics),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = textBackgroundColor
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(id = R.string.lyrics),
+                        color = textBackgroundColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.basicMarquee()
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * V2 Modern collapsed queue content.
+ * Ported from the reference player's QueueCollapsedContentV2, WITHOUT its
+ * repeat box: the repeat control would duplicate the transport and the
+ * task forbids restoring it. Queue / sleep / lyrics 42dp icon boxes,
+ * then the big menu circle at the end.
+ */
+@Composable
+private fun QueueCollapsedContentV2(
+    showCodecOnPlayer: Boolean,
+    currentFormat: FormatEntity?,
+    textBackgroundColor: Color,
+    textButtonColor: Color,
+    iconButtonColor: Color,
+    sleepTimerEnabled: Boolean,
+    sleepTimerTimeLeft: Long,
+    onExpandQueue: () -> Unit,
+    onSleepTimerClick: () -> Unit,
+    onShowLyrics: () -> Unit,
+    onMenuClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        if (showCodecOnPlayer && currentFormat != null) {
+            val codec =
+                currentFormat.codecs
+                    .takeIf { it.isNotBlank() }
+                    ?: currentFormat.mimeType.substringAfter("/", missingDelimiterValue = currentFormat.mimeType).uppercase()
+
+            val container =
+                currentFormat.mimeType.substringAfter("/", missingDelimiterValue = currentFormat.mimeType).uppercase()
+
+            val codecLabel =
+                if (container.isNotBlank() && !codec.equals(container, ignoreCase = true)) {
+                    "$codec ($container)"
+                } else {
+                    codec
+                }
+
+            val bitrate =
+                if (currentFormat.bitrate > 0) {
+                    "${currentFormat.bitrate / 1000} kbps"
+                } else {
+                    "Unknown"
+                }
+
+            val sampleRateText =
+                currentFormat.sampleRate?.takeIf { it > 0 }?.let { sampleRate ->
+                    val khz = (sampleRate / 100.0).roundToInt() / 10.0
+                    "$khz kHz"
+                }
+
+            val fileSizeText =
+                if (currentFormat.contentLength > 0) {
+                    "${(currentFormat.contentLength / 1024.0 / 1024.0).roundToInt()} MB"
+                } else {
+                    ""
+                }
+
+            val extraText =
+                listOfNotNull(sampleRateText, fileSizeText.takeIf { it.isNotBlank() })
+                    .joinToString(separator = " • ")
+
+            CodecInfoRow(
+                codec = codecLabel,
+                bitrate = bitrate,
+                fileSize = extraText,
+                textColor = textBackgroundColor.copy(alpha = 0.7f),
+            )
+        }
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 30.dp, vertical = 10.dp)
+                .windowInsetsPadding(
+                    WindowInsets.systemBars.only(
+                        WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
+                    ),
+                ),
+        ) {
+            val buttonSize = 42.dp
+            val iconSize = 24.dp
+            val borderColor = textBackgroundColor.copy(alpha = 0.35f)
+
+            // Queue button
+            Box(
+                modifier = Modifier
+                    .size(buttonSize)
+                    .clip(
+                        RoundedCornerShape(
+                            topStart = 50.dp,
+                            bottomStart = 50.dp,
+                            topEnd = 10.dp,
+                            bottomEnd = 10.dp
+                        )
+                    )
+                    .border(
+                        1.dp,
+                        borderColor,
+                        RoundedCornerShape(
+                            topStart = 50.dp,
+                            bottomStart = 50.dp,
+                            topEnd = 10.dp,
+                            bottomEnd = 10.dp
+                        )
+                    )
+                    .clickable { onExpandQueue() },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.queue_music),
+                    contentDescription = null,
+                    modifier = Modifier.size(iconSize),
+                    tint = textBackgroundColor
+                )
+            }
+
+            // Sleep timer button
+            Box(
+                modifier = Modifier
+                    .size(buttonSize)
+                    .clip(RoundedCornerShape(10.dp))
+                    .border(1.dp, borderColor, RoundedCornerShape(10.dp))
+                    .clickable { onSleepTimerClick() },
+                contentAlignment = Alignment.Center
+            ) {
+                AnimatedContent(
+                    label = "sleepTimer",
+                    targetState = sleepTimerEnabled,
+                ) { enabled ->
+                    if (enabled) {
+                        Text(
+                            text = makeTimeString(sleepTimerTimeLeft),
+                            color = textBackgroundColor,
+                            fontSize = 10.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .basicMarquee()
+                        )
+                    } else {
+                        Icon(
+                            painter = painterResource(id = R.drawable.bedtime),
+                            contentDescription = null,
+                            modifier = Modifier.size(iconSize),
+                            tint = textBackgroundColor
+                        )
+                    }
+                }
+            }
+
+            // Lyrics button
+            Box(
+                modifier = Modifier
+                    .size(buttonSize)
+                    .clip(RoundedCornerShape(10.dp))
+                    .border(1.dp, borderColor, RoundedCornerShape(10.dp))
+                    .clickable { onShowLyrics() },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.lyrics),
+                    contentDescription = null,
+                    modifier = Modifier.size(iconSize),
+                    tint = textBackgroundColor
+                )
+            }
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            // Menu button
+            Box(
+                modifier = Modifier
+                    .size(buttonSize)
+                    .clip(CircleShape)
+                    .background(textButtonColor)
+                    .clickable { onMenuClick() },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.more_vert),
+                    contentDescription = null,
+                    modifier = Modifier.size(iconSize),
+                    tint = iconButtonColor
+                )
+            }
+        }
+    }
+}
+
+/**
+ * V3 Minimal collapsed queue content.
+ * Ported from the reference player's QueueCollapsedContentV3: queue /
+ * sleep / lyrics boxes + the 36dp menu button at the end. No repeat.
+ */
+@Composable
+private fun QueueCollapsedContentV3(
+    showCodecOnPlayer: Boolean,
+    currentFormat: FormatEntity?,
+    textBackgroundColor: Color,
+    sleepTimerEnabled: Boolean,
+    sleepTimerTimeLeft: Long,
+    onExpandQueue: () -> Unit,
+    onSleepTimerClick: () -> Unit,
+    onShowLyrics: () -> Unit,
+    onMenuClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        if (showCodecOnPlayer && currentFormat != null) {
+            val codec = currentFormat.mimeType.substringAfter("/").uppercase()
+            val bitrate = "${currentFormat.bitrate / 1000} kbps"
+
+            CodecInfoRow(
+                codec = codec,
+                bitrate = bitrate,
+                fileSize = "",
+                textColor = textBackgroundColor.copy(alpha = 0.5f)
+            )
+        }
+
+        Row(
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 10.dp)
+                .windowInsetsPadding(
+                    WindowInsets.systemBars.only(
+                        WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
+                    ),
+                ),
+        ) {
+            // Queue button
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable { onExpandQueue() }
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.queue_music),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                        tint = textBackgroundColor.copy(alpha = 0.7f)
+                    )
+                    Text(
+                        text = stringResource(id = R.string.queue),
+                        color = textBackgroundColor.copy(alpha = 0.7f),
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1
+                    )
+                }
+            }
+
+            // Sleep timer button
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable { onSleepTimerClick() }
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                AnimatedContent(
+                    label = "sleepTimer",
+                    targetState = sleepTimerEnabled,
+                ) { enabled ->
+                    if (enabled) {
+                        Text(
+                            text = makeTimeString(sleepTimerTimeLeft),
+                            color = textBackgroundColor.copy(alpha = 0.85f),
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1
+                        )
+                    } else {
+                        Icon(
+                            painter = painterResource(id = R.drawable.bedtime),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                            tint = textBackgroundColor.copy(alpha = 0.7f)
+                        )
+                    }
+                }
+            }
+
+            // Lyrics button
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable { onShowLyrics() }
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.lyrics),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                        tint = textBackgroundColor.copy(alpha = 0.7f)
+                    )
+                    Text(
+                        text = stringResource(id = R.string.lyrics),
+                        color = textBackgroundColor.copy(alpha = 0.7f),
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1
+                    )
+                }
+            }
+
+            // Menu button
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable { onMenuClick() },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.more_vert),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                    tint = textBackgroundColor.copy(alpha = 0.7f)
+                )
+            }
+        }
+    }
+}
+
+/**
+ * V4 Cinematic / V6 Expressive collapsed queue content (pill buttons).
+ * Ported from the reference player's QueueCollapsedContentV4. No menu
+ * button here: V4's / V6's menu stays in the title row (already present).
+ */
+@Composable
+private fun QueueCollapsedContentV4(
+    showCodecOnPlayer: Boolean,
+    currentFormat: FormatEntity?,
+    textBackgroundColor: Color,
+    textButtonColor: Color,
+    iconButtonColor: Color,
+    sleepTimerEnabled: Boolean,
+    sleepTimerTimeLeft: Long,
+    onExpandQueue: () -> Unit,
+    onSleepTimerClick: () -> Unit,
+    onShowLyrics: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        if (showCodecOnPlayer && currentFormat != null) {
+            val codec = currentFormat.mimeType.substringAfter("/").uppercase()
+            val bitrate = "${currentFormat.bitrate / 1000} kbps"
+            val fileSize = if (currentFormat.contentLength > 0) {
+                "${(currentFormat.contentLength / 1024.0 / 1024.0).roundToInt()} MB"
+            } else ""
+
+            CodecInfoRow(
+                codec = codec,
+                bitrate = bitrate,
+                fileSize = fileSize,
+                textColor = textBackgroundColor.copy(alpha = 0.6f)
+            )
+        }
+
+        Row(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 8.dp)
+                .windowInsetsPadding(
+                    WindowInsets.systemBars.only(
+                        WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
+                    ),
+                ),
+        ) {
+            val buttonSize = 48.dp
+            val iconSize = 22.dp
+
+            // Queue button (pill)
+            Box(
+                modifier = Modifier
+                    .height(buttonSize)
+                    .weight(1f)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(textBackgroundColor.copy(alpha = 0.1f))
+                    .clickable { onExpandQueue() },
+                contentAlignment = Alignment.Center
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.queue_music),
+                        contentDescription = null,
+                        modifier = Modifier.size(iconSize),
+                        tint = textBackgroundColor
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(id = R.string.queue),
+                        color = textBackgroundColor,
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.width(10.dp))
+
+            // Sleep timer button (circle)
+            Box(
+                modifier = Modifier
+                    .size(buttonSize)
+                    .clip(CircleShape)
+                    .background(
+                        if (sleepTimerEnabled) textBackgroundColor.copy(alpha = 0.2f)
+                        else textBackgroundColor.copy(alpha = 0.1f)
+                    )
+                    .clickable { onSleepTimerClick() },
+                contentAlignment = Alignment.Center
+            ) {
+                AnimatedContent(
+                    label = "sleepTimer",
+                    targetState = sleepTimerEnabled,
+                ) { enabled ->
+                    if (enabled) {
+                        Text(
+                            text = makeTimeString(sleepTimerTimeLeft),
+                            color = textBackgroundColor,
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .basicMarquee()
+                        )
+                    } else {
+                        Icon(
+                            painter = painterResource(id = R.drawable.bedtime),
+                            contentDescription = null,
+                            modifier = Modifier.size(iconSize),
+                            tint = textBackgroundColor
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.width(10.dp))
+
+            // Lyrics button (pill)
+            Box(
+                modifier = Modifier
+                    .height(buttonSize)
+                    .weight(1f)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(textBackgroundColor.copy(alpha = 0.1f))
+                    .clickable { onShowLyrics() },
+                contentAlignment = Alignment.Center
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.lyrics),
+                        contentDescription = null,
+                        modifier = Modifier.size(iconSize),
+                        tint = textBackgroundColor
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(id = R.string.lyrics),
+                        color = textBackgroundColor,
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * V7 Immersive / V8 Immersive Extended collapsed queue content.
+ * Ported from the reference player's QueueCollapsedContentV7: three 42dp
+ * circles (queue, lyrics, sleep + countdown) plus the Bluetooth /
+ * Speaker device pill. No menu button here: V7's / V8's menu stays in
+ * the metadata row (already present).
+ */
+@Composable
+private fun QueueCollapsedContentV7(
+    showCodecOnPlayer: Boolean,
+    currentFormat: FormatEntity?,
+    textBackgroundColor: Color,
+    sleepTimerEnabled: Boolean,
+    sleepTimerTimeLeft: Long,
+    onExpandQueue: () -> Unit,
+    onShowLyrics: () -> Unit,
+    onSleepTimerClick: () -> Unit,
+    onDeviceClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val audioManager = remember(context) {
+        context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    }
+    val deviceName = remember(audioManager) {
+        audioManager
+            .getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+            .firstOrNull {
+                it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
+                    it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+                    it.type == AudioDeviceInfo.TYPE_BLE_HEADSET
+            }?.productName
+            ?.toString() ?: "Speaker"
+    }
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        if (showCodecOnPlayer && currentFormat != null) {
+            val codec = currentFormat.mimeType.substringAfter("/").uppercase()
+            val bitrate = "${currentFormat.bitrate / 1000} kbps"
+            val fileSize = if (currentFormat.contentLength > 0) {
+                "${(currentFormat.contentLength / 1024.0 / 1024.0).roundToInt()} MB"
+            } else ""
+
+            CodecInfoRow(
+                codec = codec,
+                bitrate = bitrate,
+                fileSize = fileSize,
+                textColor = textBackgroundColor.copy(alpha = 0.6f)
+            )
+        }
+
+        Row(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 8.dp)
+                .windowInsetsPadding(
+                    WindowInsets.systemBars.only(
+                        WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
+                    ),
+                ),
+        ) {
+            val iconSize = 22.dp
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Surface(
+                    onClick = onExpandQueue,
+                    shape = CircleShape,
+                    color = textBackgroundColor.copy(alpha = 0.08f),
+                    modifier = Modifier.size(42.dp)
+                ) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.queue_music),
+                            contentDescription = null,
+                            modifier = Modifier.size(iconSize),
+                            tint = textBackgroundColor
+                        )
+                    }
+                }
+
+                Surface(
+                    onClick = onShowLyrics,
+                    shape = CircleShape,
+                    color = textBackgroundColor.copy(alpha = 0.08f),
+                    modifier = Modifier.size(42.dp)
+                ) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.lyrics),
+                            contentDescription = null,
+                            modifier = Modifier.size(iconSize),
+                            tint = textBackgroundColor
+                        )
+                    }
+                }
+
+                Surface(
+                    onClick = onSleepTimerClick,
+                    shape = if (sleepTimerEnabled) RoundedCornerShape(20.dp) else CircleShape,
+                    color = textBackgroundColor.copy(alpha = if (sleepTimerEnabled) 0.16f else 0.08f),
+                    modifier = Modifier.height(42.dp)
+                ) {
+                    AnimatedContent(
+                        label = "v7SleepTimer",
+                        targetState = sleepTimerEnabled,
+                    ) { enabled ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
+                            modifier = Modifier.padding(horizontal = if (enabled) 12.dp else 10.dp),
+                        ) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.bedtime),
+                                contentDescription = stringResource(id = R.string.sleep_timer),
+                                modifier = Modifier.size(iconSize),
+                                tint = textBackgroundColor
+                            )
+                            if (enabled) {
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = makeTimeString(sleepTimerTimeLeft.coerceAtLeast(0L)),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = textBackgroundColor,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            Surface(
+                onClick = onDeviceClick,
+                shape = RoundedCornerShape(20.dp),
+                color = textBackgroundColor.copy(alpha = 0.08f),
+                modifier = Modifier.height(36.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.bluetooth),
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = textBackgroundColor
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = deviceName,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = textBackgroundColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * V9 Material Extended collapsed queue content.
+ * Ported from the reference player's QueueCollapsedContentV9: the wide
+ * 72dp pill with shuffle + repeat ToggleButtons and the more_horiz menu
+ * Surface. This is the reference layout, not the removed duplicated
+ * row: V9's transport has no shuffle/repeat, so these appear exactly
+ * once. Sleep shows as a countdown chip above the pill when enabled.
+ */
+@Composable
+private fun QueueCollapsedContentV9(
+    showCodecOnPlayer: Boolean,
+    currentFormat: FormatEntity?,
+    textBackgroundColor: Color,
+    sleepTimerEnabled: Boolean,
+    sleepTimerTimeLeft: Long,
+    shuffleModeEnabled: Boolean,
+    repeatMode: Int,
+    onShuffleClick: () -> Unit,
+    onRepeatModeClick: () -> Unit,
+    onMenuClick: () -> Unit,
+    onSleepTimerClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val railContainerColor = textBackgroundColor.copy(alpha = 0.14f)
+    val buttonContainerColor = textBackgroundColor.copy(alpha = 0.08f)
+    val selectedButtonContainerColor = textBackgroundColor.copy(alpha = 0.18f)
+    val uncheckedColors = ToggleButtonDefaults.toggleButtonColors(
+        containerColor = buttonContainerColor,
+        contentColor = textBackgroundColor.copy(alpha = 0.76f),
+    )
+    val checkedColors = ToggleButtonDefaults.toggleButtonColors(
+        checkedContainerColor = selectedButtonContainerColor,
+        checkedContentColor = textBackgroundColor,
+        containerColor = buttonContainerColor,
+        contentColor = textBackgroundColor.copy(alpha = 0.76f),
+    )
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(
+                WindowInsets.systemBars.only(
+                    WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
+                )
+            )
+            .padding(bottom = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        if (showCodecOnPlayer && currentFormat != null) {
+            val codec = currentFormat.mimeType.substringAfter("/").uppercase()
+            val bitrate = "${currentFormat.bitrate / 1000} kbps"
+            val fileSize = if (currentFormat.contentLength > 0) {
+                "${(currentFormat.contentLength / 1024.0 / 1024.0).roundToInt()} MB"
+            } else {
+                ""
+            }
+
+            CodecInfoRow(
+                codec = codec,
+                bitrate = bitrate,
+                fileSize = fileSize,
+                textColor = textBackgroundColor.copy(alpha = 0.6f),
+            )
+        }
+
+        if (sleepTimerEnabled) {
+            Surface(
+                onClick = onSleepTimerClick,
+                shape = RoundedCornerShape(18.dp),
+                color = textBackgroundColor.copy(alpha = 0.08f),
+                modifier = Modifier
+                    .padding(bottom = 8.dp)
+                    .height(34.dp),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.bedtime),
+                        contentDescription = stringResource(R.string.sleep_timer),
+                        tint = textBackgroundColor,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = makeTimeString(sleepTimerTimeLeft.coerceAtLeast(0L)),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = textBackgroundColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+
+        Surface(
+            shape = RoundedCornerShape(42.dp),
+            color = railContainerColor,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 52.dp)
+                .height(72.dp),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+            ) {
+                ToggleButton(
+                    checked = shuffleModeEnabled,
+                    onCheckedChange = { onShuffleClick() },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(56.dp),
+                    shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
+                    colors = if (shuffleModeEnabled) checkedColors else uncheckedColors,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.shuffle),
+                        contentDescription = stringResource(
+                            if (shuffleModeEnabled) R.string.action_shuffle_on else R.string.action_shuffle_off
+                        ),
+                        modifier = Modifier.size(26.dp),
+                    )
+                }
+
+                ToggleButton(
+                    checked = repeatMode != Player.REPEAT_MODE_OFF,
+                    onCheckedChange = { onRepeatModeClick() },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(56.dp),
+                    shapes = ButtonGroupDefaults.connectedMiddleButtonShapes(),
+                    colors = if (repeatMode != Player.REPEAT_MODE_OFF) checkedColors else uncheckedColors,
+                ) {
+                    Icon(
+                        painter = painterResource(
+                            when (repeatMode) {
+                                Player.REPEAT_MODE_ONE -> R.drawable.repeat_one
+                                else -> R.drawable.repeat
+                            }
+                        ),
+                        contentDescription = stringResource(
+                            when (repeatMode) {
+                                Player.REPEAT_MODE_ONE -> R.string.repeat_mode_one
+                                Player.REPEAT_MODE_ALL -> R.string.repeat_mode_all
+                                else -> R.string.repeat_mode_off
+                            }
+                        ),
+                        modifier = Modifier.size(26.dp),
+                    )
+                }
+
+                Surface(
+                    onClick = onMenuClick,
+                    shape = RoundedCornerShape(
+                        topStart = 12.dp,
+                        bottomStart = 12.dp,
+                        topEnd = 34.dp,
+                        bottomEnd = 34.dp,
+                    ),
+                    color = buttonContainerColor,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(56.dp),
+                ) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.more_horiz),
+                            contentDescription = stringResource(R.string.more_options),
+                            tint = textBackgroundColor,
+                            modifier = Modifier.size(28.dp),
+                        )
+                    }
+                }
+            }
+        }
     }
 }
