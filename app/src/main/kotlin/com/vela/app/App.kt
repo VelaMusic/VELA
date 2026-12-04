@@ -132,6 +132,10 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
         // includes it for fatal-crash delivery.
         com.vela.app.utils.analytics.AnalyticsBootstrap.install(this)
 
+        // Firebase Remote Config — behaviour that can change from the Firebase
+        // console without an app update (keys + defaults: RemoteConfigManager).
+        com.vela.app.utils.remoteconfig.RemoteConfigManager.install(this)
+
         if (BuildConfig.DEBUG) {
             Timber.plant(Timber.DebugTree())
         }

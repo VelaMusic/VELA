@@ -66,8 +66,13 @@ object ListenTogetherServers {
         }
     }
 
+    // Remote Config override wins when set (non-blank); otherwise the normal
+    // server list (built-in default, replaced by server.json when it loads).
+    // A user-set server URL in DataStore still overrides this default
+    // (see ListenTogetherClient).
     val defaultServerUrl: String
-        get() = servers.first().url
+        get() = com.vela.app.utils.remoteconfig.RemoteConfigManager.togetherServerUrl
+            .takeIf { it.isNotBlank() } ?: servers.first().url
 
     fun findByUrl(url: String): ListenTogetherServer? = servers.firstOrNull { it.url == url }
 }
