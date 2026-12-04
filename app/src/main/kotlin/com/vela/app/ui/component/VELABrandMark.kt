@@ -12,7 +12,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
@@ -20,9 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.vela.app.R
 
 /**
- * VELA brand mark for the home top bar: the ring emblem from the app icon,
- * tinted with the theme's on-surface color so it follows the active theme —
- * light on dark surfaces, dark on light ones.
+ * VELA brand mark for the home top bar, preserving the original full-colour mascot.
  *
  * @param glyphSize height of the emblem glyph (width follows the glyph's aspect).
  */
@@ -53,10 +50,9 @@ fun VELABrandMark(
         contentAlignment = Alignment.Center,
     ) {
         Image(
-            painter = painterResource(R.drawable.ic_vela_symbol),
+            painter = painterResource(R.drawable.ic_launcher_nobg),
             contentDescription = null,
             modifier = Modifier.size(glyphSize),
-            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface),
         )
     }
 }
