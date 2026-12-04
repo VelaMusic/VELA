@@ -30,6 +30,12 @@ enum class RecommendationSource {
     SPOTIFY
 }
 val EnableDynamicIconKey = booleanPreferencesKey("enableDynamicIcon")
+
+/** App icon (launcher icon) — the four mascot icons, L1 is the default. */
+enum class AppIcon {
+    L1, L2, L3, L4
+}
+val AppIconKey = stringPreferencesKey("appIcon")
 val EnableHighRefreshRateKey = booleanPreferencesKey("enableHighRefreshRate")
 val EnableHapticsKey = booleanPreferencesKey("enableHaptics")
 val DynamicThemeKey = booleanPreferencesKey("dynamicTheme")

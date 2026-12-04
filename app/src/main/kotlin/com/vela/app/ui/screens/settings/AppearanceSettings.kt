@@ -6,6 +6,8 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.core.content.edit
 import androidx.compose.foundation.clickable
@@ -24,12 +26,15 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
@@ -49,13 +54,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.vela.app.LocalPlayerAwareWindowInsets
 import com.vela.app.R
+import com.vela.app.constants.AppIcon
+import com.vela.app.constants.AppIconKey
 import com.vela.app.constants.CanvasThumbnailAnimationKey
 import com.vela.app.constants.ChipSortTypeKey
 import com.vela.app.constants.CropAlbumArtKey
@@ -63,7 +72,6 @@ import com.vela.app.constants.DefaultOpenTabKey
 import com.vela.app.constants.DensityScale
 import com.vela.app.constants.DensityScaleKey
 import com.vela.app.constants.DynamicThemeKey
-import com.vela.app.constants.EnableDynamicIconKey
 import com.vela.app.constants.EnableHighRefreshRateKey
 import com.vela.app.constants.EnableHapticsKey
 import com.vela.app.constants.EnableLyricsThumbnailPlayPauseKey
@@ -106,6 +114,7 @@ import com.vela.app.ui.component.ThumbnailCornerRadiusModal
 import com.vela.app.ui.component.DefaultDialog
 import com.vela.app.ui.component.EnumDialog
 import com.vela.app.ui.component.IconButton
+import com.vela.app.ui.component.ListDialog
 import com.vela.app.ui.component.Material3SettingsGroup
 import com.vela.app.ui.component.Material3SettingsItem
 import com.vela.app.ui.component.PlayerSliderTrack
@@ -114,6 +123,7 @@ import com.vela.app.ui.component.WavySlider
 import com.vela.app.ui.theme.DefaultThemeColor
 import com.vela.app.ui.theme.PlayerSliderColors
 import com.vela.app.ui.utils.backToMain
+import com.vela.app.utils.IconUtils
 import com.vela.app.utils.rememberPreference
 import com.vela.app.utils.rememberEnumPreference
 import kotlin.math.roundToInt
@@ -154,6 +164,10 @@ highlightKey: String? = null) {
     val (selectedFontValue) = rememberPreference(
         SelectedFontKey,
         defaultValue = FontChoice.SYSTEM.value
+    )
+    val (appIcon, onAppIconChange) = rememberEnumPreference(
+        AppIconKey,
+        defaultValue = AppIcon.L1
     )
     
     val isUsingCustomColor = selectedThemeColorInt != DefaultThemeColor.toArgb()
@@ -326,6 +340,10 @@ highlightKey: String? = null) {
         defaultValue = LibraryFilter.LIBRARY
     )
 
+    var showAppIconDialog by rememberSaveable {
+        mutableStateOf(false)
+    }
+
     var showSliderOptionDialog by rememberSaveable {
         mutableStateOf(false)
     }
@@ -358,6 +376,108 @@ highlightKey: String? = null) {
 
     var showLyricsLineSpacingDialog by rememberSaveable {
         mutableStateOf(false)
+    }
+
+    if (showAppIconDialog) {
+        ListDialog(
+            onDismiss = { showAppIconDialog = false },
+        ) {
+            item {
+                Text(
+                    text = stringResource(R.string.app_icon),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp)
+                        .padding(bottom = 12.dp),
+                )
+            }
+            itemsIndexed(AppIcon.entries) { index, icon ->
+                val shape = when {
+                    AppIcon.entries.size == 1 -> RoundedCornerShape(24.dp)
+                    index == 0 -> RoundedCornerShape(
+                        topStart = 24.dp,
+                        topEnd = 24.dp,
+                        bottomStart = 4.dp,
+                        bottomEnd = 4.dp,
+                    )
+                    index == AppIcon.entries.size - 1 -> RoundedCornerShape(
+                        topStart = 4.dp,
+                        topEnd = 4.dp,
+                        bottomStart = 24.dp,
+                        bottomEnd = 24.dp,
+                    )
+                    else -> RoundedCornerShape(4.dp)
+                }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .padding(bottom = 2.dp)
+                        .clip(shape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                        .clickable {
+                            onAppIconChange(icon)
+                            IconUtils.setAppIcon(context, icon)
+                            showAppIconDialog = false
+                        }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                ) {
+                    Image(
+                        painter = painterResource(
+                            when (icon) {
+                                AppIcon.L1 -> R.mipmap.ic_launcher_l1
+                                AppIcon.L2 -> R.mipmap.ic_launcher_l2
+                                AppIcon.L3 -> R.mipmap.ic_launcher_l3
+                                AppIcon.L4 -> R.mipmap.ic_launcher_l4
+                            }
+                        ),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(RoundedCornerShape(12.dp)),
+                    )
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(start = 16.dp),
+                    ) {
+                        Text(
+                            text = stringResource(
+                                when (icon) {
+                                    AppIcon.L1 -> R.string.app_icon_l1
+                                    AppIcon.L2 -> R.string.app_icon_l2
+                                    AppIcon.L3 -> R.string.app_icon_l3
+                                    AppIcon.L4 -> R.string.app_icon_l4
+                                }
+                            ),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = stringResource(
+                                when (icon) {
+                                    AppIcon.L1 -> R.string.app_icon_l1_desc
+                                    AppIcon.L2 -> R.string.app_icon_l2_desc
+                                    AppIcon.L3 -> R.string.app_icon_l3_desc
+                                    AppIcon.L4 -> R.string.app_icon_l4_desc
+                                }
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    RadioButton(
+                        selected = icon == appIcon,
+                        onClick = null,
+                    )
+                }
+            }
+        }
     }
 
     if (showLyricsPositionDialog) {
@@ -988,6 +1108,33 @@ highlightKey: String? = null) {
 
 
 
+                add(
+                    Material3SettingsItem(
+                        icon = painterResource(
+                            when (appIcon) {
+                                AppIcon.L1 -> R.mipmap.ic_launcher_l1
+                                AppIcon.L2 -> R.mipmap.ic_launcher_l2
+                                AppIcon.L3 -> R.mipmap.ic_launcher_l3
+                                AppIcon.L4 -> R.mipmap.ic_launcher_l4
+                            }
+                        ),
+                        tintIcon = false,
+                        title = { Text(stringResource(R.string.app_icon)) },
+                        description = {
+                            Text(
+                                stringResource(
+                                    when (appIcon) {
+                                        AppIcon.L1 -> R.string.app_icon_l1
+                                        AppIcon.L2 -> R.string.app_icon_l2
+                                        AppIcon.L3 -> R.string.app_icon_l3
+                                        AppIcon.L4 -> R.string.app_icon_l4
+                                    }
+                                )
+                            )
+                        },
+                        onClick = { showAppIconDialog = true }
+                    )
+                )
                                 add(
                     Material3SettingsItem(
     isHighlighted = (highlightKey == stringResource(R.string.theme)),
