@@ -2264,6 +2264,7 @@ private fun QueueCollapsedContentV7(
  * once. Sleep shows as a countdown chip above the pill when enabled.
  */
 @Composable
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 private fun QueueCollapsedContentV9(
     showCodecOnPlayer: Boolean,
     currentFormat: FormatEntity?,
