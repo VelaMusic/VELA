@@ -405,8 +405,29 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
 
 ,
     )
-    // Keep the Extensions entry out of search results while the Remote Config
-    // flag hides it, so a hidden Extensions screen can't be reached by search.
-    return if (RemoteConfigManager.extensionsSettingsVisible) all
-    else all.filterNot { it.route == "settings/extensions" }
+    // A hidden main Settings row must also disappear from search, so a hidden
+    // screen can't be reached by searching for it. Sub-screens follow their
+    // parent row (Discord / Last.fm live under Account, Equalizer under
+    // Player, Blocked Artists under Content, Ambient under Appearance).
+    // Swipe Flow and Listening Summary have no search entries, so they need
+    // no gate here.
+    return all.filter { setting ->
+        when {
+            setting.route == "settings/extensions" -> RemoteConfigManager.extensionsSettingsVisible
+            setting.route == "settings/update" -> RemoteConfigManager.systemUpdateSettingsVisible
+            setting.route == "settings/account" || setting.route == "settings/integrations" ||
+                setting.route == "settings/discord" || setting.route == "settings/discord/experimental" ||
+                setting.route == "settings/lastfm" -> RemoteConfigManager.accountSettingsVisible
+            setting.route == "settings/appearance" || setting.route == "settings/appearance/liquidglass" ||
+                setting.route == "ambient_settings" -> RemoteConfigManager.appearanceSettingsVisible
+            setting.route == "settings/player" || setting.route == "settings/equalizer" -> RemoteConfigManager.playerSettingsVisible
+            setting.route == "settings/content" || setting.route == "blocked_artists" -> RemoteConfigManager.contentSettingsVisible
+            setting.route == "settings/ai" -> RemoteConfigManager.aiLyricsSettingsVisible
+            setting.route == "settings/privacy" -> RemoteConfigManager.privacySettingsVisible
+            setting.route == "settings/storage" -> RemoteConfigManager.storageSettingsVisible
+            setting.route == "settings/backup_restore" -> RemoteConfigManager.backupSettingsVisible
+            setting.route == "settings/about" -> RemoteConfigManager.aboutSettingsVisible
+            else -> true
+        }
+    }
 }

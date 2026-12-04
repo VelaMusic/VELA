@@ -88,8 +88,6 @@ import com.vela.app.constants.ProxyUrlKey
 import com.vela.app.constants.ProxyUsernameKey
 import com.vela.app.constants.QuickPicks
 import com.vela.app.constants.QuickPicksKey
-import com.vela.app.constants.RecommendationSource
-import com.vela.app.constants.RecommendationSourceKey
 import com.vela.app.constants.RandomizeHomeOrderKey
 import com.vela.app.constants.SYSTEM_DEFAULT
 import com.vela.app.constants.LyricsRomanizeAsMainKey
@@ -167,7 +165,6 @@ highlightKey: String? = null) {
     )
     val (lengthTop, onLengthTopChange) = rememberPreference(key = TopSize, defaultValue = "50")
     val (quickPicks, onQuickPicksChange) = rememberEnumPreference(key = QuickPicksKey, defaultValue = QuickPicks.QUICK_PICKS)
-    val (recommendationSource, onRecommendationSourceChange) = rememberEnumPreference(key = RecommendationSourceKey, defaultValue = RecommendationSource.YOUTUBE)
     val (showSpeedDial, onShowSpeedDialChange) = rememberPreference(key = ShowSpeedDialKey, defaultValue = true)
     val (randomizeHomeOrder, onRandomizeHomeOrderChange) = rememberPreference(
         RandomizeHomeOrderKey,
@@ -513,29 +510,6 @@ highlightKey: String? = null) {
 
     var showQuickPicksDialog by rememberSaveable {
         mutableStateOf(false)
-    }
-
-    var showRecommendationSourceDialog by rememberSaveable {
-        mutableStateOf(false)
-    }
-
-    if (showRecommendationSourceDialog) {
-        EnumDialog(
-            onDismiss = { showRecommendationSourceDialog = false },
-            onSelect = {
-                onRecommendationSourceChange(it)
-                showRecommendationSourceDialog = false
-            },
-            title = stringResource(R.string.recommendation_source),
-            current = recommendationSource,
-            values = RecommendationSource.values().toList(),
-            valueText = {
-                when (it) {
-                    RecommendationSource.YOUTUBE -> stringResource(R.string.youtube_music)
-                    RecommendationSource.SPOTIFY -> stringResource(R.string.spotify)
-                }
-            }
-        )
     }
 
     if (showQuickPicksDialog) {
@@ -1294,19 +1268,6 @@ highlightKey: String? = null) {
                         )
                     },
                     onClick = { showQuickPicksDialog = true }
-                ),
-                Material3SettingsItem(
-                    icon = painterResource(R.drawable.home_outlined),
-                    title = { Text(stringResource(R.string.recommendation_source)) },
-                    description = {
-                        Text(
-                            when (recommendationSource) {
-                                RecommendationSource.YOUTUBE -> stringResource(R.string.youtube_music)
-                                RecommendationSource.SPOTIFY -> stringResource(R.string.spotify)
-                            }
-                        )
-                    },
-                    onClick = { showRecommendationSourceDialog = true }
                 ),
                 Material3SettingsItem(
     isHighlighted = (highlightKey == "Speed Dial"),

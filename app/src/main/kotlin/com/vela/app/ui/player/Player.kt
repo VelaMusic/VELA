@@ -3095,7 +3095,7 @@ fun BottomSheetPlayer(
                                         color = textButtonColor.copy(alpha = 0.16f),
                                         modifier = Modifier
                                             .align(Alignment.TopEnd)
-                                            .padding(top = 12.dp, end = 16.dp)
+                                            .padding(top = 56.dp, end = 16.dp)
                                             .size(56.dp),
                                     ) {
                                         Box(
@@ -3408,7 +3408,7 @@ fun BottomSheetPlayer(
                                         color = textButtonColor.copy(alpha = 0.16f),
                                         modifier = Modifier
                                             .align(Alignment.TopEnd)
-                                            .padding(top = 12.dp, end = 16.dp)
+                                            .padding(top = 56.dp, end = 16.dp)
                                             .size(56.dp),
                                     ) {
                                         Box(

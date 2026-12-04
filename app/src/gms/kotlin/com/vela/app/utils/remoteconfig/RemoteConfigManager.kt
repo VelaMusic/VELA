@@ -23,16 +23,45 @@ import timber.log.Timber
  *   client retries a dropped connection before giving up.
  * - [KEY_EXTENSIONS_SETTINGS_VISIBLE]: whether the Extensions ("Add-on
  *   servers") row shows on the main Settings screen.
+ * - One boolean per remaining main Settings row (Account, Appearance,
+ *   Player & audio, Swipe Flow, Content, AI Lyrics, Listening Summary,
+ *   Privacy, Storage, Backup & Restore, About, System Update):
+ *   `KEY_<ROW>_SETTINGS_VISIBLE`, true = row shows. All default true;
+ *   only Extensions defaults to false on the server.
  */
 object RemoteConfigManager {
 
     const val KEY_TOGETHER_SERVER_URL = "listen_together_server_url"
     const val KEY_TOGETHER_MAX_RECONNECT_ATTEMPTS = "listen_together_max_reconnect_attempts"
     const val KEY_EXTENSIONS_SETTINGS_VISIBLE = "extensions_settings_visible"
+    const val KEY_ACCOUNT_SETTINGS_VISIBLE = "account_settings_visible"
+    const val KEY_APPEARANCE_SETTINGS_VISIBLE = "appearance_settings_visible"
+    const val KEY_PLAYER_SETTINGS_VISIBLE = "player_settings_visible"
+    const val KEY_SWIPE_FLOW_SETTINGS_VISIBLE = "swipe_flow_settings_visible"
+    const val KEY_CONTENT_SETTINGS_VISIBLE = "content_settings_visible"
+    const val KEY_AI_LYRICS_SETTINGS_VISIBLE = "ai_lyrics_settings_visible"
+    const val KEY_LISTENING_SUMMARY_SETTINGS_VISIBLE = "listening_summary_settings_visible"
+    const val KEY_PRIVACY_SETTINGS_VISIBLE = "privacy_settings_visible"
+    const val KEY_STORAGE_SETTINGS_VISIBLE = "storage_settings_visible"
+    const val KEY_BACKUP_SETTINGS_VISIBLE = "backup_settings_visible"
+    const val KEY_ABOUT_SETTINGS_VISIBLE = "about_settings_visible"
+    const val KEY_SYSTEM_UPDATE_SETTINGS_VISIBLE = "system_update_settings_visible"
 
     const val DEFAULT_TOGETHER_SERVER_URL = ""
     const val DEFAULT_TOGETHER_MAX_RECONNECT_ATTEMPTS = 15L
     const val DEFAULT_EXTENSIONS_SETTINGS_VISIBLE = true
+    const val DEFAULT_ACCOUNT_SETTINGS_VISIBLE = true
+    const val DEFAULT_APPEARANCE_SETTINGS_VISIBLE = true
+    const val DEFAULT_PLAYER_SETTINGS_VISIBLE = true
+    const val DEFAULT_SWIPE_FLOW_SETTINGS_VISIBLE = true
+    const val DEFAULT_CONTENT_SETTINGS_VISIBLE = true
+    const val DEFAULT_AI_LYRICS_SETTINGS_VISIBLE = true
+    const val DEFAULT_LISTENING_SUMMARY_SETTINGS_VISIBLE = true
+    const val DEFAULT_PRIVACY_SETTINGS_VISIBLE = true
+    const val DEFAULT_STORAGE_SETTINGS_VISIBLE = true
+    const val DEFAULT_BACKUP_SETTINGS_VISIBLE = true
+    const val DEFAULT_ABOUT_SETTINGS_VISIBLE = true
+    const val DEFAULT_SYSTEM_UPDATE_SETTINGS_VISIBLE = true
 
     // Remote values refresh at most once an hour; instant in debug builds so
     // console changes can be verified without waiting.
@@ -55,6 +84,18 @@ object RemoteConfigManager {
                     KEY_TOGETHER_SERVER_URL to DEFAULT_TOGETHER_SERVER_URL,
                     KEY_TOGETHER_MAX_RECONNECT_ATTEMPTS to DEFAULT_TOGETHER_MAX_RECONNECT_ATTEMPTS,
                     KEY_EXTENSIONS_SETTINGS_VISIBLE to DEFAULT_EXTENSIONS_SETTINGS_VISIBLE,
+                    KEY_ACCOUNT_SETTINGS_VISIBLE to DEFAULT_ACCOUNT_SETTINGS_VISIBLE,
+                    KEY_APPEARANCE_SETTINGS_VISIBLE to DEFAULT_APPEARANCE_SETTINGS_VISIBLE,
+                    KEY_PLAYER_SETTINGS_VISIBLE to DEFAULT_PLAYER_SETTINGS_VISIBLE,
+                    KEY_SWIPE_FLOW_SETTINGS_VISIBLE to DEFAULT_SWIPE_FLOW_SETTINGS_VISIBLE,
+                    KEY_CONTENT_SETTINGS_VISIBLE to DEFAULT_CONTENT_SETTINGS_VISIBLE,
+                    KEY_AI_LYRICS_SETTINGS_VISIBLE to DEFAULT_AI_LYRICS_SETTINGS_VISIBLE,
+                    KEY_LISTENING_SUMMARY_SETTINGS_VISIBLE to DEFAULT_LISTENING_SUMMARY_SETTINGS_VISIBLE,
+                    KEY_PRIVACY_SETTINGS_VISIBLE to DEFAULT_PRIVACY_SETTINGS_VISIBLE,
+                    KEY_STORAGE_SETTINGS_VISIBLE to DEFAULT_STORAGE_SETTINGS_VISIBLE,
+                    KEY_BACKUP_SETTINGS_VISIBLE to DEFAULT_BACKUP_SETTINGS_VISIBLE,
+                    KEY_ABOUT_SETTINGS_VISIBLE to DEFAULT_ABOUT_SETTINGS_VISIBLE,
+                    KEY_SYSTEM_UPDATE_SETTINGS_VISIBLE to DEFAULT_SYSTEM_UPDATE_SETTINGS_VISIBLE,
                 )
             )
             config.fetchAndActivate()
@@ -86,6 +127,61 @@ object RemoteConfigManager {
         } catch (t: Throwable) {
             DEFAULT_EXTENSIONS_SETTINGS_VISIBLE
         }
+
+    /** Shared safe read for the per-row visibility flags. */
+    private fun booleanFlag(key: String, default: Boolean): Boolean = try {
+        remoteConfig?.getBoolean(key) ?: default
+    } catch (t: Throwable) {
+        default
+    }
+
+    /** Whether the Account row shows in Settings; true unless Remote Config says otherwise. */
+    val accountSettingsVisible: Boolean
+        get() = booleanFlag(KEY_ACCOUNT_SETTINGS_VISIBLE, DEFAULT_ACCOUNT_SETTINGS_VISIBLE)
+
+    /** Whether the Appearance row shows in Settings; true unless Remote Config says otherwise. */
+    val appearanceSettingsVisible: Boolean
+        get() = booleanFlag(KEY_APPEARANCE_SETTINGS_VISIBLE, DEFAULT_APPEARANCE_SETTINGS_VISIBLE)
+
+    /** Whether the Player row shows in Settings; true unless Remote Config says otherwise. */
+    val playerSettingsVisible: Boolean
+        get() = booleanFlag(KEY_PLAYER_SETTINGS_VISIBLE, DEFAULT_PLAYER_SETTINGS_VISIBLE)
+
+    /** Whether the Swipe Flow row shows in Settings; true unless Remote Config says otherwise. */
+    val swipeFlowSettingsVisible: Boolean
+        get() = booleanFlag(KEY_SWIPE_FLOW_SETTINGS_VISIBLE, DEFAULT_SWIPE_FLOW_SETTINGS_VISIBLE)
+
+    /** Whether the Content row shows in Settings; true unless Remote Config says otherwise. */
+    val contentSettingsVisible: Boolean
+        get() = booleanFlag(KEY_CONTENT_SETTINGS_VISIBLE, DEFAULT_CONTENT_SETTINGS_VISIBLE)
+
+    /** Whether the Ai Lyrics row shows in Settings; true unless Remote Config says otherwise. */
+    val aiLyricsSettingsVisible: Boolean
+        get() = booleanFlag(KEY_AI_LYRICS_SETTINGS_VISIBLE, DEFAULT_AI_LYRICS_SETTINGS_VISIBLE)
+
+    /** Whether the Listening Summary row shows in Settings; true unless Remote Config says otherwise. */
+    val listeningSummarySettingsVisible: Boolean
+        get() = booleanFlag(KEY_LISTENING_SUMMARY_SETTINGS_VISIBLE, DEFAULT_LISTENING_SUMMARY_SETTINGS_VISIBLE)
+
+    /** Whether the Privacy row shows in Settings; true unless Remote Config says otherwise. */
+    val privacySettingsVisible: Boolean
+        get() = booleanFlag(KEY_PRIVACY_SETTINGS_VISIBLE, DEFAULT_PRIVACY_SETTINGS_VISIBLE)
+
+    /** Whether the Storage row shows in Settings; true unless Remote Config says otherwise. */
+    val storageSettingsVisible: Boolean
+        get() = booleanFlag(KEY_STORAGE_SETTINGS_VISIBLE, DEFAULT_STORAGE_SETTINGS_VISIBLE)
+
+    /** Whether the Backup row shows in Settings; true unless Remote Config says otherwise. */
+    val backupSettingsVisible: Boolean
+        get() = booleanFlag(KEY_BACKUP_SETTINGS_VISIBLE, DEFAULT_BACKUP_SETTINGS_VISIBLE)
+
+    /** Whether the About row shows in Settings; true unless Remote Config says otherwise. */
+    val aboutSettingsVisible: Boolean
+        get() = booleanFlag(KEY_ABOUT_SETTINGS_VISIBLE, DEFAULT_ABOUT_SETTINGS_VISIBLE)
+
+    /** Whether the System Update row shows in Settings; true unless Remote Config says otherwise. */
+    val systemUpdateSettingsVisible: Boolean
+        get() = booleanFlag(KEY_SYSTEM_UPDATE_SETTINGS_VISIBLE, DEFAULT_SYSTEM_UPDATE_SETTINGS_VISIBLE)
 
     /** Max Together reconnect attempts; always >= 1. */
     val togetherMaxReconnectAttempts: Long
