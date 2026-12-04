@@ -14,8 +14,8 @@
         android:id="@+id/widget_album_art"
         android:layout_width="88dp"
         android:layout_height="88dp"
-        android:scaleType="centerCrop"
-        android:src="@mipmap/ic_launcher"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_vela_symbol"
         android:contentDescription="@string/album_art" />
 
     <!-- Right Content Column -->
