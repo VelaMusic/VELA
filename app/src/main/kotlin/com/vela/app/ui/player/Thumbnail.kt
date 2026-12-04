@@ -896,8 +896,8 @@ private fun ThumbnailImage(
                 .build(),
             contentDescription = null,
             contentScale = if (cropArtwork) ContentScale.Crop else ContentScale.Fit,
-            error = painterResource(R.drawable.ic_launcher_nobg),
-            fallback = painterResource(R.drawable.ic_launcher_nobg),
+            error = painterResource(R.drawable.mascot_l1),
+            fallback = painterResource(R.drawable.mascot_l1),
             onError = {
                 // Walk the same ladder the loader uses: maxresdefault -> hq720 -> hqdefault, instead of
                 // dropping straight to the 480x360 variant that looks soft and squashed on a phone.

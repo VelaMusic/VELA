@@ -50,7 +50,7 @@ fun VELABrandMark(
         contentAlignment = Alignment.Center,
     ) {
         Image(
-            painter = painterResource(R.drawable.ic_launcher_nobg),
+            painter = painterResource(R.drawable.mascot_l1),
             contentDescription = null,
             modifier = Modifier.size(glyphSize),
         )
