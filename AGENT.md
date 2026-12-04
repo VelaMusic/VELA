@@ -96,6 +96,23 @@ across the whole feature, and update `DESIGN.md` so it becomes the standard goin
 
 - Exact current contents of `com/music/echo/vela/` (contains core app-level initializers/application class) and `:unison` (cross-cutting/shared utilities and common base classes) — check source before editing.
 
+### Swipe Flow (MusicFlow) entry + loading contract
+
+- `MusicFlowSession` is process-scoped: once a feed exists, `start()` is a
+  no-op. `MusicFlowViewModel.enter()` must therefore re-anchor on EVERY
+  entry — if the now-playing song is in the feed, select it; if it is not
+  in the feed at all, `reset()` and rebuild around it. Never let the flow
+  open on stale songs while another song is playing.
+- First paint is cheap on purpose: `reset()` only fills to
+  `FIRST_PAINT_TARGET` (4) pages, then `topUpToInitialTarget()` fills the
+  rest to `INITIAL_TARGET` (12) in the background. Do not move the full
+  fill back into the blocking path.
+- One full-screen artwork image per page, no `Modifier.blur()` on it — a
+  blurred full-screen underlay under an opaque image cost a RenderEffect
+  blur pass per frame and janked swipes on low-end devices.
+- The position poll (`POSITION_POLL_MS`) exists only for the lyric capsule's
+  active line: keep it slow (250ms) and gated to when lyrics can show.
+
 ## What this app is
 
 VELA is a native **Android** music streaming client (Kotlin + Jetpack

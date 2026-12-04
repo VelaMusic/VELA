@@ -200,7 +200,7 @@ fun SongStoryDialog(
         onDismiss = onDismiss,
         icon = {
             Icon(
-                painter = painterResource(R.drawable.sparks),
+                painter = painterResource(R.drawable.song_story),
                 contentDescription = null,
                 modifier = Modifier.size(24.dp),
             )

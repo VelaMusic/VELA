@@ -51,3 +51,17 @@ data class SpotifySavedTrack(
     @SerialName("added_at") val addedAt: String? = null,
     val track: SpotifyTrack,
 )
+
+/**
+ * One entry of the /me/player/recently-played endpoint.
+ */
+@Serializable
+data class SpotifyRecentlyPlayedItem(
+    val track: SpotifyTrack,
+    @SerialName("played_at") val playedAt: String? = null,
+)
+
+@Serializable
+data class SpotifyRecentlyPlayedPage(
+    val items: List<SpotifyRecentlyPlayedItem> = emptyList(),
+)

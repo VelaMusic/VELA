@@ -19,6 +19,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import timber.log.Timber
@@ -113,20 +115,37 @@ constructor(
         val batch = mutableListOf<List<MusicFlowItem>>()
         var networkFailure: Throwable? = null
 
-        repeat(SEEDS_PER_BATCH) {
-          val seed = queue.removeFirstOrNull() ?: return@repeat
-          runCatching { radio(WatchEndpoint(videoId = seed.song.id, playlistId = "RDAMVM${seed.song.id}"), null) }
-            .onSuccess { (songs, endpoint, continuation) ->
-              batch += songs.map { MusicFlowItem(it, seed.source) }
-              tailEndpoint = endpoint
-              tailContinuation = continuation
-              tailSource = seed.source
-            }
-            .onFailure {
-              if (it is CancellationException) throw it
-              networkFailure = it
-              Timber.tag(TAG).w(it, "Radio fetch failed for a swipe discovery seed")
-            }
+        // The seed radios are independent network calls: run them concurrently
+        // instead of one round-trip after another, so one batch costs ~1
+        // round-trip instead of SEEDS_PER_BATCH. Results are applied in seed
+        // order afterwards, so the tail endpoint/continuation ends up exactly
+        // where the sequential version left it.
+        val seedBatch = List(SEEDS_PER_BATCH) { queue.removeFirstOrNull() }
+        val results =
+          coroutineScope {
+            seedBatch.map { seed ->
+              async {
+                seed ?: return@async null
+                runCatching { radio(WatchEndpoint(videoId = seed.song.id, playlistId = "RDAMVM${seed.song.id}"), null) }
+                  .onSuccess { (songs, endpoint, continuation) ->
+                    Triple(songs.map { MusicFlowItem(it, seed.source) }, endpoint, continuation) to seed.source
+                  }
+                  .onFailure {
+                    if (it is CancellationException) throw it
+                    networkFailure = it
+                    Timber.tag(TAG).w(it, "Radio fetch failed for a swipe discovery seed")
+                  }
+                  .getOrNull()
+              }
+            }.map { it.await() }
+          }
+        results.forEach { result ->
+          if (result != null) {
+            batch += result.first.first
+            tailEndpoint = result.first.second
+            tailContinuation = result.first.third
+            tailSource = result.second
+          }
         }
 
         if (batch.isEmpty()) {
@@ -163,15 +182,22 @@ constructor(
     }
 
     private suspend fun loadSeeds(): ArrayDeque<Seed> {
-      val recent = database.recentlyPlayedSongs(SEED_LIMIT).first().map { it.seed(MusicFlowSource.HISTORY) }
-      val liked =
-        database.likedSongsByCreateDateAsc().first().takeLast(LIKED_POOL).shuffled().take(SEED_LIMIT)
-          .map { it.seed(MusicFlowSource.LIKED) }
-      val quickPicks =
-        database.quickPicks().first().take(SEED_LIMIT).map { it.seed(MusicFlowSource.QUICK_PICKS) }
+      // The three library reads are independent: run them together instead of
+      // one after another so opening the feed costs ~1 local query, not 3.
+      val (recent, liked, quickPicks) =
+        coroutineScope {
+          val recentDeferred = async { database.recentlyPlayedSongs(SEED_LIMIT).first() }
+          val likedDeferred =
+            async { database.likedSongsByCreateDateAsc().first().takeLast(LIKED_POOL).shuffled().take(SEED_LIMIT) }
+          val quickPicksDeferred = async { database.quickPicks().first().take(SEED_LIMIT) }
+          Triple(recentDeferred.await(), likedDeferred.await(), quickPicksDeferred.await())
+        }
+      val recentSeeds = recent.map { it.seed(MusicFlowSource.HISTORY) }
+      val likedSeeds = liked.map { it.seed(MusicFlowSource.LIKED) }
+      val quickPickSeeds = quickPicks.map { it.seed(MusicFlowSource.QUICK_PICKS) }
       val personal =
         listOfNotNull(nowPlaying?.let { Seed(it, MusicFlowSource.NOW_PLAYING) }) +
-          interleave(listOf(recent, liked, quickPicks))
+          interleave(listOf(recentSeeds, likedSeeds, quickPickSeeds))
       val seeds = personal.ifEmpty { catalogSeeds() }
       return ArrayDeque(seeds.distinctBy { it.song.id })
     }

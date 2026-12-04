@@ -12,9 +12,10 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 
-    <!-- Widget Theme with Material 3 colors fallback for API < 31 -->
+    <!-- Widget theme: fully transparent - the widget floats on the wallpaper
+         with no solid fill behind its content. -->
     <style name="Theme.Widget.vela" parent="@android:style/Theme.DeviceDefault.DayNight">
-        <item name="android:colorBackground">#E6E1E5</item>
+        <item name="android:colorBackground">@android:color/transparent</item>
     </style>
 
     <!-- Transparent theme for Music Recognizer Tile Service -->

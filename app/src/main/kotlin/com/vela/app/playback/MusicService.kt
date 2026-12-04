@@ -4,6 +4,7 @@
 
 package com.vela.app.playback
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -806,7 +807,16 @@ class MusicService :
                     CHANNEL_ID,
                     getString(R.string.music_player),
                     NotificationManager.IMPORTANCE_LOW
-                )
+                ).apply {
+                    // The lock-screen player is the notification itself: without this
+                    // the channel defaults to VISIBILITY_PRIVATE and a secure lock
+                    // screen hides the artwork, title and transport controls.
+                    // (This only applies to fresh installs: Android ignores
+                    // re-creation of an existing channel, so the notification itself
+                    // is also marked public in VELANotificationProvider.)
+                    lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                    setShowBadge(false)
+                }
             )
         } catch (e: Exception) {
             Timber.tag(TAG).e(e, "Failed to create notification channel")
@@ -821,7 +831,7 @@ class MusicService :
                 R.string.music_player
             )
                 .apply {
-                    setSmallIcon(R.drawable.ic_launcher_nobg)
+                    setSmallIcon(R.drawable.ic_notification_mascot)
                 },
         )
         player = createExoPlayer()

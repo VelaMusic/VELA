@@ -91,6 +91,7 @@ class HomeViewModel @Inject constructor(
     val database: MusicDatabase,
     val syncUtils: SyncUtils,
     val loadSpotifyRecommendationsUseCase: com.vela.app.spotify.LoadSpotifyRecommendationsUseCase,
+    val loadSpotifyHomeFeedUseCase: com.vela.app.spotify.LoadSpotifyHomeFeedUseCase,
 ) : ViewModel() {
     val isRefreshing = MutableStateFlow(false)
     val isLoading = MutableStateFlow(false)
@@ -112,6 +113,16 @@ class HomeViewModel @Inject constructor(
      * instead of silently substituting YouTube recommendations.
      */
     val spotifyRecommendationsUnavailable = MutableStateFlow(false)
+    /**
+     * The user's full Spotify home feed (GQL `home`, REST fallback) shown
+     * in place of the YouTube home page when Spotify is the chosen
+     * recommendation source. Null while unloaded or when YouTube is the
+     * source.
+     */
+    val spotifyHomeSections =
+        MutableStateFlow<List<com.vela.app.spotify.LoadSpotifyHomeFeedUseCase.SpotifyFeedSection>?>(null)
+    /** True when Spotify is the source but its home feed loaded nothing. */
+    val spotifyHomeFeedUnavailable = MutableStateFlow(false)
     val accountPlaylists = MutableStateFlow<List<PlaylistItem>?>(null)
     val homePage = MutableStateFlow<HomePage?>(null)
     val explorePage = MutableStateFlow<ExplorePage?>(null)
@@ -628,29 +639,55 @@ class HomeViewModel @Inject constructor(
     }
 
     
-    private suspend fun loadNetworkDataPhase() {
+    /**
+     * Loads the Home feed sections for the chosen recommendation source.
+     * YouTube source: the YouTube Music home page, as before. Spotify
+     * source: the user's full Spotify feed (GQL `home`, REST fallback) —
+     * the YouTube home page is NOT loaded, so the Spotify feed is never
+     * silently mixed with or replaced by YouTube sections.
+     */
+    private suspend fun loadHomeFeed() {
         val hideExplicit = context.dataStore.get(HideExplicitKey, false)
         val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
         val hideYoutubeShorts = context.dataStore.get(HideYoutubeShortsKey, false)
 
+        val recommendationSource = try {
+            context.dataStore.data.first()[RecommendationSourceKey].toEnum(RecommendationSource.YOUTUBE)
+        } catch (e: Exception) { RecommendationSource.YOUTUBE }
+
+        if (recommendationSource == RecommendationSource.SPOTIFY) {
+            homePage.value = null
+            val sections = try {
+                loadSpotifyHomeFeedUseCase(hideExplicit = hideExplicit)
+            } catch (e: Exception) { null }
+            spotifyHomeSections.value = sections
+            spotifyHomeFeedUnavailable.value = sections.isNullOrEmpty()
+            return
+        }
+
+        spotifyHomeSections.value = null
+        spotifyHomeFeedUnavailable.value = false
+        YouTube.home().onSuccess { page ->
+            homePage.value = page.copy(
+                sections = page.sections.mapNotNull { section ->
+                    val filteredItems = section.items
+                        .filterExplicit(hideExplicit)
+                        .filterVideoSongs(hideVideoSongs)
+                        .filterYoutubeShorts(hideYoutubeShorts)
+                    if (filteredItems.isEmpty()) null else section.copy(items = filteredItems)
+                }
+            )
+        }.onFailure { reportException(it) }
+    }
+
+    private suspend fun loadNetworkDataPhase() {
+        val hideExplicit = context.dataStore.get(HideExplicitKey, false)
         coroutineScope {
             launch(Dispatchers.IO) { loadCarouselRadioSongs() }
             launch(Dispatchers.IO) { getDailyDiscover() }
             launch(Dispatchers.IO) { getCommunityPlaylists() }
             launch(Dispatchers.IO) { loadSimilarRecommendations() }
-            launch(Dispatchers.IO) {
-                YouTube.home().onSuccess { page ->
-                    homePage.value = page.copy(
-                        sections = page.sections.mapNotNull { section ->
-                            val filteredItems = section.items
-                                .filterExplicit(hideExplicit)
-                                .filterVideoSongs(hideVideoSongs)
-                                .filterYoutubeShorts(hideYoutubeShorts)
-                            if (filteredItems.isEmpty()) null else section.copy(items = filteredItems)
-                        }
-                    )
-                }.onFailure { reportException(it) }
-            }
+            launch(Dispatchers.IO) { loadHomeFeed() }
             launch(Dispatchers.IO) {
                 YouTube.explore().onSuccess { page ->
                     explorePage.value = page.copy(
@@ -676,6 +713,8 @@ class HomeViewModel @Inject constructor(
     private fun invalidateRecommendations() {
         similarRecommendations.value = null
         homePage.value = null
+        spotifyHomeSections.value = null
+        spotifyHomeFeedUnavailable.value = false
     }
 
     private suspend fun load() {
@@ -929,8 +968,9 @@ class HomeViewModel @Inject constructor(
                 }
         }
 
-        // The recommendation source only affects the "Similar to" rows:
-        // reload them when the user picks a different source instead of
+        // The recommendation source affects the "Similar to" rows AND the
+        // Home feed sections (YouTube home page vs full Spotify feed):
+        // reload both when the user picks a different source instead of
         // leaving the previous source's rows on screen until the next
         // refresh. drop(1) skips the current value at startup, which the
         // initial load already covers.
@@ -940,6 +980,7 @@ class HomeViewModel @Inject constructor(
                 .distinctUntilChanged()
                 .drop(1)
                 .collectLatest {
+                    loadHomeFeed()
                     loadSimilarRecommendations()
                 }
         }

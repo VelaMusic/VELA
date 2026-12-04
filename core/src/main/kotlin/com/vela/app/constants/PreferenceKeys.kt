@@ -498,20 +498,32 @@ enum class PlayerButtonsStyle {
 }
 
 /**
- * Player presentation styles, selectable in Appearance settings. Material You
- * is the default Vela look. The other styles adapt player layouts ported
- * from the reference player's design variants (presentation only — playback
- * logic is untouched, and no source names, branding, icons, or user-visible
- * strings are used):
- * - PILL: wide pill play button with pill skip buttons.
- * - MINIMAL: ghost icon controls, shuffle/repeat flanking the transport.
- * - FULL_BLEED: album art fills the whole player behind the controls.
+ * Player presentation styles, selectable in Appearance settings. These are
+ * the nine player designs of the reference player, ported exactly
+ * (presentation only — playback logic is untouched, and no source names,
+ * branding, icons, or user-visible strings are used):
+ * - V1 Classic: round filled action buttons, classic transport row.
+ * - V2 Modern: wide pill play button with pill skip buttons.
+ * - V3 Minimal: ghost icon controls, shuffle/repeat flanking the transport.
+ * - V4 Cinematic (default): glass-card actions, morphing play button.
+ * - V5 Little: compact full-screen player with a progress fill.
+ * - V6 Expressive: expressive pill container transport.
+ * - V7 Immersive: full-bleed artwork/canvas backdrop, bottom controls.
+ * - V8 Immersive Extended: full-bleed backdrop with header, artwork,
+ *   volume controls.
+ * - V9 Material Extended: Material header/artwork/progress/transport
+ *   with queue, sleep timer and lyrics actions.
  */
 enum class PlayerStyle {
-    MATERIAL_YOU,
-    PILL,
-    MINIMAL,
-    FULL_BLEED,
+    V1,
+    V2,
+    V3,
+    V4,
+    V5,
+    V6,
+    V7,
+    V8,
+    V9,
 }
 
 enum class PlayerBackgroundStyle {

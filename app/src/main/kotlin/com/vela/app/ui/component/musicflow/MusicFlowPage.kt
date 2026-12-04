@@ -1,7 +1,6 @@
 package com.vela.app.ui.component.musicflow
 
 import android.content.res.Configuration
-import android.os.Build
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
@@ -50,7 +49,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -88,7 +86,6 @@ data class MusicFlowPageActions(
   val onDownload: () -> Unit,
   val onMore: () -> Unit,
   val onArtist: (String) -> Unit,
-  val onSeek: (Float) -> Unit,
   val onPrevious: () -> Unit = {},
   val onNext: () -> Unit = {},
 )
@@ -116,9 +113,7 @@ fun MusicFlowPage(
   lyricsAvailable: Boolean,
   showLyrics: Boolean,
   lyricsText: String?,
-  progress: () -> Float,
   position: () -> Long,
-  duration: () -> Long,
   actions: MusicFlowPageActions,
   modifier: Modifier = Modifier,
 ) {
@@ -153,21 +148,17 @@ fun MusicFlowPage(
           )
         }
   ) {
-    // 1. FULL-SCREEN MUSIC ART / VIDEO (Full-bleed Reel Experience)
-    // Ambient soft blur underlay for smooth loading transitions
+    // 1. FULL-SCREEN MUSIC ART (Full-bleed Reel Experience)
+    // One image only: the previous build stacked a second full-screen copy
+    // under a 60dp RenderEffect blur as a "loading underlay", but the crisp
+    // image is opaque and covers it completely once loaded — so every frame
+    // paid for a full-screen blur pass plus a second full-screen decode for
+    // zero visible pixels. On a low-end device that blur alone janks the
+    // swipe. While the art loads the page is plain black (same as before).
+    // 1200 requests the same source URL as 1920 (maxresdefault / =w1200) for
+    // the hosts that serve it, without asking Coil to decode a 1920px bitmap.
     AsyncImage(
-      model = song.thumbnail.resize(240, 240),
-      contentDescription = null,
-      contentScale = ContentScale.Crop,
-      modifier =
-        Modifier.fillMaxSize().then(
-          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Modifier.blur(60.dp) else Modifier
-        ),
-    )
-
-    // Full-screen high-resolution crisp album art
-    AsyncImage(
-      model = song.thumbnail.resize(1920, 1920),
+      model = song.thumbnail.resize(1200, 1200),
       contentDescription = null,
       contentScale = ContentScale.Crop,
       modifier = Modifier.fillMaxSize(),
@@ -280,7 +271,6 @@ fun MusicFlowPage(
 }
 
 private val TOP_BAR_HEIGHT = 56.dp
-private val ZeroProgress: () -> Float = { 0f }
 
 @Composable
 private fun LyricPreviewCapsule(

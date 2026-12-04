@@ -66,7 +66,10 @@ class PlaylistWidgetManager @Inject constructor(
     @Volatile
     private var cachedRoundedSource: Bitmap? = null
     private val fallbackArtworkCache = ConcurrentHashMap<FallbackArtworkKey, Bitmap>()
-    private val roundedVelaSymbolCache = ConcurrentHashMap<Int, Bitmap>()
+    // Keyed by (corner radius, mascot drawable): a cache keyed by radius
+    // alone would keep serving the previous icon's mascot after an icon
+    // switch in Appearance.
+    private val roundedVelaSymbolCache = ConcurrentHashMap<Pair<Int, Int>, Bitmap>()
 
     @Volatile
     private var lastWidgetState = WidgetState(
@@ -591,7 +594,7 @@ class PlaylistWidgetManager @Inject constructor(
     }
 
     private fun getRoundedVelaSymbol(cornerRadius: Float): Bitmap {
-        val cacheKey = cornerRadius.toInt()
+        val cacheKey = cornerRadius.toInt() to WidgetMascotLogo.drawableRes(context)
         roundedVelaSymbolCache[cacheKey]?.let { return it }
 
         val bitmap = createVelaSymbolBitmap(300)
@@ -604,7 +607,10 @@ class PlaylistWidgetManager @Inject constructor(
     private fun createVelaSymbolBitmap(size: Int): Bitmap {
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val drawable = context.getDrawable(R.drawable.widget_mascot_logo)?.mutate()
+        // The mascot for the currently selected app icon, on a transparent
+        // canvas: the transparent widget_mascot_lX artwork (see
+        // WidgetMascotLogo), never the opaque launcher foreground.
+        val drawable = context.getDrawable(WidgetMascotLogo.drawableRes(context))?.mutate()
         if (drawable != null) {
             // Preserve the original full-colour mascot artwork.
             val maxIconSize = (size * 0.76f).toInt()

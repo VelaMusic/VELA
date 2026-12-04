@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="960"
+    android:viewportHeight="960"
+    android:tint="?attr/colorControlNormal">
+    <!-- Song Story: an open book (backstory / artist bio) with an eighth note
+         rising above it. Deliberately distinct from the sparkle/wand
+         (sparks.xml) used by AI Recommendations. -->
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M119,455Q289,505 459,513Q629,505 799,455L799,775Q629,735 459,743Q289,735 119,775Z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M537,355a62,46 0,1 0,124 0a62,46 0,1 0,-124 0Z
+            M647,185L679,185L679,355L647,355Z
+            M679,185C769,190 834,240 841,330C829,340 809,335 797,323C774,275 729,240 679,233Z" />
+</vector>

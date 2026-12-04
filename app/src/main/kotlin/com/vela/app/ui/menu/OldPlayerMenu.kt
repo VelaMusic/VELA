@@ -773,7 +773,7 @@ fun OldPlayerMenu(
                             description = { Text(text = stringResource(R.string.song_story_desc)) },
                             icon = {
                                 Icon(
-                                    painter = painterResource(R.drawable.sparks),
+                                    painter = painterResource(R.drawable.song_story),
                                     contentDescription = null,
                                     modifier = Modifier.size(24.dp)
                                 )

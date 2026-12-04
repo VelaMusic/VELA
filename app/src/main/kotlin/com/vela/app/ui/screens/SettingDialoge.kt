@@ -14,14 +14,17 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.music.innertube.utils.parseCookieString
 import com.vela.app.BuildConfig
 import com.vela.app.R
+import com.vela.app.spotifyimport.SpotifyImportViewModel
 import com.vela.app.constants.AccountEmailKey
 import com.vela.app.constants.InnerTubeCookieKey
 import com.vela.app.constants.UseLoginForBrowse
@@ -57,6 +60,10 @@ fun SettingDialoge(
 
     val (useLoginForBrowse, onUseLoginForBrowseChange) = rememberPreference(UseLoginForBrowse, true)
     val (ytmSync, onYtmSyncChange) = rememberPreference(YtmSyncKey, true)
+
+    val spotifyImportViewModel: SpotifyImportViewModel = hiltViewModel()
+    val spotifyState by spotifyImportViewModel.uiState.collectAsState()
+    var showSpotifyLogin by remember { mutableStateOf(false) }
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -135,6 +142,73 @@ fun SettingDialoge(
                         )
                     )
                 }
+            )
+
+            // Services — login rows for YouTube and Spotify.
+            // YouTube mirrors the Settings > Account row: logged out it offers
+            // login, logged in it shows the account and opens account
+            // management (logout / switch) instead of a blind login button.
+            // Spotify mirrors the Settings > Account row: logged out it opens
+            // the same Spotify login sheet, logged in it shows the connected
+            // account and opens the Spotify import screen.
+            Material3SettingsGroup(
+                title = "Services",
+                compact = true,
+                items = listOf(
+                    Material3SettingsItem(
+                        title = {
+                            Text(
+                                if (isLoggedIn) "YouTube"
+                                else stringResource(R.string.login_with_youtube)
+                            )
+                        },
+                        description = {
+                            Text(
+                                if (isLoggedIn) {
+                                    if (accountName.isNotBlank()) "Connected as $accountName"
+                                    else "Logged In"
+                                } else stringResource(R.string.login_with_youtube_desc)
+                            )
+                        },
+                        icon = painterResource(R.drawable.ic_youtube),
+                        // Logos keep their own colours (not the onSurface tint).
+                        tintIcon = false,
+                        onClick = {
+                            onDismissRequest()
+                            if (isLoggedIn) onNavigate("settings/account") else onNavigate("login")
+                        }
+                    ),
+                    Material3SettingsItem(
+                        title = {
+                            Text(
+                                if (spotifyState.isAuthenticated) {
+                                    if (spotifyState.accountName.isNotBlank()) stringResource(
+                                        R.string.spotify_connected_as,
+                                        spotifyState.accountName
+                                    )
+                                    else stringResource(R.string.spotify_account)
+                                } else stringResource(R.string.login_with_spotify)
+                            )
+                        },
+                        description = {
+                            Text(
+                                if (spotifyState.isAuthenticated) stringResource(R.string.spotify_connected_status)
+                                else stringResource(R.string.login_with_spotify_desc)
+                            )
+                        },
+                        icon = painterResource(R.drawable.ic_spotify),
+                        // Logos keep their own colours (not the onSurface tint).
+                        tintIcon = false,
+                        onClick = {
+                            if (spotifyState.isAuthenticated) {
+                                onDismissRequest()
+                                onNavigate("settings/spotify_import")
+                            } else {
+                                showSpotifyLogin = true
+                            }
+                        }
+                    )
+                )
             )
 
             if (isLoggedIn) {
@@ -223,5 +297,19 @@ fun SettingDialoge(
                 )
             }
         }
+    }
+
+    // Spotify login sheet — same flow as Settings > Account. Rendered as a
+    // sibling dialog of the account sheet (not nested inside its content),
+    // so it opens above the account sheet and dismissing it returns here
+    // with the row now showing the connected account.
+    if (showSpotifyLogin) {
+        SpotifyLoginSheet(
+            onDismiss = { showSpotifyLogin = false },
+            onCookiesCaptured = { spDc, spKey ->
+                showSpotifyLogin = false
+                spotifyImportViewModel.connectWithCookies(spDc = spDc, spKey = spKey)
+            },
+        )
     }
 }

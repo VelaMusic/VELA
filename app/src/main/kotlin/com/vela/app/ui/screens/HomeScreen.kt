@@ -195,6 +195,7 @@ sealed class HomeSection(val id: String, val baseWeight: Int) {
     data class SimilarRecommendation(val index: Int) : HomeSection("similar_recommendation_$index", 10)
     data object SpotifyRecommendationsUnavailable : HomeSection("spotify_recommendations_unavailable", 10)
     data class HomePageSection(val index: Int) : HomeSection("home_page_section_$index", 10)
+    data class SpotifyHomeFeedSection(val index: Int) : HomeSection("spotify_home_feed_section_$index", 10)
     data object MoodAndGenres : HomeSection("mood_and_genres", 5)
 }
 
@@ -586,6 +587,8 @@ fun HomeScreen(
     val keepListening by viewModel.keepListening.collectAsState()
     val similarRecommendations by viewModel.similarRecommendations.collectAsState()
     val spotifyRecommendationsUnavailable by viewModel.spotifyRecommendationsUnavailable.collectAsState()
+    val spotifyHomeSections by viewModel.spotifyHomeSections.collectAsState()
+    val spotifyHomeFeedUnavailable by viewModel.spotifyHomeFeedUnavailable.collectAsState()
     val accountPlaylists by viewModel.accountPlaylists.collectAsState()
     val homePage by viewModel.homePage.collectAsState()
     val explorePage by viewModel.explorePage.collectAsState()
@@ -809,6 +812,42 @@ fun HomeScreen(
         )
     }
 
+    /**
+     * Grid card for a Spotify home-feed item. Clicks are Spotify-aware:
+     * playlists open the Spotify playlist detail screen; albums/artists
+     * have no Spotify detail screen in Vela, so they open a search for
+     * them. No YouTube long-press menu: it would act on a Spotify id as
+     * if it were a YouTube playlist. Resolved tracks are real YouTube
+     * songs and go through [ytGridItem] instead.
+     */
+    val spotifyGridItem: @Composable (YTItem) -> Unit = { item ->
+        YouTubeGridItem(
+            item = item,
+            isActive = item.id in listOf(mediaMetadata?.album?.id, mediaMetadata?.id),
+            isPlaying = isPlaying,
+            coroutineScope = scope,
+            thumbnailRatio = 1f,
+            modifier = Modifier
+                .combinedClickable(
+                    onClick = {
+                        when (item) {
+                            is AlbumItem -> {
+                                val query = (item.artists?.joinToString(" ") { it.name }.orEmpty() + " " + item.title).trim()
+                                navController.navigate("search/${java.net.URLEncoder.encode(query, "UTF-8")}")
+                            }
+                            is ArtistItem -> navController.navigate("search/${java.net.URLEncoder.encode(item.title, "UTF-8")}")
+                            is PlaylistItem -> {
+                                val titleEnc = android.net.Uri.encode(item.title)
+                                val coverEnc = android.net.Uri.encode(item.thumbnail.orEmpty())
+                                navController.navigate("spotify_playlist/${item.id}?title=$titleEnc&cover=$coverEnc")
+                            }
+                            else -> {}
+                        }
+                    }
+                )
+        )
+    }
+
     val homeSections = remember(
         randomizeHomeOrder,
         randomSeed,
@@ -822,6 +861,8 @@ fun HomeScreen(
         communityPlaylists,
         similarRecommendations,
         spotifyRecommendationsUnavailable,
+        spotifyHomeSections,
+        spotifyHomeFeedUnavailable,
         homePage?.sections,
         explorePage?.moodAndGenres,
         aiRecommendedPlaylist
@@ -837,7 +878,7 @@ fun HomeScreen(
         if (accountPlaylists?.isNotEmpty() == true) list.add(HomeSection.AccountPlaylists)
         if (forgottenFavorites?.isNotEmpty() == true) list.add(HomeSection.ForgottenFavorites)
 
-        if (spotifyRecommendationsUnavailable) {
+        if (spotifyRecommendationsUnavailable || spotifyHomeFeedUnavailable) {
             list.add(HomeSection.SpotifyRecommendationsUnavailable)
         }
 
@@ -850,6 +891,10 @@ fun HomeScreen(
             if (section != null && !section.isStationListenTogether) {
                 list.add(HomeSection.HomePageSection(i))
             }
+        }
+
+        spotifyHomeSections?.indices?.forEach { i ->
+            list.add(HomeSection.SpotifyHomeFeedSection(i))
         }
 
         if (explorePage?.moodAndGenres != null) list.add(HomeSection.MoodAndGenres)
@@ -868,6 +913,7 @@ fun HomeScreen(
                     // YouTube's own suggestions and moods sit right below the
                     // hero carousel instead of being pushed to the bottom of the page.
                     is HomeSection.HomePageSection -> 9000 - (section.index * 10)
+                    is HomeSection.SpotifyHomeFeedSection -> 9000 - (section.index * 10)
                     HomeSection.SpeedDial,
                     HomeSection.DailyDiscover -> 500 
 
@@ -915,6 +961,7 @@ fun HomeScreen(
                 when(section) {
                     is HomeSection.SimilarRecommendation -> 30 - section.index
                     is HomeSection.HomePageSection -> 900 - section.index
+                    is HomeSection.SpotifyHomeFeedSection -> 900 - section.index
                     HomeSection.SpotifyRecommendationsUnavailable -> 30
                     else -> defaultOrder[section] ?: 0
                 }
@@ -1891,6 +1938,41 @@ fun HomeScreen(
                                             items(sectionData.items.distinctBy { it.id }, key = { it.id }) { item ->
                                                 ytGridItem(item)
                                             }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        is HomeSection.SpotifyHomeFeedSection -> {
+                            val feedSection = spotifyHomeSections?.getOrNull(section.index)
+                            feedSection?.let {
+                                val sectionSongs = feedSection.items.filterIsInstance<SongItem>()
+                                item(key = "spotify_home_section_title_${section.index}") {
+                                    NavigationTitle(
+                                        title = feedSection.title,
+                                        onPlayAllClick = if (sectionSongs.isNotEmpty()) {
+                                            {
+                                                playerConnection.playQueue(
+                                                    ListQueue(
+                                                        title = feedSection.title,
+                                                        items = sectionSongs.map { it.toMediaMetadata().toMediaItem() }
+                                                    )
+                                                )
+                                            }
+                                        } else null,
+                                        modifier = Modifier.animateItem()
+                                    )
+                                }
+
+                                item(key = "spotify_home_section_list_${section.index}") {
+                                    LazyRow(
+                                        contentPadding = WindowInsets.systemBars
+                                            .only(WindowInsetsSides.Horizontal)
+                                            .asPaddingValues(),
+                                        modifier = Modifier.animateItem()
+                                    ) {
+                                        items(feedSection.items.distinctBy { it.id }, key = { it.id }) { item ->
+                                            if (item is SongItem) ytGridItem(item) else spotifyGridItem(item)
                                         }
                                     }
                                 }
