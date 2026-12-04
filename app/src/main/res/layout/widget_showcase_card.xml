@@ -26,7 +26,7 @@
                 android:id="@+id/widget_soundwave_logo"
                 android:layout_width="20dp"
                 android:layout_height="20dp"
-                android:src="@drawable/music_note"
+                android:src="@drawable/ic_vela_symbol"
                 android:contentDescription="@string/app_name" />
 
             <TextView
@@ -65,8 +65,8 @@
             android:id="@+id/widget_album_art"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:scaleType="centerCrop"
-            android:src="@mipmap/ic_launcher"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_vela_symbol"
             android:contentDescription="@string/album_art" />
 
         <ImageView
