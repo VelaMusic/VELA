@@ -300,15 +300,15 @@ object AppleMusicCanvasProvider {
                 // 2. Check for immediate motion in search result
                 val ev = attributes["editorialVideo"]?.jsonObject
                 if (ev != null) {
-                    val hlsUrl = extractEditorialVideoUrl(ev)
-                    if (!hlsUrl.isNullOrBlank()) {
+                    val videoUrls = extractEditorialVideoUrls(ev)
+                    if (!videoUrls.animated.isNullOrBlank() || !videoUrls.animatedVertical.isNullOrBlank()) {
                         val name = attributes["name"]?.jsonPrimitive?.contentOrNull
                         val collName = attributes["collectionName"]?.jsonPrimitive?.contentOrNull
                         // If this is a song result, use song name as name and collection as albumName
                         // If this is an album result, use album name as both name and albumName
                         val resolvedAlbumName = if (type == "songs") collName else name
                         AppleCanvasLogger.d("Found direct editorialVideo for $name (ID: $targetAlbumId)")
-                        return@runCatching CanvasArtwork(name, resultArtistName, targetAlbumId, albumName = resolvedAlbumName, animated = hlsUrl)
+                        return@runCatching CanvasArtwork(name, resultArtistName, targetAlbumId, albumName = resolvedAlbumName, animated = videoUrls.animated, animatedVertical = videoUrls.animatedVertical)
                     }
                 }
 
@@ -391,10 +391,10 @@ object AppleMusicCanvasProvider {
             // Strategy 1: editorialVideo
             val ev = attributes?.get("editorialVideo")?.jsonObject
             if (ev != null) {
-                val url = extractEditorialVideoUrl(ev)
-                if (!url.isNullOrBlank()) {
+                val videoUrls = extractEditorialVideoUrls(ev)
+                if (!videoUrls.animated.isNullOrBlank() || !videoUrls.animatedVertical.isNullOrBlank()) {
                     AppleCanvasLogger.d("found editorialVideo for $finalTitle (album: $albumName, id: $albumId)")
-                    return@runCatching CanvasArtwork(finalTitle, finalArtist, albumId, albumName = albumName, animated = url)
+                    return@runCatching CanvasArtwork(finalTitle, finalArtist, albumId, albumName = albumName, animated = videoUrls.animated, animatedVertical = videoUrls.animatedVertical)
                 }
             }
 
@@ -406,27 +406,38 @@ object AppleMusicCanvasProvider {
         }.getOrNull()
     }
 
-    private fun extractEditorialVideoUrl(ev: JsonObject): String? {
-        val assets = listOf(
-            ev["motionDetailRaw"]?.jsonObject,
-            ev["motionDetailSquare"]?.jsonObject,
-            ev["motionDetailTall"]?.jsonObject,
-            ev["motionDetailStatic"]?.jsonObject // Fallback
-        ).filterNotNull()
-        
-        for (asset in assets) {
-            // Try different possible keys for the video URL
-            val video = asset["video"]?.jsonPrimitive?.contentOrNull
-                ?: asset["videoUrl"]?.jsonPrimitive?.contentOrNull
-                ?: asset["hlsUrl"]?.jsonPrimitive?.contentOrNull
-                ?: asset["url"]?.jsonPrimitive?.contentOrNull
-            
-            if (!video.isNullOrBlank()) return video
+    private data class EditorialVideoUrls(
+        val animated: String?,
+        val animatedVertical: String?,
+    )
+
+    // NomaTune's extraction: animated = raw ?: square ?: static ?: tall,
+    // animatedVertical = tall (motionDetailTall).
+    private fun extractEditorialVideoUrls(ev: JsonObject): EditorialVideoUrls {
+        fun JsonObject.videoUrl(): String? =
+            this["video"]?.jsonPrimitive?.contentOrNull
+                ?: this["videoUrl"]?.jsonPrimitive?.contentOrNull
+                ?: this["hlsUrl"]?.jsonPrimitive?.contentOrNull
+                ?: this["url"]?.jsonPrimitive?.contentOrNull
+
+        val raw = ev["motionDetailRaw"]?.jsonObject?.videoUrl()
+        val square = ev["motionDetailSquare"]?.jsonObject?.videoUrl()
+        val tall = ev["motionDetailTall"]?.jsonObject?.videoUrl()
+        val static = ev["motionDetailStatic"]?.jsonObject?.videoUrl()
+        val animated = raw ?: square ?: static ?: tall
+
+        if (animated.isNullOrBlank() && tall.isNullOrBlank()) {
+            AppleCanvasLogger.d("editorialVideo found but no video link in assets: ${ev.keys}")
         }
 
-        AppleCanvasLogger.d("editorialVideo found but no video link in assets: ${ev.keys}")
-        return null
+        return EditorialVideoUrls(
+            animated = animated,
+            animatedVertical = tall,
+        )
     }
+
+    private fun extractEditorialVideoUrl(ev: JsonObject): String? =
+        extractEditorialVideoUrls(ev).animated
 
     private fun cacheKey(prefix: String, vararg parts: String): String {
         return "$prefix|" + parts.joinToString("|") { it.trim().lowercase(Locale.ROOT) }

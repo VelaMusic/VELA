@@ -12,12 +12,22 @@ data class CanvasArtwork(
     val albumName: String? = null,
     val static: String? = null,
     val animated: String? = null,
+    val animatedVertical: String? = null,
     val videoUrl: String? = null,
+    val videoUrlVertical: String? = null,
     val clipStartMs: Long? = null,
     val clipEndMs: Long? = null,
 ) {
     val preferredAnimationUrl: String?
         get() = animated ?: videoUrl
+
+    val preferredVerticalAnimationUrl: String?
+        get() = animatedVertical ?: videoUrlVertical
+
+    /** NomaTune's requireVertical gate: a vertical canvas must exist. */
+    fun hasUsableAnimation(requireVertical: Boolean): Boolean =
+        if (requireVertical) !preferredVerticalAnimationUrl.isNullOrBlank()
+        else !preferredAnimationUrl.isNullOrBlank()
 
     val isYouTubeSnippet: Boolean
         get() = clipStartMs != null ||
