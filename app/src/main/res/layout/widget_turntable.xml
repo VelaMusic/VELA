@@ -10,6 +10,7 @@
     <!-- Album Art - circular bitmap set programmatically -->
     <ImageView
         android:id="@+id/widget_turntable_album_art"
+        android:src="@drawable/widget_mascot_logo"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_gravity="center"

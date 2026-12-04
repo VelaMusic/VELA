@@ -57,6 +57,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalFocusManager
@@ -78,6 +79,7 @@ import androidx.navigation.NavController
 import com.music.innertube.models.WatchEndpoint
 import com.music.innertube.pages.MoodAndGenres
 import com.music.innertube.utils.YouTubeUrlParser
+import coil3.compose.AsyncImage
 import com.vela.app.LocalDatabase
 import com.vela.app.LocalIsPlayerExpanded
 import com.vela.app.LocalPlayerAwareWindowInsets
@@ -586,13 +588,15 @@ fun BrowseCategoryCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // The server-provided stripe color, in Vela's own Material You skin:
-    // a solid tonal card with a bottom scrim so the title stays readable.
-    // No photos, no external images.
+    // The server-provided stripe color, in Vela's own Material You skin.
+    // A mapped photo (see searchCategoryPhotoUrl) loads full-bleed over it;
+    // the solid color stays as the background while the photo loads, on
+    // error, and for categories with no mapped photo.
     val baseColor = remember(category.stripeColor) {
         val color = Color(category.stripeColor)
         if (color.alpha == 0f) color.copy(alpha = 1f) else color
     }
+    val photoUrl = remember(category.title) { searchCategoryPhotoUrl(category.title) }
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -601,6 +605,15 @@ fun BrowseCategoryCard(
             .background(baseColor)
             .clickable(onClick = onClick),
     ) {
+        if (photoUrl != null) {
+            AsyncImage(
+                model = photoUrl,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
         // Bottom scrim for crisp text readability on any stripe color
         Box(
             modifier = Modifier

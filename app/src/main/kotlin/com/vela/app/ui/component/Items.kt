@@ -90,6 +90,7 @@ import com.music.innertube.models.AlbumItem
 import com.music.innertube.models.ArtistItem
 import com.music.innertube.models.PlaylistItem
 import com.music.innertube.models.SongItem
+import com.music.innertube.models.WatchEndpoint
 import com.music.innertube.models.YTItem
 import com.vela.app.LocalDatabase
 import com.vela.app.LocalDownloadUtil
@@ -110,7 +111,9 @@ import com.vela.app.db.entities.Playlist
 import com.vela.app.db.entities.Song
 import com.vela.app.extensions.toMediaItem
 import com.vela.app.models.MediaMetadata
+import com.vela.app.models.toMediaMetadata
 import com.vela.app.playback.queues.LocalAlbumRadio
+import com.vela.app.playback.queues.YouTubeQueue
 import com.vela.app.ui.utils.resize
 import com.vela.app.utils.isLocalMediaId
 import com.vela.app.utils.joinByBullet
@@ -514,6 +517,7 @@ fun SongGridItem(
     badges = badges,
     thumbnailContent = {
         val gridHeight = currentGridThumbnailHeight()
+        val playerConnection = LocalPlayerConnection.current
         ItemThumbnail(
             thumbnailUrl = song.thumbnailUrl,
             isActive = isActive,
@@ -523,7 +527,12 @@ fun SongGridItem(
         )
         if (!isActive) {
             OverlayPlayButton(
-                visible = true
+                visible = true,
+                onClick = {
+                    playerConnection?.playQueue(
+                        YouTubeQueue.radio(song.toMediaMetadata())
+                    )
+                }
             )
         }
     },
@@ -1192,7 +1201,15 @@ fun YouTubeGridItem(
 
         if (item is SongItem && !isActive) {
             OverlayPlayButton(
-                visible = true
+                visible = true,
+                onClick = {
+                    playerConnection.playQueue(
+                        YouTubeQueue(
+                            item.endpoint ?: WatchEndpoint(videoId = item.id),
+                            item.toMediaMetadata()
+                        )
+                    )
+                }
             )
         }
 
@@ -1569,7 +1586,8 @@ fun PlaylistThumbnail(
 
 @Composable
 fun BoxScope.OverlayPlayButton(
-    visible: Boolean
+    visible: Boolean,
+    onClick: () -> Unit,
 ) {
     AnimatedVisibility(
         visible = visible,
@@ -1584,6 +1602,7 @@ fun BoxScope.OverlayPlayButton(
                 .size(36.dp)
                 .clip(CircleShape)
                 .background(Color.Black.copy(alpha = ActiveBoxAlpha))
+                .clickable(onClick = onClick)
         ) {
             Icon(
                 painter = painterResource(R.drawable.play),
