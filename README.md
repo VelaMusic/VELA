@@ -127,6 +127,19 @@ To compare the signature, run `apksigner verify --print-certs Vela-v2.0.0-univer
 
 ### Make it yours
 - **Four app icons.** Orange, purple, cream and mono mascots. Switch in Settings → Appearance — widgets and notifications follow your pick.
+
+<div align="center">
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/assets/img/readme/icon-l1.png" width="110" alt="Orange mascot app icon" /><br />Orange</td>
+    <td align="center"><img src="docs/assets/img/readme/icon-l2.png" width="110" alt="Purple mascot app icon" /><br />Purple</td>
+    <td align="center"><img src="docs/assets/img/readme/icon-l3.png" width="110" alt="Cream mascot app icon" /><br />Cream</td>
+    <td align="center"><img src="docs/assets/img/readme/icon-l4.png" width="110" alt="Mono mascot app icon" /><br />Mono</td>
+  </tr>
+</table>
+
+</div>
 - **Material You.** The app follows your wallpaper colours.
 - **Equalizer, Discord Rich Presence and Last.fm scrobbling.**
 
