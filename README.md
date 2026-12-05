@@ -146,44 +146,50 @@ Bug reports, device testing, documentation and code are all welcome. Start with 
 
 ---
 
-## Credits
+## Special Thanks
 
-- [Epsilon Music](https://github.com/EpsilonMusicApp/EpsilonMusic) — Vela's Android implementation is rebuilt from the Epsilon Music Android codebase, under the GNU GPL-3.0. See [UPSTREAM_ATTRIBUTION.md](UPSTREAM_ATTRIBUTION.md).
+Vela Music stands on the shoulders of several excellent open-source projects. Sincere thanks to:
 
-## Disclaimer and legal
-
-Vela is an independent, community-built player. It is not affiliated with, endorsed by or connected to Spotify, Google, YouTube or any of their parent companies.
-
-- **No music is hosted.** Vela has no servers holding music. It plays the files on your phone and streams from YouTube Music, which your phone reaches directly, with your own account if you sign in.
-- **Spotify is metadata only.** Vela reads your Spotify library, playlists and recommendations. It never streams audio from Spotify; every Spotify track plays from its YouTube Music match.
-- **Nothing is unlocked.** Vela does not unlock anything your account does not have. Downloads stay inside Vela for offline listening.
-- **No guarantees.** Services can change without notice and stop a feature from working. Vela is provided as is, without warranty, as set out in sections 15 and 16 of the license.
-- **Copyleft.** Vela is free software under the [GNU General Public License v3](LICENSE). Anyone may share or sell copies, as long as they pass on the full source under the same license.
-
-Third-party names and marks belong to their owners. For data and privacy, see [PRIVACY.md](PRIVACY.md). Vela shows no ads and has no tracking.
+| Project                                                                                                                   | Description                                         |
+| :------------------------------------------------------------------------------------------------------------------------ | :-------------------------------------------------- |
+| **[Metrolist](https://github.com/MetrolistGroup/Metrolist)**                                                                | Foundational inspiration and architecture reference |
+| **[Vivi Music](https://github.com/vivizzz007/vivi-music)**                                                                | Spotify authentication architecture, nuance recovery mechanism, and token implementation |
+| **[ArchiveTune](https://github.com/koiverse/ArchiveTune)**                                                                | Material You UI inspiration                         |
+| **[Better Lyrics](https://better-lyrics.boidu.dev/)**                                                                     | Lyrics enhancement and synchronization              |
+| **[SimpMusic](https://github.com/maxrave-dev/SimpMusic)**                                                                 | Lyrics implementation reference                     |
+| **[Music Recognizer](https://github.com/aleksey-saenko/MusicRecognizer)**                                                 | Audio recognition (Vela Find)                       |
+| **[BravePipe](https://github.com/bravepipeproject/BravePipe)**                                                            | Decryption handling and backup playback engine      |
 
 ---
 
-## Building
 
-Requirements: JDK 21 and Android SDK. Android package: `com.vela.app`.
 
-```bash
-git clone https://github.com/VelaMusic/VELA.git
-cd VELA
-./gradlew assembleUniversalGmsRelease
-```
+## Legal Disclaimer & Terms of Use
 
-### GitHub Actions APKs
+### 1. 100% Free, Open-Source & Strictly Non-Commercial
 
-Every code push to `main` also builds the universal GMS release APK. Open
-[Actions → Android CI](https://github.com/VelaMusic/VELA/actions/workflows/build.yml),
-select the latest successful run, and download the `Vela-Universal-GMS-APKs`
-artifact. It contains the release APK only, signed with the release key.
+Vela Music is a fully open-source project (FOSS) created purely for educational purposes and personal use. We do not sell this application, nor do we monetize it in any way. There are no advertisements, no premium features, no subscriptions, and no hidden fees within the app. This project has absolutely no commercial value or financial intent.
 
-The Android app uses the VELA Firebase project configuration in
-`app/google-services.json`. Do not replace it with another project's file.
+### 2. A Custom Browser with Content Filtering
 
-## License
+Vela Music acts strictly as a specialized, third-party web browser and client. It simply parses the publicly available website content and APIs of YouTube and YouTube Music, rendering them in a custom user interface. The ad-free experience it provides is fundamentally no different from using a standard web browser (like Chrome, Firefox, or Brave) equipped with a common ad-blocking extension (such as uBlock Origin).
 
-GPL-3.0. See [LICENSE](LICENSE) and [UPSTREAM_ATTRIBUTION.md](UPSTREAM_ATTRIBUTION.md).
+### 3. Support Content Creators
+
+We deeply respect the hard work of artists, musicians, and content creators. We strongly encourage all users to subscribe to [YouTube Premium](https://www.youtube.com/premium). Purchasing a Premium subscription is the best way to financially support the creators you listen to and ensure the continued growth of the platform. Vela Music is built as a proof-of-concept for developers and enthusiasts, not to harm creators' revenues.
+
+### 4. No Hosting of Copyrighted Material
+
+We do not host, upload, distribute, or store any audio, video, or copyrighted media files on our own servers. All content accessed through this application is stored entirely on Google's/YouTube's servers and remains the property of their respective copyright owners. The app merely acts as a conduit to stream publicly accessible links.
+
+### 5. User Responsibility & Legal Contact
+
+The software is provided "AS IS", without warranty of any kind. The developers of Vela Music do not encourage or condone piracy. Users are solely responsible for ensuring their usage of this app complies with their local copyright laws and the Terms of Service of the platforms they access.
+
+Because we do not host any media files, we cannot process DMCA takedown requests for audio or video content. However, if you represent a copyright holder or have legal concerns regarding the open-source code itself, please contact us via email at: [support@velamusic.in](mailto:support@velamusic.in)
+
+---
+
+<div align="center">
+  <p>Licensed under <a href="LICENSE">GPL-3.0</a></p>
+</div>
