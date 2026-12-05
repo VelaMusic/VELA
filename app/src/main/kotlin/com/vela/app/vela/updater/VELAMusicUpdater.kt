@@ -774,6 +774,12 @@ suspend fun checkForUpdate(
                     }
                     return@withContext
                 }
+                if (apkDownloadUrl.isEmpty()) {
+                    // A newer release exists but has no APK to download — report
+                    // an error instead of falling through to "on the latest version".
+                    withContext(Dispatchers.Main) { onError() }
+                    return@withContext
+                }
             }
 
             
