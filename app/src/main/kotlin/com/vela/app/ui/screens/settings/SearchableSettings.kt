@@ -17,13 +17,13 @@ data class SearchableSetting(
 fun getAllSearchableSettings(): List<SearchableSetting> {
     val all = listOf(
             SearchableSetting(stringResource(R.string.about), null, "About", "settings/about"),
-            SearchableSetting("GitHub (developer)", "VihaanAngaria", "About", "settings/about"),
+            SearchableSetting("GitHub (developer)", RemoteConfigManager.aboutGithubProfile, "About", "settings/about"),
             SearchableSetting("LinkedIn (developer)", "Vihaan Angaria", "About", "settings/about"),
-            SearchableSetting("X (developer)", "@VihaanAngaria", "About", "settings/about"),
+            SearchableSetting("X (developer)", "@${RemoteConfigManager.aboutXProfile}", "About", "settings/about"),
             SearchableSetting("Telegram", "@${RemoteConfigManager.aboutTelegramUsername}", "About", "settings/about"),
-            SearchableSetting("Instagram", "velamusic.in", "About", "settings/about"),
+            SearchableSetting("Instagram", RemoteConfigManager.aboutInstagramUsername, "About", "settings/about"),
             SearchableSetting("Buy Me a Coffee", "Support development", "About", "settings/about"),
-            SearchableSetting("Star on GitHub", "VelaMusic/VELA", "About", "settings/about"),
+            SearchableSetting("Star on GitHub", RemoteConfigManager.aboutGithubRepo, "About", "settings/about"),
             SearchableSetting("Discord", "Join the community server", "About", "settings/about"),
             SearchableSetting("Blocked Artists", "Manage hidden artists", "Content", "blocked_artists"),
             SearchableSetting("Prefer add-on audio", "Search add-ons before YouTube Music", "Extensions", "settings/extensions"),

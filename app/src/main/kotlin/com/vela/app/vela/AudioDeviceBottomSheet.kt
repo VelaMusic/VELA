@@ -143,6 +143,7 @@ import com.vela.app.utils.rememberEnumPreference
 import com.vela.app.utils.rememberPreference
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import com.vela.app.extensions.toEnum
 
 data class AudioDevice(
     val name: String,
@@ -179,7 +180,7 @@ fun AudioDeviceBottomSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier)
     val extensionSettingsViewModel: ExtensionSettingsViewModel = hiltViewModel()
     val availableAddons by extensionSettingsViewModel.addons.collectAsState()
     val (preferredAddonId, onPreferredAddonIdChange) =
-        rememberPreference(key = PreferredAudioAddonIdKey, defaultValue = "")
+        rememberPreference(key = PreferredAudioAddonIdKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPreferredAudioAddonId)
 
     // Cast volume support
     val castHandler = remember(service) {
@@ -870,7 +871,7 @@ fun VolumeControlRow(
 fun AudioQualitySelector(context: Context) {
     val (audioQuality, onAudioQualityChange) = rememberEnumPreference(
         key = AudioQualityKey,
-        defaultValue = AudioQuality.OPUS
+        defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAudioQuality.toEnum(defaultValue = AudioQuality.OPUS)
     )
 
     Column(
@@ -933,7 +934,7 @@ fun DownloadQualitySelector() {
     val context = LocalContext.current
     val (downloadQuality, onDownloadQualityChange) = rememberEnumPreference(
         key = com.vela.app.constants.DownloadQualityKey,
-        defaultValue = com.vela.app.constants.DownloadQuality.YOUTUBE
+        defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDownloadQuality.toEnum(defaultValue = com.vela.app.constants.DownloadQuality.YOUTUBE)
     )
 
     Column(

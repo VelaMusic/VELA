@@ -40,7 +40,7 @@ fun velaTheme(
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
-    val selectedFont by rememberPreference(SelectedFontKey, FontChoice.SYSTEM.value)
+    val selectedFont by rememberPreference(SelectedFontKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAppFont)
     val customFontPath by rememberPreference(CustomFontPathKey, "")
     val brandFont = remember(selectedFont, customFontPath) {
         resolveFontFamily(selectedFont, customFontPath)

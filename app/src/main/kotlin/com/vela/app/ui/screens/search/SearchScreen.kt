@@ -121,7 +121,7 @@ fun SearchScreen(
     var query by rememberSaveable(stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue())
     }
-    val pauseSearchHistory by rememberPreference(PauseSearchHistoryKey, defaultValue = false)
+    val pauseSearchHistory by rememberPreference(PauseSearchHistoryKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPauseSearchHistory)
 
     var searchActive by rememberSaveable { mutableStateOf(false) }
     var showSearchContent by remember { mutableStateOf(false) }

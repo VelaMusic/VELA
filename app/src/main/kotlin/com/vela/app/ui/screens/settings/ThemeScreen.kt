@@ -66,6 +66,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.core.graphics.toColorInt
 import com.materialkolor.PaletteStyle
 import com.materialkolor.rememberDynamicColorScheme
 import com.vela.app.R
@@ -75,10 +76,12 @@ import com.vela.app.constants.IsMonochromeThemeKey
 import com.vela.app.constants.PureBlackKey
 import com.vela.app.constants.PureBlackMiniPlayerKey
 import com.vela.app.constants.SelectedThemeColorKey
+import com.vela.app.extensions.toEnum
 import com.vela.app.ui.theme.DefaultThemeColor
 import com.vela.app.LocalPlayerAwareWindowInsets
 import com.vela.app.utils.rememberEnumPreference
 import com.vela.app.utils.rememberPreference
+import com.vela.app.utils.remoteconfig.RemoteConfigManager
 
 data class ThemePalette(
     val nameRes: Int,
@@ -113,14 +116,14 @@ val PaletteColors = listOf(
 fun ThemeScreen(
     navController: NavController,
 highlightKey: String? = null) {
-    val (darkMode, onDarkModeChange) = rememberEnumPreference(DarkModeKey, DarkMode.AUTO)
-    val (pureBlack, onPureBlackChangeRaw) = rememberPreference(PureBlackKey, defaultValue = false)
+    val (darkMode, onDarkModeChange) = rememberEnumPreference(DarkModeKey, RemoteConfigManager.defaultThemeMode.toEnum(defaultValue = DarkMode.AUTO))
+    val (pureBlack, onPureBlackChangeRaw) = rememberPreference(PureBlackKey, defaultValue = RemoteConfigManager.defaultPureBlack)
     val (_, onPureBlackMiniPlayerChange) = rememberPreference(
         PureBlackMiniPlayerKey,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultPureBlackMiniPlayer
     )
     val (isMonochrome, onMonochromeChange) =
-        rememberPreference(IsMonochromeThemeKey, defaultValue = false)
+        rememberPreference(IsMonochromeThemeKey, defaultValue = RemoteConfigManager.defaultMonochromeTheme)
 
     val onPureBlackChange: (Boolean) -> Unit = { enabled ->
         onPureBlackChangeRaw(enabled)
@@ -128,9 +131,11 @@ highlightKey: String? = null) {
     }
     val (selectedThemeColorInt, onSelectedThemeColorChange) = rememberPreference(
         SelectedThemeColorKey,
-        DefaultThemeColor.toArgb()
+        // Remote Config default theme color (AARRGGBB hex); falls back to the
+        // built-in default when the value is missing or malformed.
+        runCatching { ("#" + RemoteConfigManager.defaultThemeColor).toColorInt() }.getOrDefault(DefaultThemeColor.toArgb())
     )
-    val (_, onDynamicThemeChange) = rememberPreference(DynamicThemeKey, defaultValue = true)
+    val (_, onDynamicThemeChange) = rememberPreference(DynamicThemeKey, defaultValue = RemoteConfigManager.defaultDynamicTheme)
 
     val selectedThemeColor = Color(selectedThemeColorInt)
 

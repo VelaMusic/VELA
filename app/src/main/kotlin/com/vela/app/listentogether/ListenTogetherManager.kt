@@ -409,14 +409,14 @@ class ListenTogetherManager @Inject constructor(
     private fun observePreferences() {
         scope.launch {
             context.dataStore.data
-                .map { (try { it[ListenTogetherSyncVolumeKey] } catch(e: Exception) { null }) ?: true }
+                .map { (try { it[ListenTogetherSyncVolumeKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultTogetherSyncVolume }
                 .distinctUntilChanged()
                 .collect { enabled ->
                     syncHostVolumeEnabled.value = enabled
                 }
 
             context.dataStore.data
-                .map { (try { it[ListenTogetherSmartResyncKey] } catch(e: Exception) { null }) ?: true }
+                .map { (try { it[ListenTogetherSmartResyncKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultTogetherSmartResync }
                 .distinctUntilChanged()
                 .collect { enabled ->
                     smartResyncEnabled.value = enabled

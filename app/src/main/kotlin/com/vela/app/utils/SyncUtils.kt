@@ -113,7 +113,7 @@ class SyncUtils @Inject constructor(
 
     init {
         context.dataStore.data
-            .map { (try { it[LastFMUseSendLikes] } catch(e: Exception) { null }) ?: false }
+            .map { (try { it[LastFMUseSendLikes] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultLastFmSendLikes }
             .distinctUntilChanged()
             .collectLatest(syncScope) {
                 lastfmSendLikes = it

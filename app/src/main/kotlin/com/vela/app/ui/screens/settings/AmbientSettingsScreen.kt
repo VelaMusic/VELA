@@ -36,25 +36,27 @@ import com.vela.app.constants.LyricsAnimationStyle
 import com.vela.app.constants.LyricsAnimationStyleKey
 import com.vela.app.constants.LyricsLineSpacingKey
 import com.vela.app.constants.LyricsTextSizeKey
+import com.vela.app.extensions.toEnum
 import com.vela.app.ui.component.Material3SettingsGroup
 import com.vela.app.ui.component.Material3SettingsItem
 import com.vela.app.utils.rememberEnumPreference
 import com.vela.app.utils.rememberPreference
+import com.vela.app.utils.remoteconfig.RemoteConfigManager
 
 @Composable
 fun AmbientSettingsContent(modifier: Modifier = Modifier) {
     val scrollState = rememberScrollState()
 
-    var showArt by rememberPreference(AmbientShowArtKey, true)
-    var artScale by rememberPreference(AmbientArtScaleKey, 0.85f)
-    var showTitle by rememberPreference(AmbientShowTitleKey, false)
-    var showArtist by rememberPreference(AmbientShowArtistKey, false)
-    var showLyrics by rememberPreference(AmbientShowLyricsKey, true)
-    var spacing by rememberPreference(AmbientSpacingKey, 32f)
+    var showArt by rememberPreference(AmbientShowArtKey, RemoteConfigManager.defaultAmbientShowArt)
+    var artScale by rememberPreference(AmbientArtScaleKey, RemoteConfigManager.defaultAmbientArtScale)
+    var showTitle by rememberPreference(AmbientShowTitleKey, RemoteConfigManager.defaultAmbientShowTitle)
+    var showArtist by rememberPreference(AmbientShowArtistKey, RemoteConfigManager.defaultAmbientShowArtist)
+    var showLyrics by rememberPreference(AmbientShowLyricsKey, RemoteConfigManager.defaultAmbientShowLyrics)
+    var spacing by rememberPreference(AmbientSpacingKey, RemoteConfigManager.defaultAmbientSpacing)
 
-    var lyricsTextSize by rememberPreference(LyricsTextSizeKey, 24f)
-    var lyricsLineSpacing by rememberPreference(LyricsLineSpacingKey, 1.3f)
-    var lyricsAnimationStyle by rememberEnumPreference(LyricsAnimationStyleKey, LyricsAnimationStyle.vela_1)
+    var lyricsTextSize by rememberPreference(LyricsTextSizeKey, RemoteConfigManager.defaultLyricsTextSize)
+    var lyricsLineSpacing by rememberPreference(LyricsLineSpacingKey, RemoteConfigManager.defaultLyricsLineSpacing)
+    var lyricsAnimationStyle by rememberEnumPreference(LyricsAnimationStyleKey, RemoteConfigManager.defaultLyricsAnimationStyle.toEnum(defaultValue = LyricsAnimationStyle.vela_1))
 
     Column(modifier = modifier.verticalScroll(scrollState)) {
         Material3SettingsGroup(

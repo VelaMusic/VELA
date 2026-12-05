@@ -194,6 +194,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.seconds
+import com.vela.app.extensions.toEnum
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @SuppressLint("UnusedBoxWithConstraintsScope", "StringFormatInvalid")
@@ -213,37 +214,37 @@ fun Lyrics(
     val listenTogetherManager = LocalListenTogetherManager.current
     val isGuest = listenTogetherManager?.isGuestPlaybackRestricted == true
 
-    val lyricsTextPosition by rememberEnumPreference(LyricsTextPositionKey, LyricsPosition.LEFT)
-    val changeLyrics by rememberPreference(LyricsClickKey, true)
-    val scrollLyrics by rememberPreference(LyricsScrollKey, true)
-    val romanizeJapaneseLyrics by rememberPreference(LyricsRomanizeJapaneseKey, true)
-    val romanizeKoreanLyrics by rememberPreference(LyricsRomanizeKoreanKey, true)
-    val romanizeRussianLyrics by rememberPreference(LyricsRomanizeRussianKey, true)
-    val romanizeUkrainianLyrics by rememberPreference(LyricsRomanizeUkrainianKey, true)
-    val romanizeSerbianLyrics by rememberPreference(LyricsRomanizeSerbianKey, true)
-    val romanizeBulgarianLyrics by rememberPreference(LyricsRomanizeBulgarianKey, true)
-    val romanizeBelarusianLyrics by rememberPreference(LyricsRomanizeBelarusianKey, true)
-    val romanizeKyrgyzLyrics by rememberPreference(LyricsRomanizeKyrgyzKey, true)
-    val romanizeMacedonianLyrics by rememberPreference(LyricsRomanizeMacedonianKey, true)
-    val romanizeCyrillicByLine by rememberPreference(LyricsRomanizeCyrillicByLineKey, false)
-    val romanizeAsMain by rememberPreference(LyricsRomanizeAsMainKey, false)
-    val romanizeChineseLyrics by rememberPreference(LyricsRomanizeChineseKey, true)
-    val romanizeHindiLyrics by rememberPreference(LyricsRomanizeHindiKey, true)
-    val romanizePunjabiLyrics by rememberPreference(LyricsRomanizePunjabiKey, true)
-    val lyricsGlowEffect by rememberPreference(LyricsGlowEffectKey, false)
-    val lyricsAnimationStyle by rememberEnumPreference(LyricsAnimationStyleKey, LyricsAnimationStyle.vela_1)
-    val lyricsTextSize by rememberPreference(LyricsTextSizeKey, 24f)
-    val lyricsLineSpacing by rememberPreference(LyricsLineSpacingKey, 1.3f)
+    val lyricsTextPosition by rememberEnumPreference(LyricsTextPositionKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultLyricsTextPosition.toEnum(defaultValue = LyricsPosition.LEFT))
+    val changeLyrics by rememberPreference(LyricsClickKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultLyricsClickChange)
+    val scrollLyrics by rememberPreference(LyricsScrollKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultLyricsAutoScroll)
+    val romanizeJapaneseLyrics by rememberPreference(LyricsRomanizeJapaneseKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultRomanizeJapanese)
+    val romanizeKoreanLyrics by rememberPreference(LyricsRomanizeKoreanKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultRomanizeKorean)
+    val romanizeRussianLyrics by rememberPreference(LyricsRomanizeRussianKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultRomanizeRussian)
+    val romanizeUkrainianLyrics by rememberPreference(LyricsRomanizeUkrainianKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultRomanizeUkrainian)
+    val romanizeSerbianLyrics by rememberPreference(LyricsRomanizeSerbianKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultRomanizeSerbian)
+    val romanizeBulgarianLyrics by rememberPreference(LyricsRomanizeBulgarianKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultRomanizeBulgarian)
+    val romanizeBelarusianLyrics by rememberPreference(LyricsRomanizeBelarusianKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultRomanizeBelarusian)
+    val romanizeKyrgyzLyrics by rememberPreference(LyricsRomanizeKyrgyzKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultRomanizeKyrgyz)
+    val romanizeMacedonianLyrics by rememberPreference(LyricsRomanizeMacedonianKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultRomanizeMacedonian)
+    val romanizeCyrillicByLine by rememberPreference(LyricsRomanizeCyrillicByLineKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultRomanizeCyrillicByLine)
+    val romanizeAsMain by rememberPreference(LyricsRomanizeAsMainKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultLyricsRomanizeAsMain)
+    val romanizeChineseLyrics by rememberPreference(LyricsRomanizeChineseKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultRomanizeChinese)
+    val romanizeHindiLyrics by rememberPreference(LyricsRomanizeHindiKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultRomanizeHindi)
+    val romanizePunjabiLyrics by rememberPreference(LyricsRomanizePunjabiKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultRomanizePunjabi)
+    val lyricsGlowEffect by rememberPreference(LyricsGlowEffectKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultLyricsGlowEffect)
+    val lyricsAnimationStyle by rememberEnumPreference(LyricsAnimationStyleKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultLyricsAnimationStyle.toEnum(defaultValue = LyricsAnimationStyle.vela_1))
+    val lyricsTextSize by rememberPreference(LyricsTextSizeKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultLyricsTextSize)
+    val lyricsLineSpacing by rememberPreference(LyricsLineSpacingKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultLyricsLineSpacing)
     
     val openRouterApiKey by rememberPreference(OpenRouterApiKey, "")
     val deeplApiKey by rememberPreference(DeeplApiKey, "")
-    val aiProvider by rememberPreference(AiProviderKey, "OpenRouter")
-    val openRouterBaseUrl by rememberPreference(OpenRouterBaseUrlKey, "https://openrouter.ai/api/v1/chat/completions")
-    val openRouterModel by rememberPreference(OpenRouterModelKey, "google/gemini-2.5-flash-lite")
-    val translateLanguage by rememberPreference(TranslateLanguageKey, "en")
-    val translateMode by rememberPreference(TranslateModeKey, "Literal")
-    val autoTranslate by rememberPreference(AutoTranslateKey, false)
-    val deeplFormality by rememberPreference(DeeplFormalityKey, "default")
+    val aiProvider by rememberPreference(AiProviderKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAiProvider)
+    val openRouterBaseUrl by rememberPreference(OpenRouterBaseUrlKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAiBaseUrl)
+    val openRouterModel by rememberPreference(OpenRouterModelKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAiModel)
+    val translateLanguage by rememberPreference(TranslateLanguageKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultTranslateLanguage)
+    val translateMode by rememberPreference(TranslateModeKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultTranslateMode)
+    val autoTranslate by rememberPreference(AutoTranslateKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAutoTranslate)
+    val deeplFormality by rememberPreference(DeeplFormalityKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDeeplFormality)
     
     val scope = rememberCoroutineScope()
 
@@ -255,10 +256,10 @@ fun Lyrics(
     val playerBackground by rememberEnumPreference(
         key = PlayerBackgroundStyleKey,
         // Keep in sync with Player.kt — default is GLOW_ANIMATED
-        defaultValue = PlayerBackgroundStyle.GLOW_ANIMATED
+        defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPlayerBackgroundStyle.toEnum(defaultValue = PlayerBackgroundStyle.GLOW_ANIMATED)
     )
 
-    val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
+    val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultThemeMode.toEnum(defaultValue = DarkMode.AUTO))
     val isSystemInDarkTheme = isSystemInDarkTheme()
     val useDarkTheme = remember(darkTheme, isSystemInDarkTheme) {
         if (darkTheme == DarkMode.AUTO) isSystemInDarkTheme else darkTheme == DarkMode.ON

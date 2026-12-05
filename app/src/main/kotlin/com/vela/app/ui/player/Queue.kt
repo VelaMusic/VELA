@@ -282,11 +282,11 @@ fun Queue(
 
     val (useNewPlayerDesign, onUseNewPlayerDesignChange) = rememberPreference(
         UseNewPlayerDesignKey,
-        defaultValue = true
+        defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultNewPlayerDesign
     )
     val (showCommentButton) = rememberPreference(
         ShowCommentButtonKey,
-        defaultValue = false
+        defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultShowCommentButton
     )
 
     val snackbarHostState = remember { SnackbarHostState() }

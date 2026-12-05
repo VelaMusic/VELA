@@ -54,7 +54,7 @@ fun CastButton(
 
     val (enableGoogleCast) = rememberPreference(
         key = EnableGoogleCastKey,
-        defaultValue = true
+        defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultGoogleCast
     )
 
     if (!enableGoogleCast) return

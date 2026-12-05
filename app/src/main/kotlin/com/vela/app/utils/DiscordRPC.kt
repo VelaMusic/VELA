@@ -78,7 +78,7 @@ class DiscordRPC(
             lastSongId = song.song.id
         }
 
-        val showWhenPaused = context.dataStore[DiscordShowWhenPausedKey] ?: false
+        val showWhenPaused = context.dataStore[DiscordShowWhenPausedKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDiscordShowWhenPaused
         if (isPaused && !showWhenPaused) {
             Timber.tag(TAG).v("Paused and show-when-paused is disabled; clearing Discord presence")
             stopActivity()
@@ -87,9 +87,9 @@ class DiscordRPC(
 
         val translatedMap = translateSongFields(song)
         val appName = context.getString(R.string.app_name)
-        val namePref = context.dataStore[DiscordActivityNameKey] ?: "APP"
-        val detailsPref = context.dataStore[DiscordActivityDetailsKey] ?: "SONG"
-        val statePref = context.dataStore[DiscordActivityStateKey] ?: "ARTIST"
+        val namePref = context.dataStore[DiscordActivityNameKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDiscordActivityName
+        val detailsPref = context.dataStore[DiscordActivityDetailsKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDiscordActivityDetails
+        val statePref = context.dataStore[DiscordActivityStateKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDiscordActivityState
 
         val activityName =
             sourceValue(
@@ -117,10 +117,10 @@ class DiscordRPC(
 
         val baseSongUrl = song.youtubeMusicUrl()
         val resolvedImages = DiscordImageResolver.resolveImagesForSong(context, song)
-        val largeImageType = context.dataStore[DiscordLargeImageTypeKey] ?: "thumbnail"
-        val largeImageCustomUrl = context.dataStore[DiscordLargeImageCustomUrlKey] ?: ""
-        val smallImageType = context.dataStore[DiscordSmallImageTypeKey] ?: "artist"
-        val smallImageCustomUrl = context.dataStore[DiscordSmallImageCustomUrlKey] ?: ""
+        val largeImageType = context.dataStore[DiscordLargeImageTypeKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDiscordLargeImageType
+        val largeImageCustomUrl = context.dataStore[DiscordLargeImageCustomUrlKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDiscordLargeImageCustomUrl
+        val smallImageType = context.dataStore[DiscordSmallImageTypeKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDiscordSmallImageType
+        val smallImageCustomUrl = context.dataStore[DiscordSmallImageCustomUrlKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDiscordSmallImageCustomUrl
 
         val largeImage =
             when (largeImageType.lowercase()) {
@@ -169,15 +169,15 @@ class DiscordRPC(
         val buttons = resolveButtons(song)
         val activityType =
             DiscordActivityType.fromPreference(
-                context.dataStore[DiscordActivityTypeKey] ?: "LISTENING",
+                context.dataStore[DiscordActivityTypeKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDiscordActivityType,
             )
         val platform =
             DiscordActivityPlatform.fromPreference(
-                context.dataStore[DiscordActivityPlatformKey] ?: "android",
+                context.dataStore[DiscordActivityPlatformKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDiscordActivityPlatform,
             )
         val status =
             DiscordOnlineStatus.fromPreference(
-                context.dataStore[DiscordPresenceStatusKey] ?: "online",
+                context.dataStore[DiscordPresenceStatusKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDiscordPresenceStatus,
             )
 
         val timestamps =
@@ -278,16 +278,16 @@ class DiscordRPC(
     }
 
     private suspend fun resolveButtons(song: Song): List<DiscordPresenceButton> {
-        val button1Label = context.dataStore[DiscordActivityButton1LabelKey] ?: "Listen on YouTube Music"
-        val button1Enabled = context.dataStore[DiscordActivityButton1EnabledKey] ?: true
-        val button2Label = context.dataStore[DiscordActivityButton2LabelKey] ?: "Go to VELA"
-        val button2Enabled = context.dataStore[DiscordActivityButton2EnabledKey] ?: true
-        val button1UrlSource = context.dataStore[DiscordActivityButton1UrlSourceKey] ?: "songurl"
-        val button1CustomUrl = context.dataStore[DiscordActivityButton1CustomUrlKey] ?: ""
-        val button2UrlSource = context.dataStore[DiscordActivityButton2UrlSourceKey] ?: "custom"
+        val button1Label = context.dataStore[DiscordActivityButton1LabelKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDiscordButton1Label
+        val button1Enabled = context.dataStore[DiscordActivityButton1EnabledKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDiscordButton1Enabled
+        val button2Label = context.dataStore[DiscordActivityButton2LabelKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDiscordButton2Label
+        val button2Enabled = context.dataStore[DiscordActivityButton2EnabledKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDiscordButton2Enabled
+        val button1UrlSource = context.dataStore[DiscordActivityButton1UrlSourceKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDiscordButton1UrlSource
+        val button1CustomUrl = context.dataStore[DiscordActivityButton1CustomUrlKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDiscordButton1CustomUrl
+        val button2UrlSource = context.dataStore[DiscordActivityButton2UrlSourceKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDiscordButton2UrlSource
         val button2CustomUrl =
             context.dataStore[DiscordActivityButton2CustomUrlKey]
-                ?: "https://github.com/VelaMusic/VELA"
+                ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDiscordButton2CustomUrl
 
         return buildList {
             if (button1Enabled) {

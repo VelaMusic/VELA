@@ -76,12 +76,12 @@ fun AmbientModeScreen(navController: NavController) {
     val playerConnection = LocalPlayerConnection.current ?: return
     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
 
-    val artScale by rememberPreference(AmbientArtScaleKey, 0.85f)
-    val showArt by rememberPreference(AmbientShowArtKey, true)
-    val showTitle by rememberPreference(AmbientShowTitleKey, false)
-    val showArtist by rememberPreference(AmbientShowArtistKey, false)
-    val showLyrics by rememberPreference(AmbientShowLyricsKey, true)
-    val spacing by rememberPreference(AmbientSpacingKey, 32f)
+    val artScale by rememberPreference(AmbientArtScaleKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAmbientArtScale)
+    val showArt by rememberPreference(AmbientShowArtKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAmbientShowArt)
+    val showTitle by rememberPreference(AmbientShowTitleKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAmbientShowTitle)
+    val showArtist by rememberPreference(AmbientShowArtistKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAmbientShowArtist)
+    val showLyrics by rememberPreference(AmbientShowLyricsKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAmbientShowLyrics)
+    val spacing by rememberPreference(AmbientSpacingKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAmbientSpacing)
 
     DisposableEffect(Unit) {
         val activity = context as? Activity

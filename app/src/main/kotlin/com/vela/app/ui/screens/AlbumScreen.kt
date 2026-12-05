@@ -157,11 +157,11 @@ fun AlbumScreen(
     val releasesForYou by viewModel.releasesForYou.collectAsState()
     val description by viewModel.description.collectAsState()
     val descriptionRuns by viewModel.descriptionRuns.collectAsState()
-    val hideExplicit by rememberPreference(key = HideExplicitKey, defaultValue = false)
-    val dataSaverEnabled by rememberPreference(key = com.vela.app.constants.DataSaverEnabledKey, defaultValue = false)
-    val hideVideoSongsPref by rememberPreference(key = HideVideoSongsKey, defaultValue = false)
+    val hideExplicit by rememberPreference(key = HideExplicitKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideExplicit)
+    val dataSaverEnabled by rememberPreference(key = com.vela.app.constants.DataSaverEnabledKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDataSaver)
+    val hideVideoSongsPref by rememberPreference(key = HideVideoSongsKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideVideoSongs)
     val hideVideoSongs = if (dataSaverEnabled) true else hideVideoSongsPref
-    val albumCanvasEnabledPref by rememberPreference(key = AlbumCanvasEnabledKey, defaultValue = false)
+    val albumCanvasEnabledPref by rememberPreference(key = AlbumCanvasEnabledKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAlbumCanvas)
     val albumCanvasEnabled = if (dataSaverEnabled) false else albumCanvasEnabledPref
 
     val canvasArtwork = rememberAlbumCanvas(

@@ -37,7 +37,7 @@ object AiPlaylistModifier {
         
         onLog("Connecting to AI Provider...")
 
-        val aiProvider = context.dataStore.get(AiProviderKey, "OpenRouter")
+        val aiProvider = context.dataStore.get(AiProviderKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAiProvider)
         
         val currentPlaylistJson = JSONArray().apply {
             currentSongs.forEach { playlistSong ->
@@ -77,8 +77,8 @@ object AiPlaylistModifier {
             "{}"
         } else {
             val apiKey = context.dataStore.get(OpenRouterApiKey, "")
-            val baseUrl = context.dataStore.get(OpenRouterBaseUrlKey, "https://openrouter.ai/api/v1/chat/completions")
-            val model = context.dataStore.get(OpenRouterModelKey, "google/gemini-2.5-flash-lite")
+            val baseUrl = context.dataStore.get(OpenRouterBaseUrlKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAiBaseUrl)
+            val model = context.dataStore.get(OpenRouterModelKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAiModel)
 
             if (apiKey.isEmpty()) {
                 onLog("API Key is missing. Please set it in Settings.")

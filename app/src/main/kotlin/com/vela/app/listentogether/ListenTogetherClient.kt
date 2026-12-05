@@ -245,7 +245,7 @@ class ListenTogetherClient @Inject constructor(
         scope.launch {
             try {
                 context.dataStore.data
-                    .map { (try { it[ListenTogetherAutoApprovalKey] } catch(e: Exception) { null }) ?: false }
+                    .map { (try { it[ListenTogetherAutoApprovalKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultTogetherAutoApproval }
                     .distinctUntilChanged()
                     .collect { enabled ->
                         cachedAutoApproval = enabled

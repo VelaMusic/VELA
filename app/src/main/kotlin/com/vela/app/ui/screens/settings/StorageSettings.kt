@@ -59,6 +59,7 @@ import com.vela.app.ui.utils.backToMain
 import com.vela.app.ui.utils.formatFileSize
 import com.vela.app.utils.launchSafely
 import com.vela.app.utils.rememberPreference
+import com.vela.app.utils.remoteconfig.RemoteConfigManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -95,11 +96,11 @@ fun StorageSettings(
     val imageCacheString = stringResource(R.string.image_cache).lowercase()
     val (maxImageCacheSize, onMaxImageCacheSizeChange) = rememberPreference(
         key = MaxImageCacheSizeKey,
-        defaultValue = 512
+        defaultValue = RemoteConfigManager.defaultMaxImageCacheSize
     )
     val (maxSongCacheSize, onMaxSongCacheSizeChange) = rememberPreference(
         key = MaxSongCacheSizeKey,
-        defaultValue = 1024
+        defaultValue = RemoteConfigManager.defaultMaxSongCacheSize
     )
     val (exportDirectoryUri, onExportDirectoryUriChange) = rememberPreference(
         key = ExportDirectoryUriKey,

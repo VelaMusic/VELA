@@ -76,6 +76,7 @@ import com.vela.app.constants.EnableExportAsMp3Key
 import com.vela.app.constants.PreloadNextSongEnabledKey
 import com.vela.app.constants.PreloadNextSongLimitKey
 import com.vela.app.constants.PreloadLyricsEnabledKey
+import com.vela.app.extensions.toEnum
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -87,6 +88,7 @@ import com.vela.app.ui.component.Material3SettingsItem
 import com.vela.app.ui.utils.backToMain
 import com.vela.app.utils.rememberEnumPreference
 import com.vela.app.utils.rememberPreference
+import com.vela.app.utils.remoteconfig.RemoteConfigManager
 import kotlin.math.roundToInt
 import android.content.Intent
 import android.net.Uri
@@ -101,167 +103,167 @@ highlightKey: String? = null) {
 
     val (audioQuality, onAudioQualityChange) = rememberEnumPreference(
         AudioQualityKey,
-        defaultValue = AudioQuality.OPUS
+        defaultValue = RemoteConfigManager.defaultAudioQuality.toEnum(defaultValue = AudioQuality.OPUS)
     )
     val (audioQualityWifi, onAudioQualityWifiChange) = rememberEnumPreference(
         AudioQualityWifiKey,
-        defaultValue = AudioQuality.LOSSLESS
+        defaultValue = RemoteConfigManager.defaultAudioQualityWifi.toEnum(defaultValue = AudioQuality.LOSSLESS)
     )
     val (audioQualityCellular, onAudioQualityCellularChange) = rememberEnumPreference(
         AudioQualityCellularKey,
-        defaultValue = AudioQuality.MEDIUM
+        defaultValue = RemoteConfigManager.defaultAudioQualityCellular.toEnum(defaultValue = AudioQuality.MEDIUM)
     )
 
     val (crossfadeEnabled, onCrossfadeEnabledChange) = rememberPreference(
         CrossfadeEnabledKey,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultCrossfadeEnabled
     )
     val (crossfadeDuration, onCrossfadeDurationChange) = rememberPreference(
         CrossfadeDurationKey,
-        defaultValue = 5f
+        defaultValue = RemoteConfigManager.defaultCrossfadeDuration
     )
     val (automixCrossfade, onAutomixCrossfadeChange) = rememberPreference(
         AutomixCrossfadeKey,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultAutomixCrossfade
     )
     val (automixDebugOverlay, onAutomixDebugOverlayChange) = rememberPreference(
         AutomixDebugOverlayKey,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultAutomixDebugOverlay
     )
     val (crossfadeGapless, onCrossfadeGaplessChange) = rememberPreference(
         CrossfadeGaplessKey,
-        defaultValue = true
+        defaultValue = RemoteConfigManager.defaultCrossfadeGapless
     )
     val (persistentQueue, onPersistentQueueChange) = rememberPreference(
         PersistentQueueKey,
-        defaultValue = true
+        defaultValue = RemoteConfigManager.defaultPersistentQueue
     )
     val (skipSilence, onSkipSilenceChange) = rememberPreference(
         SkipSilenceKey,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultSkipSilence
     )
     val (skipSilenceInstant, onSkipSilenceInstantChange) = rememberPreference(
         SkipSilenceInstantKey,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultSkipSilenceInstant
     )
     val (audioNormalization, onAudioNormalizationChange) = rememberPreference(
         AudioNormalizationKey,
-        defaultValue = true
+        defaultValue = RemoteConfigManager.defaultAudioNormalization
     )
     val (audioLoudnessPreset, onAudioLoudnessPresetChange) = rememberEnumPreference(
         AudioLoudnessPresetKey,
-        defaultValue = AudioLoudnessPreset.NORMAL
+        defaultValue = RemoteConfigManager.defaultAudioLoudnessPreset.toEnum(defaultValue = AudioLoudnessPreset.NORMAL)
     )
     var showLoudnessPresetDialog by remember { mutableStateOf(false) }
 
     val (audioOffload, onAudioOffloadChange) = rememberPreference(
         key = AudioOffload,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultAudioOffload
     )
 
 
     val (preloadNextSongEnabled, onPreloadNextSongEnabledChange) = rememberPreference(
         key = PreloadNextSongEnabledKey,
-        defaultValue = true
+        defaultValue = RemoteConfigManager.defaultPreloadNextSong
     )
 
     val (preloadNextSongLimit, onPreloadNextSongLimitChange) = rememberPreference(
         key = PreloadNextSongLimitKey,
-        defaultValue = 10
+        defaultValue = RemoteConfigManager.defaultPreloadNextSongLimit
     )
 
     val (preloadLyricsEnabled, onPreloadLyricsEnabledChange) = rememberPreference(
         key = PreloadLyricsEnabledKey,
-        defaultValue = true
+        defaultValue = RemoteConfigManager.defaultPreloadLyrics
     )
 
     val (dataSaverEnabled, onDataSaverEnabledChange) = rememberPreference(
         key = com.vela.app.constants.DataSaverEnabledKey,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultDataSaver
     )
 
     val (enableExportAsMp3, onEnableExportAsMp3Change) = rememberPreference(
         key = EnableExportAsMp3Key,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultExportAsMp3
     )
 
     val context = androidx.compose.ui.platform.LocalContext.current
 
     val (enableGoogleCast, onEnableGoogleCastChange) = rememberPreference(
         key = EnableGoogleCastKey,
-        defaultValue = true
+        defaultValue = RemoteConfigManager.defaultGoogleCast
     )
 
     val (showSeekButtons, onShowSeekButtonsChange) = rememberPreference(
         ShowSeekButtonsKey,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultShowSeekButtons
     )
 
     val (seekExtraSeconds, onSeekExtraSeconds) = rememberPreference(
         SeekExtraSeconds,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultProgressiveSeek
     )
 
     val (autoLoadMore, onAutoLoadMoreChange) = rememberPreference(
         AutoLoadMoreKey,
-        defaultValue = true
+        defaultValue = RemoteConfigManager.defaultAutoLoadMore
     )
     val (disableLoadMoreWhenRepeatAll, onDisableLoadMoreWhenRepeatAllChange) = rememberPreference(
         DisableLoadMoreWhenRepeatAllKey,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultDisableLoadMoreRepeatAll
     )
     val (autoDownloadOnLike, onAutoDownloadOnLikeChange) = rememberPreference(
         AutoDownloadOnLikeKey,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultAutoDownloadOnLike
     )
     val (downloadWithMetadata, onDownloadWithMetadataChange) = rememberPreference(
         DownloadWithMetadataKey,
-        defaultValue = true
+        defaultValue = RemoteConfigManager.defaultDownloadWithMetadata
     )
     val (similarContentEnabled, similarContentEnabledChange) = rememberPreference(
         key = SimilarContent,
-        defaultValue = true
+        defaultValue = RemoteConfigManager.defaultSimilarContent
     )
     val (autoSkipNextOnError, onAutoSkipNextOnErrorChange) = rememberPreference(
         AutoSkipNextOnErrorKey,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultAutoSkipOnError
     )
     val (persistentShuffleAcrossQueues, onPersistentShuffleAcrossQueuesChange) = rememberPreference(
         PersistentShuffleAcrossQueuesKey,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultPersistentShuffle
     )
     val (rememberShuffleAndRepeat, onRememberShuffleAndRepeatChange) = rememberPreference(
         RememberShuffleAndRepeatKey,
-        defaultValue = true
+        defaultValue = RemoteConfigManager.defaultRememberShuffleRepeat
     )
     val (shufflePlaylistFirst, onShufflePlaylistFirstChange) = rememberPreference(
         ShufflePlaylistFirstKey,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultShufflePlaylistFirst
     )
     val (preventDuplicateTracksInQueue, onPreventDuplicateTracksInQueueChange) = rememberPreference(
         PreventDuplicateTracksInQueueKey,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultPreventDuplicateTracks
     )
     val (stopMusicOnTaskClear, onStopMusicOnTaskClearChange) = rememberPreference(
         StopMusicOnTaskClearKey,
         // Keep in sync with MainActivity.kt — default is disabled
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultStopMusicOnTaskClear
     )
     val (pauseOnMute, onPauseOnMuteChange) = rememberPreference(
         PauseOnMute,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultPauseOnMute
     )
     val (resumeOnBluetoothConnect, onResumeOnBluetoothConnectChange) = rememberPreference(
         ResumeOnBluetoothConnectKey,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultResumeOnBluetooth
     )
     val (autoplayOnAutomotiveConnect, onAutoplayOnAutomotiveConnectChange) = rememberPreference(
         AutoplayOnAutomotiveConnectKey,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultAutoplayOnAuto
     )
     val (keepScreenOn, onKeepScreenOnChange) = rememberPreference(
         KeepScreenOn,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultKeepScreenOn
     )
     val (historyDuration, onHistoryDurationChange) = rememberPreference(
         HistoryDuration,
@@ -275,12 +277,12 @@ highlightKey: String? = null) {
 
     val (playbackEngine, onPlaybackEngineChange) = rememberEnumPreference(
         com.vela.app.constants.PlaybackEngineKey,
-        defaultValue = com.vela.app.constants.PlaybackEngine.AUTO
+        defaultValue = RemoteConfigManager.defaultPlaybackEngine.toEnum(defaultValue = com.vela.app.constants.PlaybackEngine.AUTO)
     )
 
     val (downloadQuality, onDownloadQualityChange) = rememberEnumPreference(
         com.vela.app.constants.DownloadQualityKey,
-        defaultValue = com.vela.app.constants.DownloadQuality.YOUTUBE
+        defaultValue = RemoteConfigManager.defaultDownloadQuality.toEnum(defaultValue = com.vela.app.constants.DownloadQuality.YOUTUBE)
     )
 
     if (showLoudnessPresetDialog) {

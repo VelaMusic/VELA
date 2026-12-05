@@ -69,7 +69,7 @@ fun velaLyricsLine(
     expressiveAccent: Color,
     modifier: Modifier = Modifier
 ) {
-    val (romanizeAsMain) = rememberPreference(LyricsRomanizeAsMainKey, false)
+    val (romanizeAsMain) = rememberPreference(LyricsRomanizeAsMainKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultLyricsRomanizeAsMain)
     val romanizedTextState by entry.romanizedTextFlow.collectAsState()
 
     val duration = remember(entry.time, nextEntryTime) {

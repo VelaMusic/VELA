@@ -99,7 +99,7 @@ class HomeViewModel @Inject constructor(
     val isRandomizing = MutableStateFlow(false)
 
     private val quickPicksEnum = context.dataStore.data.map {
-        (try { it[QuickPicksKey] } catch(e: Exception) { null }).toEnum(QuickPicks.QUICK_PICKS)
+        (try { it[QuickPicksKey] } catch(e: Exception) { null }).toEnum(com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultQuickPicks.toEnum(QuickPicks.QUICK_PICKS))
     }.distinctUntilChanged()
 
     private val quickPicksSource = MutableStateFlow<List<Song>?>(null)
@@ -150,7 +150,7 @@ class HomeViewModel @Inject constructor(
             songs?.let {
                 filterQuickPickSongs(
                     it, hidden, preferences[BlockedArtistsKey].orEmpty(),
-                    preferences[HideExplicitKey] ?: false, preferences[HideVideoSongsKey] ?: false,
+                    preferences[HideExplicitKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideExplicit, preferences[HideVideoSongsKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideVideoSongs,
                 )
             }
         }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -178,8 +178,8 @@ class HomeViewModel @Inject constructor(
                 excludedSongIds = hidden,
                 blockedArtists = preferences[BlockedArtistsKey] ?: emptySet(),
                 recommendations = recommendations,
-                hideExplicit = preferences[HideExplicitKey] ?: false,
-                hideVideoSongs = preferences[HideVideoSongsKey] ?: false,
+                hideExplicit = preferences[HideExplicitKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideExplicit,
+                hideVideoSongs = preferences[HideVideoSongsKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideVideoSongs,
             )
         }
             .flowOn(Dispatchers.IO)
@@ -338,7 +338,7 @@ class HomeViewModel @Inject constructor(
     }
     
     private suspend fun getDailyDiscover() {
-        val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
+        val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideVideoSongs)
         val likedSongs = database.likedSongsByCreateDateAsc().first()
         if (likedSongs.isEmpty()) return
 
@@ -387,11 +387,11 @@ class HomeViewModel @Inject constructor(
 
     private suspend fun getQuickPicks() {
         val preferences = context.dataStore.data.first()
-        val hideVideoSongs = preferences[HideVideoSongsKey] ?: false
+        val hideVideoSongs = preferences[HideVideoSongsKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideVideoSongs
         val hidden = database.hiddenFromQuickPicksSongIds().first().toSet()
         fun List<Song>.eligible() = filterQuickPickSongs(
             this, hidden, preferences[BlockedArtistsKey].orEmpty(),
-            preferences[HideExplicitKey] ?: false, hideVideoSongs,
+            preferences[HideExplicitKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideExplicit, hideVideoSongs,
         )
         when (quickPicksEnum.first()) {
             QuickPicks.QUICK_PICKS -> {
@@ -512,7 +512,7 @@ class HomeViewModel @Inject constructor(
 
     
     private suspend fun loadLocalDataPhase() {
-        val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
+        val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideVideoSongs)
 
         getQuickPicks()
 
@@ -534,13 +534,13 @@ class HomeViewModel @Inject constructor(
 
     
     private suspend fun loadSimilarRecommendations() {
-        val hideExplicit = context.dataStore.get(HideExplicitKey, false)
-        val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
+        val hideExplicit = context.dataStore.get(HideExplicitKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideExplicit)
+        val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideVideoSongs)
         val fromTimeStamp = System.currentTimeMillis() - 86400000L * 7 * 2
 
         // Spotify recommendations source (if selected and authenticated)
         val recommendationSource = try {
-            context.dataStore.data.first()[RecommendationSourceKey].toEnum(RecommendationSource.YOUTUBE)
+            context.dataStore.data.first()[RecommendationSourceKey].toEnum(com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultRecommendationSource.toEnum(RecommendationSource.YOUTUBE))
         } catch (e: Exception) { RecommendationSource.YOUTUBE }
 
         if (recommendationSource == RecommendationSource.SPOTIFY) {
@@ -648,12 +648,12 @@ class HomeViewModel @Inject constructor(
      * silently mixed with or replaced by YouTube sections.
      */
     private suspend fun loadHomeFeed() {
-        val hideExplicit = context.dataStore.get(HideExplicitKey, false)
-        val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
-        val hideYoutubeShorts = context.dataStore.get(HideYoutubeShortsKey, false)
+        val hideExplicit = context.dataStore.get(HideExplicitKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideExplicit)
+        val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideVideoSongs)
+        val hideYoutubeShorts = context.dataStore.get(HideYoutubeShortsKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideYoutubeShorts)
 
         val recommendationSource = try {
-            context.dataStore.data.first()[RecommendationSourceKey].toEnum(RecommendationSource.YOUTUBE)
+            context.dataStore.data.first()[RecommendationSourceKey].toEnum(com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultRecommendationSource.toEnum(RecommendationSource.YOUTUBE))
         } catch (e: Exception) { RecommendationSource.YOUTUBE }
 
         if (recommendationSource == RecommendationSource.SPOTIFY) {
@@ -682,7 +682,7 @@ class HomeViewModel @Inject constructor(
     }
 
     private suspend fun loadNetworkDataPhase() {
-        val hideExplicit = context.dataStore.get(HideExplicitKey, false)
+        val hideExplicit = context.dataStore.get(HideExplicitKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideExplicit)
         coroutineScope {
             launch(Dispatchers.IO) { loadCarouselRadioSongs() }
             launch(Dispatchers.IO) { getDailyDiscover() }
@@ -738,9 +738,9 @@ class HomeViewModel @Inject constructor(
     private val _isLoadingMore = MutableStateFlow(false)
     fun loadMoreYouTubeItems(continuation: String?) {
         if (continuation == null || _isLoadingMore.value) return
-        val hideExplicit = context.dataStore.get(HideExplicitKey, false)
-        val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
-        val hideYoutubeShorts = context.dataStore.get(HideYoutubeShortsKey, false)
+        val hideExplicit = context.dataStore.get(HideExplicitKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideExplicit)
+        val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideVideoSongs)
+        val hideYoutubeShorts = context.dataStore.get(HideYoutubeShortsKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideYoutubeShorts)
 
         viewModelScope.launch(Dispatchers.IO) {
             _isLoadingMore.value = true
@@ -783,9 +783,9 @@ class HomeViewModel @Inject constructor(
         }
 
         viewModelScope.launch(Dispatchers.IO) {
-            val hideExplicit = context.dataStore.get(HideExplicitKey, false)
-            val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
-            val hideYoutubeShorts = context.dataStore.get(HideYoutubeShortsKey, false)
+            val hideExplicit = context.dataStore.get(HideExplicitKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideExplicit)
+            val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideVideoSongs)
+            val hideYoutubeShorts = context.dataStore.get(HideYoutubeShortsKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideYoutubeShorts)
             // Mood chips (Workout, Feel Good, ...) carry their own browseId;
             // falling back to params alone always resolved the default home
             // page, so every chip showed the same content.
@@ -808,7 +808,7 @@ class HomeViewModel @Inject constructor(
 
     private suspend fun fetchAccountPlaylists() {
         val cookie = YouTube.cookie ?: return
-        val hideYoutubeShorts = context.dataStore.get(HideYoutubeShortsKey, false)
+        val hideYoutubeShorts = context.dataStore.get(HideYoutubeShortsKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideYoutubeShorts)
         YouTube.library("FEmusic_liked_playlists")
             .completed()
             .onSuccess {
@@ -879,8 +879,8 @@ class HomeViewModel @Inject constructor(
                 excludedSongIds = database.hiddenFromQuickPicksSongIds().first().toSet(),
                 blockedArtists = context.dataStore.get(BlockedArtistsKey, emptySet()),
                 recommendations = emptyList(),
-                hideExplicit = context.dataStore.get(HideExplicitKey, false),
-                hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false),
+                hideExplicit = context.dataStore.get(HideExplicitKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideExplicit),
+                hideVideoSongs = context.dataStore.get(HideVideoSongsKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideVideoSongs),
                 limit = 3,
             )
         carouselRadioSongs.value = coroutineScope {
@@ -982,7 +982,7 @@ class HomeViewModel @Inject constructor(
         // initial load already covers.
         viewModelScope.launch(Dispatchers.IO) {
             context.dataStore.data
-                .map { (try { it[RecommendationSourceKey] } catch(e: Exception) { null }).toEnum(RecommendationSource.YOUTUBE) }
+                .map { (try { it[RecommendationSourceKey] } catch(e: Exception) { null }).toEnum(com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultRecommendationSource.toEnum(RecommendationSource.YOUTUBE)) }
                 .distinctUntilChanged()
                 .drop(1)
                 .collectLatest {
@@ -999,7 +999,7 @@ class HomeViewModel @Inject constructor(
         
         viewModelScope.launch(Dispatchers.IO) {
             context.dataStore.data
-                .map { (try { it[HideYoutubeShortsKey] } catch(e: Exception) { null }) ?: false }
+                .map { (try { it[HideYoutubeShortsKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideYoutubeShorts }
                 .distinctUntilChanged()
                 .collect {
                     if (YouTube.cookie != null && accountPlaylists.value != null) {

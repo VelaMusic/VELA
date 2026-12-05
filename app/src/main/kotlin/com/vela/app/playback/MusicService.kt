@@ -388,17 +388,17 @@ class MusicService :
 
     fun getEffectiveAudioQuality(): com.vela.app.constants.AudioQuality {
         val dataSaver =
-            runCatching { dataStore.get(com.vela.app.constants.DataSaverEnabledKey, false) }
-                .getOrDefault(false)
+            runCatching { dataStore.get(com.vela.app.constants.DataSaverEnabledKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDataSaver) }
+                .getOrDefault(com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDataSaver)
         if (dataSaver) return com.vela.app.constants.AudioQuality.LOW
 
         val isMetered = runCatching { connectivityManager.isActiveNetworkMetered }.getOrDefault(false)
         val wifiQuality =
             dataStore.get(com.vela.app.constants.AudioQualityWifiKey)
-                .toEnum(com.vela.app.constants.AudioQuality.LOSSLESS)
+                .toEnum(com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAudioQualityWifi.toEnum(com.vela.app.constants.AudioQuality.LOSSLESS))
         val cellularQuality =
             dataStore.get(com.vela.app.constants.AudioQualityCellularKey)
-                .toEnum(com.vela.app.constants.AudioQuality.MEDIUM)
+                .toEnum(com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAudioQualityCellular.toEnum(com.vela.app.constants.AudioQuality.MEDIUM))
 
         return if (isMetered) cellularQuality else wifiQuality
     }
@@ -739,7 +739,7 @@ class MusicService :
             } == true
 
             if (hasBluetooth) {
-                if (dataStore.get(ResumeOnBluetoothConnectKey, false)) {
+                if (dataStore.get(ResumeOnBluetoothConnectKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultResumeOnBluetooth)) {
                     if (player.playbackState == Player.STATE_READY && !player.isPlaying) {
                         player.play()
                     }
@@ -779,17 +779,17 @@ class MusicService :
         scrobbleManager = ScrobbleManager(scope)
 
         scope.launch {
-            dataStore.data.map { (try { it[EnableLastFMScrobblingKey] } catch(e: Exception) { null }) ?: false }.distinctUntilChanged().collect {
+            dataStore.data.map { (try { it[EnableLastFMScrobblingKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultLastFmScrobbling }.distinctUntilChanged().collect {
                 scrobbleManager?.enableScrobbling = it
             }
         }
         scope.launch {
-            dataStore.data.map { (try { it[LastFMUseNowPlaying] } catch(e: Exception) { null }) ?: false }.distinctUntilChanged().collect {
+            dataStore.data.map { (try { it[LastFMUseNowPlaying] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultLastFmNowPlaying }.distinctUntilChanged().collect {
                 scrobbleManager?.useNowPlaying = it
             }
         }
         scope.launch {
-            dataStore.data.map { (try { it[LastFMUseSendLikes] } catch(e: Exception) { null }) ?: false }.distinctUntilChanged().collect {
+            dataStore.data.map { (try { it[LastFMUseSendLikes] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultLastFmSendLikes }.distinctUntilChanged().collect {
                 scrobbleManager?.useSendLikes = it
             }
         }
@@ -866,7 +866,7 @@ class MusicService :
         player.repeatMode = dataStore.get(RepeatModeKey, REPEAT_MODE_OFF)
 
         
-        if (dataStore.get(RememberShuffleAndRepeatKey, true)) {
+        if (dataStore.get(RememberShuffleAndRepeatKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultRememberShuffleRepeat)) {
             player.shuffleModeEnabled = dataStore.get(ShuffleModeKey, false)
         }
 
@@ -887,7 +887,7 @@ class MusicService :
         audioManager.registerAudioDeviceCallback(audioDeviceCallback, null)
 
         audioQuality = getEffectiveAudioQuality()
-        ipVersion = dataStore.get(IpVersionKey).toEnum(IpVersion.AUTO)
+        ipVersion = dataStore.get(IpVersionKey).toEnum(com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultIpVersion.toEnum(IpVersion.AUTO))
         playerVolume = MutableStateFlow(restorePlayerVolume(dataStore.get(PlayerVolumeKey, 1f)))
 
         
@@ -935,8 +935,8 @@ class MusicService :
         scope.launch {
             dataStore.data
                 .map { 
-                    val listenBrainz = it[com.vela.app.constants.ListenBrainzEnabledKey] ?: false
-                    val dataSaver = it[com.vela.app.constants.DataSaverEnabledKey] ?: false
+                    val listenBrainz = it[com.vela.app.constants.ListenBrainzEnabledKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultListenBrainzEnabled
+                    val dataSaver = it[com.vela.app.constants.DataSaverEnabledKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDataSaver
                     if (dataSaver) false else listenBrainz
                 }
                 .distinctUntilChanged()
@@ -1038,7 +1038,7 @@ class MusicService :
         
         scope.launch {
             dataStore.data
-                .map { (try { it[IpVersionKey] } catch(e: Exception) { null })?.toEnum(IpVersion.AUTO) ?: IpVersion.AUTO }
+                .map { (try { it[IpVersionKey] } catch(e: Exception) { null })?.toEnum(com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultIpVersion.toEnum(IpVersion.AUTO)) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultIpVersion.toEnum(IpVersion.AUTO) }
                 .distinctUntilChanged()
                 .collect { newIpVersion ->
                     val oldIpVersion = ipVersion
@@ -1084,7 +1084,7 @@ class MusicService :
             currentMediaMetadata.distinctUntilChangedBy { it?.id },
             dataStore.data.map { 
                 val showLyrics = (try { it[ShowLyricsKey] } catch(e: Exception) { null }) ?: false
-                val dataSaver = it[com.vela.app.constants.DataSaverEnabledKey] ?: false
+                val dataSaver = it[com.vela.app.constants.DataSaverEnabledKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDataSaver
                 if (dataSaver) false else showLyrics
             }.distinctUntilChanged(),
         ) { mediaMetadata, showLyrics ->
@@ -1138,7 +1138,7 @@ class MusicService :
             }
 
         dataStore.data
-            .map { ((try { it[SkipSilenceKey] } catch(e: Exception) { null }) ?: false) to ((try { it[SkipSilenceInstantKey] } catch(e: Exception) { null }) ?: false) }
+            .map { ((try { it[SkipSilenceKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultSkipSilence) to ((try { it[SkipSilenceInstantKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultSkipSilenceInstant) }
             .distinctUntilChanged()
             .collectLatest(scope) { (skipSilence, instantSkip) ->
                 player.skipSilenceEnabled = skipSilence
@@ -1162,7 +1162,7 @@ class MusicService :
         combine(
             currentFormat,
             dataStore.data
-                .map { (try { it[AudioNormalizationKey] } catch(e: Exception) { null }) ?: true }
+                .map { (try { it[AudioNormalizationKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAudioNormalization }
                 .distinctUntilChanged(),
             dataStore.data
                 .map { (try { it[AudioLoudnessPresetKey] } catch(e: Exception) { null }) }
@@ -1172,8 +1172,8 @@ class MusicService :
         }.collectLatest(scope) { _ -> setupLoudnessEnhancer()}
 
         combine(
-            dataStore.data.map { (try { it[AudioOffload] } catch(e: Exception) { null }) ?: false },
-            dataStore.data.map { (try { it[CrossfadeEnabledKey] } catch(e: Exception) { null }) ?: false }
+            dataStore.data.map { (try { it[AudioOffload] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAudioOffload },
+            dataStore.data.map { (try { it[CrossfadeEnabledKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultCrossfadeEnabled }
         ) { offloadPref, crossfadeEnabled ->
              
              if (crossfadeEnabled) false else offloadPref
@@ -1188,9 +1188,9 @@ class MusicService :
         combine(
             dataStore.data.map { prefs ->
                 Triple(
-                    prefs[CrossfadeEnabledKey] ?: false,
-                    prefs[CrossfadeDurationKey] ?: 5f,
-                    prefs[CrossfadeGaplessKey] ?: true
+                    prefs[CrossfadeEnabledKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultCrossfadeEnabled,
+                    prefs[CrossfadeDurationKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultCrossfadeDuration,
+                    prefs[CrossfadeGaplessKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultCrossfadeGapless
                 )
             },
             listenTogetherManager.roomState
@@ -1214,7 +1214,7 @@ class MusicService :
             }
 
         dataStore.data
-            .map { (try { it[AutomixCrossfadeKey] } catch(e: Exception) { null }) ?: false }
+            .map { (try { it[AutomixCrossfadeKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAutomixCrossfade }
             .distinctUntilChanged()
             .collect(scope) {
                 automixEnabled = it
@@ -1246,31 +1246,31 @@ class MusicService :
         // (applyShuffleOrder calls in startCrossfade, prepareNext, automix lookahead, etc.)
         // can read it without `runBlocking { dataStore.get(...) }` on the Main thread.
         dataStore.data
-            .map { (try { it[ShufflePlaylistFirstKey] } catch(e: Exception) { null }) ?: false }
+            .map { (try { it[ShufflePlaylistFirstKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultShufflePlaylistFirst }
             .distinctUntilChanged()
             .collect(scope) { cachedShufflePlaylistFirst = it }
 
         dataStore.data
             .map { 
-                val preload = (try { it[PreloadNextSongEnabledKey] } catch(e: Exception) { null }) ?: true
-                val dataSaver = it[com.vela.app.constants.DataSaverEnabledKey] ?: false
+                val preload = (try { it[PreloadNextSongEnabledKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPreloadNextSong
+                val dataSaver = it[com.vela.app.constants.DataSaverEnabledKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDataSaver
                 if (dataSaver) false else preload
             }
             .distinctUntilChanged()
             .collect(scope) { cachedPreloadEnabled = it }
 
         dataStore.data
-            .map { (try { it[PreloadNextSongLimitKey] } catch(e: Exception) { null }) ?: 1 }
+            .map { (try { it[PreloadNextSongLimitKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPreloadNextSongLimit }
             .distinctUntilChanged()
             .collect(scope) { cachedPreloadLimit = it }
 
         dataStore.data
-            .map { (try { it[PreloadLyricsEnabledKey] } catch(e: Exception) { null }) ?: true }
+            .map { (try { it[PreloadLyricsEnabledKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPreloadLyrics }
             .distinctUntilChanged()
             .collect(scope) { cachedPreloadLyrics = it }
 
 
-        if (dataStore.get(PersistentQueueKey, true)) {
+        if (dataStore.get(PersistentQueueKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPersistentQueue)) {
             val queueFile = filesDir.resolve(PERSISTENT_QUEUE_FILE)
             if (queueFile.exists()) {
                 runCatching {
@@ -1367,7 +1367,7 @@ class MusicService :
         scope.launch {
             while (isActive) {
                 delay(30.seconds)
-                if (dataStore.get(PersistentQueueKey, true)) {
+                if (dataStore.get(PersistentQueueKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPersistentQueue)) {
                     saveQueueToDisk()
                 }
             }
@@ -1377,7 +1377,7 @@ class MusicService :
         scope.launch {
             while (isActive) {
                 delay(10.seconds)
-                if (dataStore.get(PersistentQueueKey, true) && player.isPlaying) {
+                if (dataStore.get(PersistentQueueKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPersistentQueue) && player.isPlaying) {
                     saveQueueToDisk()
                 }
             }
@@ -1427,8 +1427,8 @@ class MusicService :
 
         
         runBlocking {
-            val skipSilence = dataStore.get(SkipSilenceKey, false)
-            val instantSkip = dataStore.get(SkipSilenceInstantKey, false)
+            val skipSilence = dataStore.get(SkipSilenceKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultSkipSilence)
+            val instantSkip = dataStore.get(SkipSilenceInstantKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultSkipSilenceInstant)
             silenceProcessor.instantModeEnabled = skipSilence && instantSkip
         }
 
@@ -1483,10 +1483,10 @@ class MusicService :
 
         player.apply {
                 runBlocking {
-                    val offload = dataStore.get(AudioOffload, false)
-                    val crossfade = dataStore.get(CrossfadeEnabledKey, false)
+                    val offload = dataStore.get(AudioOffload, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAudioOffload)
+                    val crossfade = dataStore.get(CrossfadeEnabledKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultCrossfadeEnabled)
                     setOffloadEnabled(if (crossfade) false else offload)
-                    skipSilenceEnabled = dataStore.get(SkipSilenceKey, false)
+                    skipSilenceEnabled = dataStore.get(SkipSilenceKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultSkipSilence)
                 }
                 addAnalyticsListener(PlaybackStatsListener(false, this@MusicService))
 
@@ -1840,7 +1840,7 @@ class MusicService :
         // Songs picked to follow the previous queue: kept, one of them landed right after a song
         // just searched for, before its own radio.
         automixItems.value = emptyList()
-        val persistShuffleAcrossQueues = dataStore.get(PersistentShuffleAcrossQueuesKey, false)
+        val persistShuffleAcrossQueues = dataStore.get(PersistentShuffleAcrossQueuesKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPersistentShuffle)
         val previousShuffleEnabled = player.shuffleModeEnabled
         if (!persistShuffleAcrossQueues) {
             player.shuffleModeEnabled = false
@@ -1856,8 +1856,8 @@ class MusicService :
             val initialStatus =
                 withContext(Dispatchers.IO) {
                     queue.getInitialStatus()
-                        .filterExplicit(dataStore.get(HideExplicitKey, false))
-                        .filterVideoSongs(dataStore.get(HideVideoSongsKey, false) || dataStore.get(com.vela.app.constants.DataSaverEnabledKey, false))
+                        .filterExplicit(dataStore.get(HideExplicitKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideExplicit))
+                        .filterVideoSongs(dataStore.get(HideVideoSongsKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideVideoSongs) || dataStore.get(com.vela.app.constants.DataSaverEnabledKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDataSaver))
                 }
             if (queue.preloadItem != null && player.playbackState == STATE_IDLE) return@launch
             if (initialStatus.title != null) {
@@ -1947,8 +1947,8 @@ class MusicService :
             try {
                 val initialStatus = withContext(Dispatchers.IO) {
                     radioQueue.getInitialStatus()
-                        .filterExplicit(dataStore.get(HideExplicitKey, false))
-                        .filterVideoSongs(dataStore.get(HideVideoSongsKey, false) || dataStore.get(com.vela.app.constants.DataSaverEnabledKey, false))
+                        .filterExplicit(dataStore.get(HideExplicitKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideExplicit))
+                        .filterVideoSongs(dataStore.get(HideVideoSongsKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideVideoSongs) || dataStore.get(com.vela.app.constants.DataSaverEnabledKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDataSaver))
                 }
 
                 if (initialStatus.title != null) {
@@ -1989,8 +1989,8 @@ class MusicService :
                             val radioItems = songs
                                 .filter { it.id != currentMediaId }
                                 .map { it.toMediaItem() }
-                                .filterExplicit(dataStore.get(HideExplicitKey, false))
-                                .filterVideoSongs(dataStore.get(HideVideoSongsKey, false) || dataStore.get(com.vela.app.constants.DataSaverEnabledKey, false))
+                                .filterExplicit(dataStore.get(HideExplicitKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideExplicit))
+                                .filterVideoSongs(dataStore.get(HideVideoSongsKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideVideoSongs) || dataStore.get(com.vela.app.constants.DataSaverEnabledKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDataSaver))
 
                             if (radioItems.isNotEmpty()) {
                                 val itemCount = player.mediaItemCount
@@ -2023,8 +2023,8 @@ class MusicService :
     }
 
     fun getAutomix(playlistId: String) {
-        if (dataStore.get(SimilarContent, true) &&
-            !(dataStore.get(DisableLoadMoreWhenRepeatAllKey, false) && player.repeatMode == REPEAT_MODE_ALL)) {
+        if (dataStore.get(SimilarContent, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultSimilarContent) &&
+            !(dataStore.get(DisableLoadMoreWhenRepeatAllKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDisableLoadMoreRepeatAll) && player.repeatMode == REPEAT_MODE_ALL)) {
             scope.launch(SilentHandler) {
                 try {
                     
@@ -2163,7 +2163,7 @@ class MusicService :
         }
 
         
-        if (dataStore.get(PreventDuplicateTracksInQueueKey, false)) {
+        if (dataStore.get(PreventDuplicateTracksInQueueKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPreventDuplicateTracks)) {
             val itemIds = items.map { it.mediaId }.toSet()
             val indicesToRemove = mutableListOf<Int>()
             val currentIndex = player.currentMediaItemIndex
@@ -2251,7 +2251,7 @@ class MusicService :
         val isCasting = castConnectionHandler?.isCasting?.value == true
         Timber.d("CastFlow.addToQueue: items=${items.size}, isCasting=$isCasting, playerItemCount=${player.mediaItemCount}")
         
-        if (dataStore.get(PreventDuplicateTracksInQueueKey, false)) {
+        if (dataStore.get(PreventDuplicateTracksInQueueKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPreventDuplicateTracks)) {
             val itemIds = items.map { it.mediaId }.toSet()
             val indicesToRemove = mutableListOf<Int>()
             val currentIndex = player.currentMediaItemIndex
@@ -2317,7 +2317,7 @@ class MusicService :
                     syncUtils.likeSong(song)
 
                     
-                    if (dataStore.get(AutoDownloadOnLikeKey, false) && song.liked) {
+                    if (dataStore.get(AutoDownloadOnLikeKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAutoDownloadOnLike) && song.liked) {
                         
                         val downloadRequest =
                             androidx.media3.exoplayer.offline.DownloadRequest
@@ -2357,12 +2357,12 @@ class MusicService :
                 }
 
                 val normalizeAudio = withContext(Dispatchers.IO) {
-                    dataStore.data.map { (try { it[AudioNormalizationKey] } catch(e: Exception) { null }) ?: true }.first()
+                    dataStore.data.map { (try { it[AudioNormalizationKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAudioNormalization }.first()
                 }
                 val loudnessPreset = withContext(Dispatchers.IO) {
                     dataStore.data.map {
                         (try { it[AudioLoudnessPresetKey] } catch (e: Exception) { null })
-                            .toEnum(AudioLoudnessPreset.NORMAL)
+                            .toEnum(com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAudioLoudnessPreset.toEnum(AudioLoudnessPreset.NORMAL))
                     }.first()
                 }
                 val presetOffsetMb = loudnessPreset.gainOffsetMb
@@ -2547,17 +2547,17 @@ class MusicService :
         }
 
         
-        if (dataStore.get(AutoLoadMoreKey, true) &&
+        if (dataStore.get(AutoLoadMoreKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAutoLoadMore) &&
             reason != Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT &&
             player.mediaItemCount - player.currentMediaItemIndex <= 5 &&
             currentQueue.hasNextPage() &&
-            !(dataStore.get(DisableLoadMoreWhenRepeatAllKey, false) && player.repeatMode == REPEAT_MODE_ALL)
+            !(dataStore.get(DisableLoadMoreWhenRepeatAllKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDisableLoadMoreRepeatAll) && player.repeatMode == REPEAT_MODE_ALL)
         ) {
             scope.launch(SilentHandler) {
                 val mediaItems = withContext(Dispatchers.IO) {
                     currentQueue.nextPage()
-                        .filterExplicit(dataStore.get(HideExplicitKey, false))
-                        .filterVideoSongs(dataStore.get(HideVideoSongsKey, false) || dataStore.get(com.vela.app.constants.DataSaverEnabledKey, false))
+                        .filterExplicit(dataStore.get(HideExplicitKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideExplicit))
+                        .filterVideoSongs(dataStore.get(HideVideoSongsKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideVideoSongs) || dataStore.get(com.vela.app.constants.DataSaverEnabledKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDataSaver))
                 }
                 if (player.playbackState != STATE_IDLE && mediaItems.isNotEmpty()) {
                     player.addMediaItems(mediaItems)
@@ -2570,7 +2570,7 @@ class MusicService :
         }
 
         
-        if (dataStore.get(PersistentQueueKey, true)) {
+        if (dataStore.get(PersistentQueueKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPersistentQueue)) {
             saveQueueToDisk()
         }
 
@@ -2612,7 +2612,7 @@ class MusicService :
         }
 
         
-        if (dataStore.get(PersistentQueueKey, true) && !isSilenceSkipping) {
+        if (dataStore.get(PersistentQueueKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPersistentQueue) && !isSilenceSkipping) {
             saveQueueToDisk()
         }
 
@@ -2763,7 +2763,7 @@ class MusicService :
         }
 
         
-        if (dataStore.get(RememberShuffleAndRepeatKey, true)) {
+        if (dataStore.get(RememberShuffleAndRepeatKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultRememberShuffleRepeat)) {
             scope.launch {
                 dataStore.edit { settings ->
                     settings[ShuffleModeKey] = shuffleModeEnabled
@@ -2772,7 +2772,7 @@ class MusicService :
         }
 
         
-        if (dataStore.get(PersistentQueueKey, true)) {
+        if (dataStore.get(PersistentQueueKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPersistentQueue)) {
             saveQueueToDisk()
         }
     }
@@ -2786,7 +2786,7 @@ class MusicService :
         }
 
         
-        if (dataStore.get(PersistentQueueKey, true)) {
+        if (dataStore.get(PersistentQueueKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPersistentQueue)) {
             saveQueueToDisk()
         }
     }
@@ -3108,7 +3108,7 @@ class MusicService :
         }
 
         
-        if (dataStore.get(AutoSkipNextOnErrorKey, false)) {
+        if (dataStore.get(AutoSkipNextOnErrorKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAutoSkipOnError)) {
             Timber.tag(TAG).d("Auto-skipping to next track due to unrecoverable error")
             skipOnError()
         } else {
@@ -3469,7 +3469,7 @@ class MusicService :
 
     
     private fun handleFinalFailure() {
-        if (dataStore.get(AutoSkipNextOnErrorKey, false)) {
+        if (dataStore.get(AutoSkipNextOnErrorKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAutoSkipOnError)) {
             Timber.tag(TAG).d("All recovery attempts exhausted, auto-skipping to next track")
             skipOnError()
         } else if (player.nextMediaItemIndex != C.INDEX_UNSET) {
@@ -3488,7 +3488,7 @@ class MusicService :
 
     override fun onDeviceVolumeChanged(volume: Int, muted: Boolean) {
         super.onDeviceVolumeChanged(volume, muted)
-        val pauseOnMute = dataStore.get(PauseOnMute, false)
+        val pauseOnMute = dataStore.get(PauseOnMute, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPauseOnMute)
 
         if ((volume == 0 || muted) && pauseOnMute) {
             if (player.isPlaying) {
@@ -3631,14 +3631,14 @@ class MusicService :
 
     private fun ensurePresenceManager() {
         if (DiscordPresenceManager.lastRpcStartTime != null && lastPresenceToken != null) {
-            if (dataStore.get(EnableDiscordRPCKey, true) && dataStore.get(DiscordTokenKey, "").isNotBlank()) {
+            if (dataStore.get(EnableDiscordRPCKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDiscordRpcEnabled) && dataStore.get(DiscordTokenKey, "").isNotBlank()) {
                 DiscordPresenceManager.restart()
             }
             return
         }
 
         scope.launch {
-            if (!dataStore.get(EnableDiscordRPCKey, true)) {
+            if (!dataStore.get(EnableDiscordRPCKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDiscordRpcEnabled)) {
                 if (DiscordPresenceManager.lastRpcStartTime != null) {
                     try { DiscordPresenceManager.stop() } catch (_: Exception) {}
                     lastPresenceToken = null
@@ -3712,8 +3712,8 @@ class MusicService :
                 }
             val lockedQuality = activeQualityInCache ?: getEffectiveAudioQuality()
 
-            val preferExtensionAudio = runCatching { dataStore.get(PreferExtensionAudioKey, true) }.getOrDefault(true)
-            val isDataSaver = runCatching { dataStore.get(com.vela.app.constants.DataSaverEnabledKey, false) }.getOrDefault(false)
+            val preferExtensionAudio = runCatching { dataStore.get(PreferExtensionAudioKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPreferExtensionAudio) }.getOrDefault(com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPreferExtensionAudio)
+            val isDataSaver = runCatching { dataStore.get(com.vela.app.constants.DataSaverEnabledKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDataSaver) }.getOrDefault(com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDataSaver)
             val canUseAddon =
                 !isDataSaver &&
                     (preferExtensionAudio || lockedQuality.permitsAddons()) &&
@@ -3817,7 +3817,7 @@ class MusicService :
                             knownArtist,
                             knownDuration,
                             mediaId,
-                            runCatching { dataStore.get(PreferredAudioAddonIdKey, "") }.getOrDefault("").takeIf { it.isNotBlank() },
+                            runCatching { dataStore.get(PreferredAudioAddonIdKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPreferredAudioAddonId) }.getOrDefault(com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPreferredAudioAddonId).takeIf { it.isNotBlank() },
                         )
                     } else null
                 Timber.tag("MusicService").e("ADDON STREAM RESULT: url=${extStream?.url} format=${extStream?.format} quality=${extStream?.quality} audioQuality=${extStream?.audioQuality}")
@@ -4044,7 +4044,7 @@ class MusicService :
         val historyDurationMs = dataStore[HistoryDuration]?.times(1000f) ?: 30000f
 
         if (playbackStats.totalPlayTimeMs >= historyDurationMs &&
-            !dataStore.get(PauseListenHistoryKey, false)
+            !dataStore.get(PauseListenHistoryKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPauseListenHistory)
         ) {
             database.query {
                 incrementTotalPlayTime(mediaItem.mediaId, playbackStats.totalPlayTimeMs)
@@ -4173,7 +4173,7 @@ class MusicService :
         }
         audioManager.unregisterAudioDeviceCallback(audioDeviceCallback)
         castConnectionHandler?.release()
-        if (dataStore.get(PersistentQueueKey, true)) {
+        if (dataStore.get(PersistentQueueKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPersistentQueue)) {
             saveQueueToDisk()
         }
         DiscordPresenceManager.stop()
@@ -4393,11 +4393,11 @@ class MusicService :
                     ?: dbSong?.artists?.joinToString(", ") { it.name }?.replace(" - Topic", "")
             val knownDuration = dbSong?.song?.duration?.takeIf { it > 0 }?.times(1000L)
             val preferExtensionAudio = runCatching {
-                dataStore.get(PreferExtensionAudioKey, true)
-            }.getOrDefault(true)
+                dataStore.get(PreferExtensionAudioKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPreferExtensionAudio)
+            }.getOrDefault(com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPreferExtensionAudio)
             val isDataSaver = runCatching {
-                dataStore.get(com.vela.app.constants.DataSaverEnabledKey, false)
-            }.getOrDefault(false)
+                dataStore.get(com.vela.app.constants.DataSaverEnabledKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDataSaver)
+            }.getOrDefault(com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDataSaver)
             val canUseAddon = !isDataSaver && (preferExtensionAudio || audioQuality.permitsAddons())
 
             if (canUseAddon && extensionManager.hasEnabledAddons()) {
@@ -4407,7 +4407,7 @@ class MusicService :
                         knownArtist,
                         knownDuration,
                         mediaId,
-                        runCatching { dataStore.get(PreferredAudioAddonIdKey, "") }.getOrDefault("").takeIf { it.isNotBlank() },
+                        runCatching { dataStore.get(PreferredAudioAddonIdKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPreferredAudioAddonId) }.getOrDefault(com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPreferredAudioAddonId).takeIf { it.isNotBlank() },
                     )
                 if (!isPreferredAddonGenerationCurrent(resolutionGeneration)) return@withContext null
                 if (extensionStream != null) return@withContext extensionStream.url
@@ -4433,7 +4433,7 @@ class MusicService :
 
     
     private fun initializeCast() {
-        if (dataStore.get(com.vela.app.constants.EnableGoogleCastKey, true)) {
+        if (dataStore.get(com.vela.app.constants.EnableGoogleCastKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultGoogleCast)) {
             try {
                 castConnectionHandler = CastConnectionHandler(this, scope, this)
                 if (castConnectionHandler?.initialize() != true) {
@@ -5319,8 +5319,8 @@ class MusicService :
                 ) {
                     Timber.tag(TAG).d("Preloading stream for $mediaId")
                     kotlin.runCatching {
-                        val preferExtensionAudio = runCatching { dataStore.get(PreferExtensionAudioKey, true) }.getOrDefault(true)
-                        val isDataSaver = runCatching { dataStore.get(com.vela.app.constants.DataSaverEnabledKey, false) }.getOrDefault(false)
+                        val preferExtensionAudio = runCatching { dataStore.get(PreferExtensionAudioKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPreferExtensionAudio) }.getOrDefault(com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPreferExtensionAudio)
+                        val isDataSaver = runCatching { dataStore.get(com.vela.app.constants.DataSaverEnabledKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDataSaver) }.getOrDefault(com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDataSaver)
                         val canUseAddon =
                             !isDataSaver &&
                                 (preferExtensionAudio || effectivePreloadQuality.permitsAddons()) &&
@@ -5354,7 +5354,7 @@ class MusicService :
                                 addonArtist,
                                 addonDuration,
                                 mediaId,
-                                runCatching { dataStore.get(PreferredAudioAddonIdKey, "") }.getOrDefault("").takeIf { it.isNotBlank() },
+                                runCatching { dataStore.get(PreferredAudioAddonIdKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPreferredAudioAddonId) }.getOrDefault(com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPreferredAudioAddonId).takeIf { it.isNotBlank() },
                             )
                         }
 

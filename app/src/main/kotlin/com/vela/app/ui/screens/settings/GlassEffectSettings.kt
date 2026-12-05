@@ -60,6 +60,7 @@ import com.vela.app.ui.component.Material3SettingsGroup
 import com.vela.app.ui.component.Material3SettingsItem
 import com.vela.app.ui.utils.backToMain
 import com.vela.app.utils.rememberPreference
+import com.vela.app.utils.remoteconfig.RemoteConfigManager
 import com.vela.app.constants.*
 import kotlin.math.roundToInt
 
@@ -70,30 +71,30 @@ fun GlassEffectSettings(
     scrollBehavior: TopAppBarScrollBehavior,
 ) {
     val (globalEnabled, onGlobalEnabledChange) = rememberPreference(
-        LiquidGlassGlobalEnabledKey, defaultValue = false
+        LiquidGlassGlobalEnabledKey, defaultValue = RemoteConfigManager.defaultLiquidGlassEnabled
     )
     val (vibrancy, onVibrancyChange) = rememberPreference(
-        LiquidGlassVibrancyKey, defaultValue = 1f
+        LiquidGlassVibrancyKey, defaultValue = RemoteConfigManager.defaultLiquidGlassVibrancy
     )
     val (blurRadius, onBlurRadiusChange) = rememberPreference(
-        LiquidGlassBlurRadiusKey, defaultValue = 8f
+        LiquidGlassBlurRadiusKey, defaultValue = RemoteConfigManager.defaultLiquidGlassBlurRadius
     )
     val (lensHeight, onLensHeightChange) = rememberPreference(
-        LiquidGlassLensHeightKey, defaultValue = 0.5f
+        LiquidGlassLensHeightKey, defaultValue = RemoteConfigManager.defaultLiquidGlassLensHeight
     )
     val (lensAmount, onLensAmountChange) = rememberPreference(
-        LiquidGlassLensAmountKey, defaultValue = 0.5f
+        LiquidGlassLensAmountKey, defaultValue = RemoteConfigManager.defaultLiquidGlassLensAmount
     )
     val (chromaticAberration, onChromaticAberrationChange) = rememberPreference(
-        LiquidGlassChromaticAberrationKey, defaultValue = true
+        LiquidGlassChromaticAberrationKey, defaultValue = RemoteConfigManager.defaultLiquidGlassChromaticAberration
     )
     val (depthEffect, onDepthEffectChange) = rememberPreference(
-        LiquidGlassDepthEffectKey, defaultValue = true
+        LiquidGlassDepthEffectKey, defaultValue = RemoteConfigManager.defaultLiquidGlassDepthEffect
     )
     // 0 marks the theme-adaptive default tint (see MainActivity); the picker then
     // shows the color the current theme resolves to.
     val (surfaceTintColorInt, onSurfaceTintColorChange) = rememberPreference(
-        LiquidGlassSurfaceTintColorKey, defaultValue = 0
+        LiquidGlassSurfaceTintColorKey, defaultValue = RemoteConfigManager.defaultLiquidGlassSurfaceTint
     )
     val adaptiveTintColor = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) {
         Color(0xFFFAFAFA)
@@ -106,10 +107,10 @@ fun GlassEffectSettings(
         Color(surfaceTintColorInt)
     }
     val (surfaceOpacity, onSurfaceOpacityChange) = rememberPreference(
-        LiquidGlassSurfaceOpacityKey, defaultValue = 0.4f
+        LiquidGlassSurfaceOpacityKey, defaultValue = RemoteConfigManager.defaultLiquidGlassSurfaceOpacity
     )
     val (textColorInt, onTextColorChange) = rememberPreference(
-        LiquidGlassTextColorKey, defaultValue = 0
+        LiquidGlassTextColorKey, defaultValue = RemoteConfigManager.defaultLiquidGlassTextColor
     )
     val adaptiveTextColor = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) {
         Color.Black
@@ -118,16 +119,16 @@ fun GlassEffectSettings(
     }
     val textColor = if (textColorInt == 0) adaptiveTextColor else Color(textColorInt)
     val (playerEnabled, onPlayerEnabledChange) = rememberPreference(
-        LiquidGlassPlayerEnabledKey, defaultValue = true
+        LiquidGlassPlayerEnabledKey, defaultValue = RemoteConfigManager.defaultLiquidGlassPlayer
     )
     val (miniPlayerEnabled, onMiniPlayerEnabledChange) = rememberPreference(
-        LiquidGlassMiniPlayerEnabledKey, defaultValue = true
+        LiquidGlassMiniPlayerEnabledKey, defaultValue = RemoteConfigManager.defaultLiquidGlassMiniPlayer
     )
     val (navBarEnabled, onNavBarEnabledChange) = rememberPreference(
-        LiquidGlassNavBarEnabledKey, defaultValue = true
+        LiquidGlassNavBarEnabledKey, defaultValue = RemoteConfigManager.defaultLiquidGlassNavBar
     )
     val (useFloatingNavBar, onUseFloatingNavBarChange) = rememberPreference(
-        UseFloatingNavBarKey, defaultValue = false
+        UseFloatingNavBarKey, defaultValue = RemoteConfigManager.defaultFloatingNavBar
     )
 
     var showVibrancyDialog by rememberSaveable { mutableStateOf(false) }
@@ -415,7 +416,7 @@ fun GlassEffectSettings(
         DefaultDialog(
             onDismiss = { tempValue = vibrancy; showVibrancyDialog = false },
             buttons = {
-                TextButton(onClick = { tempValue = 1f }) { Text(stringResource(R.string.reset)) }
+                TextButton(onClick = { tempValue = RemoteConfigManager.defaultLiquidGlassVibrancy }) { Text(stringResource(R.string.reset)) }
                 Spacer(modifier = Modifier.weight(1f))
                 TextButton(onClick = { tempValue = vibrancy; showVibrancyDialog = false }) { Text(stringResource(android.R.string.cancel)) }
                 TextButton(onClick = { onVibrancyChange(tempValue); showVibrancyDialog = false }) { Text(stringResource(android.R.string.ok)) }
@@ -434,7 +435,7 @@ fun GlassEffectSettings(
         DefaultDialog(
             onDismiss = { tempValue = blurRadius; showBlurRadiusDialog = false },
             buttons = {
-                TextButton(onClick = { tempValue = 8f }) { Text(stringResource(R.string.reset)) }
+                TextButton(onClick = { tempValue = RemoteConfigManager.defaultLiquidGlassBlurRadius }) { Text(stringResource(R.string.reset)) }
                 Spacer(modifier = Modifier.weight(1f))
                 TextButton(onClick = { tempValue = blurRadius; showBlurRadiusDialog = false }) { Text(stringResource(android.R.string.cancel)) }
                 TextButton(onClick = { onBlurRadiusChange(tempValue); showBlurRadiusDialog = false }) { Text(stringResource(android.R.string.ok)) }
@@ -453,7 +454,7 @@ fun GlassEffectSettings(
         DefaultDialog(
             onDismiss = { tempValue = lensHeight; showLensHeightDialog = false },
             buttons = {
-                TextButton(onClick = { tempValue = 0.5f }) { Text(stringResource(R.string.reset)) }
+                TextButton(onClick = { tempValue = RemoteConfigManager.defaultLiquidGlassLensHeight }) { Text(stringResource(R.string.reset)) }
                 Spacer(modifier = Modifier.weight(1f))
                 TextButton(onClick = { tempValue = lensHeight; showLensHeightDialog = false }) { Text(stringResource(android.R.string.cancel)) }
                 TextButton(onClick = { onLensHeightChange(tempValue); showLensHeightDialog = false }) { Text(stringResource(android.R.string.ok)) }
@@ -472,7 +473,7 @@ fun GlassEffectSettings(
         DefaultDialog(
             onDismiss = { tempValue = lensAmount; showLensAmountDialog = false },
             buttons = {
-                TextButton(onClick = { tempValue = 0.5f }) { Text(stringResource(R.string.reset)) }
+                TextButton(onClick = { tempValue = RemoteConfigManager.defaultLiquidGlassLensAmount }) { Text(stringResource(R.string.reset)) }
                 Spacer(modifier = Modifier.weight(1f))
                 TextButton(onClick = { tempValue = lensAmount; showLensAmountDialog = false }) { Text(stringResource(android.R.string.cancel)) }
                 TextButton(onClick = { onLensAmountChange(tempValue); showLensAmountDialog = false }) { Text(stringResource(android.R.string.ok)) }
@@ -491,7 +492,7 @@ fun GlassEffectSettings(
         DefaultDialog(
             onDismiss = { tempValue = surfaceOpacity; showSurfaceOpacityDialog = false },
             buttons = {
-                TextButton(onClick = { tempValue = 0.4f }) { Text(stringResource(R.string.reset)) }
+                TextButton(onClick = { tempValue = RemoteConfigManager.defaultLiquidGlassSurfaceOpacity }) { Text(stringResource(R.string.reset)) }
                 Spacer(modifier = Modifier.weight(1f))
                 TextButton(onClick = { tempValue = surfaceOpacity; showSurfaceOpacityDialog = false }) { Text(stringResource(android.R.string.cancel)) }
                 TextButton(onClick = { onSurfaceOpacityChange(tempValue); showSurfaceOpacityDialog = false }) { Text(stringResource(android.R.string.ok)) }

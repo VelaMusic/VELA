@@ -102,6 +102,7 @@ import com.vela.app.applecanvas.AppleMusicCanvasProvider
 import com.vela.app.velacanvas.velaCanvasProvider
 import com.vela.app.spotify.Spotify
 import java.util.Locale
+import com.vela.app.extensions.toEnum
 
 
 @Immutable
@@ -273,16 +274,16 @@ fun Thumbnail(
 
     
     
-    val swipeThumbnailPref by rememberPreference(SwipeThumbnailKey, true)
+    val swipeThumbnailPref by rememberPreference(SwipeThumbnailKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultSwipeThumbnailChangeSong)
     val swipeThumbnail = swipeThumbnailPref && !isListenTogetherGuest
-    val hidePlayerThumbnail by rememberPreference(HidePlayerThumbnailKey, false)
-    val cropAlbumArt by rememberPreference(CropAlbumArtKey, false)
+    val hidePlayerThumbnail by rememberPreference(HidePlayerThumbnailKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHidePlayerThumbnail)
+    val cropAlbumArt by rememberPreference(CropAlbumArtKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultCropAlbumArt)
     val playerBackground by rememberEnumPreference(
         key = PlayerBackgroundStyleKey,
         // Keep in sync with Player.kt — default is GLOW_ANIMATED
-        defaultValue = PlayerBackgroundStyle.GLOW_ANIMATED
+        defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPlayerBackgroundStyle.toEnum(defaultValue = PlayerBackgroundStyle.GLOW_ANIMATED)
     )
-    val thumbnailCornerRadius by rememberPreference(ThumbnailCornerRadiusKey, defaultValue = 3f)
+    val thumbnailCornerRadius by rememberPreference(ThumbnailCornerRadiusKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultThumbnailCornerRadius)
     
     
     val textBackgroundColor = getTextColor(playerBackground)
@@ -586,11 +587,11 @@ private fun ThumbnailItem(
 ) {
     val isPlaying by playerConnection.isPlaying.collectAsState()
 
-    val incrementalSeekSkipEnabled by rememberPreference(SeekExtraSeconds, defaultValue = false)
+    val incrementalSeekSkipEnabled by rememberPreference(SeekExtraSeconds, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultProgressiveSeek)
     var skipMultiplier by remember { mutableIntStateOf(1) }
     var lastTapTime by remember { mutableLongStateOf(0L) }
 
-    val canvasThumbnailAnimation by rememberPreference(CanvasThumbnailAnimationKey, defaultValue = false)
+    val canvasThumbnailAnimation by rememberPreference(CanvasThumbnailAnimationKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultCanvasAnimation)
 
     Box(
         modifier = modifier

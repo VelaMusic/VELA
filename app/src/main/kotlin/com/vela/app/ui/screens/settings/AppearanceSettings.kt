@@ -10,6 +10,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.core.content.edit
+import androidx.core.graphics.toColorInt
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -129,6 +130,7 @@ import com.vela.app.utils.IconUtils
 import com.vela.app.widget.WidgetMascotLogo
 import com.vela.app.utils.rememberPreference
 import com.vela.app.utils.rememberEnumPreference
+import com.vela.app.utils.remoteconfig.RemoteConfigManager
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import com.vela.app.constants.LyricsClickKey
@@ -138,6 +140,7 @@ import com.vela.app.constants.LyricsScrollKey
 import com.vela.app.constants.HideStatusBarOnFullscreenKey
 import com.vela.app.constants.MiniPlayerBackgroundStyleKey
 import com.vela.app.constants.ShowCommentButtonKey
+import com.vela.app.extensions.toEnum
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -151,29 +154,31 @@ highlightKey: String? = null) {
 
     val (dynamicTheme, onDynamicThemeChange) = rememberPreference(
         DynamicThemeKey,
-        defaultValue = true
+        defaultValue = RemoteConfigManager.defaultDynamicTheme
     )
     val (enableHighRefreshRate, onEnableHighRefreshRateChange) = rememberPreference(
         com.vela.app.constants.EnableHighRefreshRateKey,
-        defaultValue = true
+        defaultValue = RemoteConfigManager.defaultHighRefreshRate
     )
     val (enableHaptics, onEnableHapticsChange) = rememberPreference(
         com.vela.app.constants.EnableHapticsKey,
         // Keep in sync with MainActivity — haptics default ON, otherwise a
         // fresh install feels no tap/scroll feedback at all.
-        defaultValue = true
+        defaultValue = RemoteConfigManager.defaultHaptics
     )
     val (selectedThemeColorInt) = rememberPreference(
         SelectedThemeColorKey,
-        defaultValue = DefaultThemeColor.toArgb()
+        // Remote Config default theme color (AARRGGBB hex); falls back to the
+        // built-in default when the value is missing or malformed.
+        defaultValue = runCatching { ("#" + RemoteConfigManager.defaultThemeColor).toColorInt() }.getOrDefault(DefaultThemeColor.toArgb())
     )
     val (selectedFontValue) = rememberPreference(
         SelectedFontKey,
-        defaultValue = FontChoice.SYSTEM.value
+        defaultValue = RemoteConfigManager.defaultAppFont
     )
     val (appIcon, onAppIconChange) = rememberEnumPreference(
         AppIconKey,
-        defaultValue = AppIcon.L1
+        defaultValue = RemoteConfigManager.defaultAppIcon.toEnum(defaultValue = AppIcon.L1)
     )
     
     val isUsingCustomColor = selectedThemeColorInt != DefaultThemeColor.toArgb()
@@ -181,93 +186,93 @@ highlightKey: String? = null) {
 
     val (useNewPlayerDesign, onUseNewPlayerDesignChange) = rememberPreference(
         UseNewPlayerDesignKey,
-        defaultValue = true
+        defaultValue = RemoteConfigManager.defaultNewPlayerDesign
     )
     val (showCodecOnPlayer, onShowCodecOnPlayerChange) = rememberPreference(
         com.vela.app.constants.ShowCodecOnPlayerKey,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultShowCodecOnPlayer
     )
     val (hidePlayerSlider, onHidePlayerSliderChange) = rememberPreference(
         com.vela.app.constants.HidePlayerSliderKey,
         // Keep in sync with Player.kt — default is hidden (see UI/UX overhaul 61a894e)
-        defaultValue = true
+        defaultValue = RemoteConfigManager.defaultHidePlayerSlider
     )
     val (hidePlayerThumbnail, onHidePlayerThumbnailChange) = rememberPreference(
         HidePlayerThumbnailKey,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultHidePlayerThumbnail
     )
     val (cropAlbumArt, onCropAlbumArtChange) = rememberPreference(
         CropAlbumArtKey,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultCropAlbumArt
     )
     val (playerBackground, onPlayerBackgroundChange) =
         rememberEnumPreference(
             PlayerBackgroundStyleKey,
             // Keep in sync with Player.kt — default is GLOW_ANIMATED (see UI/UX overhaul 61a894e)
-            defaultValue = PlayerBackgroundStyle.GLOW_ANIMATED,
+            defaultValue = RemoteConfigManager.defaultPlayerBackgroundStyle.toEnum(defaultValue = PlayerBackgroundStyle.GLOW_ANIMATED),
         )
     val (miniPlayerBackground, onMiniPlayerBackgroundChange) =
         rememberEnumPreference(
             MiniPlayerBackgroundStyleKey,
-            defaultValue = PlayerBackgroundStyle.DEFAULT,
+            defaultValue = RemoteConfigManager.defaultMiniPlayerBackgroundStyle.toEnum(defaultValue = PlayerBackgroundStyle.DEFAULT),
         )
 
     val (defaultOpenTab, onDefaultOpenTabChange) = rememberEnumPreference(
         DefaultOpenTabKey,
-        defaultValue = NavigationTab.HOME
+        defaultValue = RemoteConfigManager.defaultOpenTab.toEnum(defaultValue = NavigationTab.HOME)
     )
     val (playerButtonsStyle, onPlayerButtonsStyleChange) = rememberEnumPreference(
         PlayerButtonsStyleKey,
-        defaultValue = PlayerButtonsStyle.DEFAULT
+        defaultValue = RemoteConfigManager.defaultPlayerButtonsStyle.toEnum(defaultValue = PlayerButtonsStyle.DEFAULT)
     )
     val (playerStyle, onPlayerStyleChange) = rememberEnumPreference(
         PlayerStyleKey,
-        defaultValue = PlayerStyle.V4
+        defaultValue = RemoteConfigManager.defaultPlayerStyle.toEnum(defaultValue = PlayerStyle.V4)
     )
     val (lyricsPosition, onLyricsPositionChange) = rememberEnumPreference(
         LyricsTextPositionKey,
-        defaultValue = LyricsPosition.LEFT
+        defaultValue = RemoteConfigManager.defaultLyricsTextPosition.toEnum(defaultValue = LyricsPosition.LEFT)
     )
-    val (lyricsClick, onLyricsClickChange) = rememberPreference(LyricsClickKey, defaultValue = true)
+    val (lyricsClick, onLyricsClickChange) = rememberPreference(LyricsClickKey, defaultValue = RemoteConfigManager.defaultLyricsClickChange)
     val (lyricsScroll, onLyricsScrollChange) = rememberPreference(
         LyricsScrollKey,
-        defaultValue = true
+        defaultValue = RemoteConfigManager.defaultLyricsAutoScroll
     )
     val (lyricsAnimationStyle, onLyricsAnimationStyleChange) = rememberEnumPreference(
         LyricsAnimationStyleKey,
-        defaultValue = LyricsAnimationStyle.vela_1
+        defaultValue = RemoteConfigManager.defaultLyricsAnimationStyle.toEnum(defaultValue = LyricsAnimationStyle.vela_1)
     )
-    val (lyricsTextSize, onLyricsTextSizeChange) = rememberPreference(LyricsTextSizeKey, defaultValue = 24f)
-    val (lyricsLineSpacing, onLyricsLineSpacingChange) = rememberPreference(LyricsLineSpacingKey, defaultValue = 1.3f)
-    val (lyricsGlowEffect, onLyricsGlowEffectChange) = rememberPreference(LyricsGlowEffectKey, defaultValue = false)
-    val (swipeLyrics, onSwipeLyricsChange) = rememberPreference(SwipeLyricsKey, defaultValue = false)
-    val (enableLyricsThumbnailPlayPause, onEnableLyricsThumbnailPlayPauseChange) = rememberPreference(EnableLyricsThumbnailPlayPauseKey, defaultValue = false)
-    val (hideStatusBarOnFullscreen, onHideStatusBarOnFullscreenChange) = rememberPreference(HideStatusBarOnFullscreenKey, defaultValue = false)
+    val (lyricsTextSize, onLyricsTextSizeChange) = rememberPreference(LyricsTextSizeKey, defaultValue = RemoteConfigManager.defaultLyricsTextSize)
+    val (lyricsLineSpacing, onLyricsLineSpacingChange) = rememberPreference(LyricsLineSpacingKey, defaultValue = RemoteConfigManager.defaultLyricsLineSpacing)
+    val (lyricsGlowEffect, onLyricsGlowEffectChange) = rememberPreference(LyricsGlowEffectKey, defaultValue = RemoteConfigManager.defaultLyricsGlowEffect)
+    val (swipeLyrics, onSwipeLyricsChange) = rememberPreference(SwipeLyricsKey, defaultValue = RemoteConfigManager.defaultSwipeLyricsChangeSong)
+    val (enableLyricsThumbnailPlayPause, onEnableLyricsThumbnailPlayPauseChange) = rememberPreference(EnableLyricsThumbnailPlayPauseKey, defaultValue = RemoteConfigManager.defaultShowPlayPauseOnThumbnail)
+    val (hideStatusBarOnFullscreen, onHideStatusBarOnFullscreenChange) = rememberPreference(HideStatusBarOnFullscreenKey, defaultValue = RemoteConfigManager.defaultHideStatusBarFullscreen)
 
     val (sliderStyle, onSliderStyleChange) = rememberEnumPreference(
         SliderStyleKey,
-        defaultValue = SliderStyle.SLIM
+        defaultValue = RemoteConfigManager.defaultPlayerSliderStyle.toEnum(defaultValue = SliderStyle.SLIM)
     )
     val (squigglySlider, onSquigglySliderChange) = rememberPreference(
         SquigglySliderKey,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultSquigglySlider
     )
     val (swipeThumbnail, onSwipeThumbnailChange) = rememberPreference(
         SwipeThumbnailKey,
-        defaultValue = true
+        defaultValue = RemoteConfigManager.defaultSwipeThumbnailChangeSong
     )
     val (swipeSensitivity, onSwipeSensitivityChange) = rememberPreference(
         SwipeSensitivityKey,
-        defaultValue = 0.73f
+        defaultValue = RemoteConfigManager.defaultMiniPlayerSwipeSensitivity
     )
     val (canvasThumbnailAnimation, onCanvasThumbnailAnimationChange) = rememberPreference(
         CanvasThumbnailAnimationKey,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultCanvasAnimation
     )
     val (gridItemSize, onGridItemSizeChange) = rememberEnumPreference(
         GridItemsSizeKey,
         // Keep in sync with grid read-sites (Items.kt and all screens) — default is BIG
-        defaultValue = GridItemSize.BIG
+        defaultValue = RemoteConfigManager.defaultGridCellSize.toEnum(defaultValue = GridItemSize.BIG)
     )
 
     
@@ -293,41 +298,41 @@ highlightKey: String? = null) {
 
     val (swipeToSong, onSwipeToSongChange) = rememberPreference(
         SwipeToSongKey,
-        defaultValue = true
+        defaultValue = RemoteConfigManager.defaultSwipeToSong
     )
 
     val (swipeToRemoveSong, onSwipeToRemoveSongChange) = rememberPreference(
         SwipeToRemoveSongKey,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultSwipeToRemoveSong
     )
 
     val (showHomeCarousel, onShowHomeCarouselChange) = rememberPreference(
         ShowHomeCarouselKey,
-        defaultValue = true
+        defaultValue = RemoteConfigManager.defaultHomeCarousel
     )
     val (showLikedPlaylist, onShowLikedPlaylistChange) = rememberPreference(
         ShowLikedPlaylistKey,
-        defaultValue = true
+        defaultValue = RemoteConfigManager.defaultShowLikedPlaylist
     )
     val (showDownloadedPlaylist, onShowDownloadedPlaylistChange) = rememberPreference(
         ShowDownloadedPlaylistKey,
-        defaultValue = true
+        defaultValue = RemoteConfigManager.defaultShowDownloadedPlaylist
     )
     val (showExportedPlaylist, onShowExportedPlaylistChange) = rememberPreference(
         ShowExportedPlaylistKey,
-        defaultValue = true
+        defaultValue = RemoteConfigManager.defaultShowExportedPlaylist
     )
     val (showTopPlaylist, onShowTopPlaylistChange) = rememberPreference(
         ShowTopPlaylistKey,
-        defaultValue = true
+        defaultValue = RemoteConfigManager.defaultShowTopPlaylist
     )
     val (showCachedPlaylist, onShowCachedPlaylistChange) = rememberPreference(
         ShowCachedPlaylistKey,
-        defaultValue = true
+        defaultValue = RemoteConfigManager.defaultShowCachedPlaylist
     )
     val (showCommentButton, onShowCommentButtonChange) = rememberPreference(
         ShowCommentButtonKey,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultShowCommentButton
     )
 
     val availableBackgroundStyles = PlayerBackgroundStyle.entries.filter {
@@ -342,7 +347,7 @@ highlightKey: String? = null) {
 
     val (defaultChip, onDefaultChipChange) = rememberEnumPreference(
         key = ChipSortTypeKey,
-        defaultValue = LibraryFilter.LIBRARY
+        defaultValue = RemoteConfigManager.defaultLibraryChip.toEnum(defaultValue = LibraryFilter.LIBRARY)
     )
 
     var showAppIconDialog by rememberSaveable {
@@ -560,7 +565,7 @@ highlightKey: String? = null) {
             buttons = {
                 TextButton(
                     onClick = { 
-                        tempTextSize = 24f
+                        tempTextSize = RemoteConfigManager.defaultLyricsTextSize
                     }
                 ) {
                     Text(stringResource(R.string.reset))
@@ -624,7 +629,7 @@ highlightKey: String? = null) {
             buttons = {
                 TextButton(
                     onClick = { 
-                        tempLineSpacing = 1.3f
+                        tempLineSpacing = RemoteConfigManager.defaultLyricsLineSpacing
                     }
                 ) {
                     Text(stringResource(R.string.reset))
@@ -1335,7 +1340,7 @@ highlightKey: String? = null) {
 
         val (thumbnailCornerRadius, onThumbnailCornerRadiusChange) = rememberPreference(
             ThumbnailCornerRadiusKey,
-            defaultValue = 3f
+            defaultValue = RemoteConfigManager.defaultThumbnailCornerRadius
         )
         
         var showSensitivityDialog by rememberSaveable { mutableStateOf(false) }
@@ -1647,7 +1652,7 @@ highlightKey: String? = null) {
                 buttons = {
                     TextButton(
                         onClick = {
-                            tempSensitivity = 0.73f
+                            tempSensitivity = RemoteConfigManager.defaultMiniPlayerSwipeSensitivity
                         }
                     ) {
                         Text(stringResource(R.string.reset))

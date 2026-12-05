@@ -73,6 +73,15 @@ highlightKey: String? = null) {
     // Remote Config: Telegram username for both Telegram rows; false hides the Discord row in Community.
     val telegramUsername = RemoteConfigManager.aboutTelegramUsername
     val showDiscord = RemoteConfigManager.aboutDiscordVisible
+    // Remote Config: link handles for the Developer / Connect / Support /
+    // Community rows below (same pattern as the Telegram username).
+    val instagramUsername = RemoteConfigManager.aboutInstagramUsername
+    val discordInvite = RemoteConfigManager.aboutDiscordInvite
+    val githubProfile = RemoteConfigManager.aboutGithubProfile
+    val linkedinProfile = RemoteConfigManager.aboutLinkedinProfile
+    val xProfile = RemoteConfigManager.aboutXProfile
+    val bmcUsername = RemoteConfigManager.aboutBmcUsername
+    val githubRepo = RemoteConfigManager.aboutGithubRepo
 
     Scaffold(
         modifier = Modifier
@@ -130,22 +139,22 @@ highlightKey: String? = null) {
                     AboutActionRow(
                         icon = painterResource(R.drawable.github),
                         title = "GitHub",
-                        subtitle = "VihaanAngaria",
-                        onClick = { uriHandler.openUri("https://github.com/VihaanAngaria") },
+                        subtitle = githubProfile,
+                        onClick = { uriHandler.openUri("https://github.com/$githubProfile") },
                     )
                     AboutDivider()
                     AboutActionRow(
                         icon = painterResource(R.drawable.linkedin),
                         title = "LinkedIn",
                         subtitle = "Vihaan Angaria",
-                        onClick = { uriHandler.openUri("https://www.linkedin.com/in/vihaanangaria") },
+                        onClick = { uriHandler.openUri("https://www.linkedin.com/in/$linkedinProfile") },
                     )
                     AboutDivider()
                     AboutActionRow(
                         icon = painterResource(R.drawable.x_social),
                         title = "X (Twitter)",
-                        subtitle = "@VihaanAngaria",
-                        onClick = { uriHandler.openUri("https://x.com/VihaanAngaria") },
+                        subtitle = "@$xProfile",
+                        onClick = { uriHandler.openUri("https://x.com/$xProfile") },
                     )
                 }
             }
@@ -163,8 +172,8 @@ highlightKey: String? = null) {
                         AboutActionRow(
                             icon = painterResource(R.drawable.ic_instagram_new),
                             title = "Instagram",
-                            subtitle = "velamusic.in",
-                            onClick = { uriHandler.openUri("https://www.instagram.com/velamusic.in/") },
+                            subtitle = instagramUsername,
+                            onClick = { uriHandler.openUri("https://www.instagram.com/$instagramUsername/") },
                         )
                     }
                 }
@@ -175,15 +184,15 @@ highlightKey: String? = null) {
                     AboutActionRow(
                         icon = painterResource(R.drawable.coffee),
                         title = "Buy Me a Coffee",
-                        subtitle = "buymeacoffee.com/vihaanangaria",
-                        onClick = { uriHandler.openUri("https://buymeacoffee.com/vihaanangaria") },
+                        subtitle = "buymeacoffee.com/$bmcUsername",
+                        onClick = { uriHandler.openUri("https://buymeacoffee.com/$bmcUsername") },
                     )
                     AboutDivider()
                     AboutActionRow(
                         icon = painterResource(R.drawable.star),
                         title = "Star on GitHub",
-                        subtitle = "VelaMusic/VELA",
-                        onClick = { uriHandler.openUri("https://github.com/VelaMusic/VELA") },
+                        subtitle = githubRepo,
+                        onClick = { uriHandler.openUri("https://github.com/$githubRepo") },
                     )
                 }
             }
@@ -194,8 +203,8 @@ highlightKey: String? = null) {
                         AboutActionRow(
                             icon = painterResource(R.drawable.ic_discord_new),
                             title = "Discord",
-                            subtitle = "discord.gg/sQxjHvQu4",
-                            onClick = { uriHandler.openUri("https://discord.gg/sQxjHvQu4") },
+                            subtitle = discordInvite,
+                            onClick = { uriHandler.openUri("https://$discordInvite") },
                         )
                         AboutDivider()
                     }
@@ -210,8 +219,8 @@ highlightKey: String? = null) {
                         AboutActionRow(
                             icon = painterResource(R.drawable.ic_instagram_new),
                             title = "Instagram",
-                            subtitle = "velamusic.in",
-                            onClick = { uriHandler.openUri("https://www.instagram.com/velamusic.in/") },
+                            subtitle = instagramUsername,
+                            onClick = { uriHandler.openUri("https://www.instagram.com/$instagramUsername/") },
                         )
                     }
                 }

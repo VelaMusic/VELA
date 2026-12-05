@@ -223,7 +223,7 @@ fun PlayerPlaybackControls(
     val haptic = LocalHapticFeedback.current
     val shuffleModeEnabled by playerConnection.shuffleModeEnabled.collectAsState()
     val view = LocalView.current
-    val (enableHapticFeedback) = rememberPreference(EnableHapticsKey, true)
+    val (enableHapticFeedback) = rememberPreference(EnableHapticsKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHaptics)
 
     val cinematicPlayPauseCorner by animateDpAsState(
         targetValue = if (isPlaying) 28.dp else 44.dp,

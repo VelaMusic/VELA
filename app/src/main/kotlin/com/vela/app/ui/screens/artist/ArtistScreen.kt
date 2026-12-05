@@ -178,14 +178,14 @@ fun ArtistScreen(
     val libraryAlbums by viewModel.libraryAlbums.collectAsState()
     val artistVideoUrl by viewModel.artistVideoUrl.collectAsState()
     val artistVideoSong by viewModel.artistVideoSong.collectAsState()
-    val hideExplicit by rememberPreference(key = HideExplicitKey, defaultValue = false)
-    val showArtistDescription by rememberPreference(key = ShowArtistDescriptionKey, defaultValue = true)
-    val showArtistSubscriberCount by rememberPreference(key = ShowArtistSubscriberCountKey, defaultValue = true)
-    val showMonthlyListeners by rememberPreference(key = ShowMonthlyListenersKey, defaultValue = true)
-    val dataSaverEnabled by rememberPreference(key = com.vela.app.constants.DataSaverEnabledKey, defaultValue = false)
-    val showArtistVideoPref by rememberPreference(key = ShowArtistVideoKey, defaultValue = true)
+    val hideExplicit by rememberPreference(key = HideExplicitKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideExplicit)
+    val showArtistDescription by rememberPreference(key = ShowArtistDescriptionKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultShowArtistDescription)
+    val showArtistSubscriberCount by rememberPreference(key = ShowArtistSubscriberCountKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultShowArtistSubscriberCount)
+    val showMonthlyListeners by rememberPreference(key = ShowMonthlyListenersKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultShowMonthlyListeners)
+    val dataSaverEnabled by rememberPreference(key = com.vela.app.constants.DataSaverEnabledKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDataSaver)
+    val showArtistVideoPref by rememberPreference(key = ShowArtistVideoKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultShowArtistVideo)
     val showArtistVideo = if (dataSaverEnabled) false else showArtistVideoPref
-    val showArtistBackgroundVideoPref by rememberPreference(key = ShowArtistBackgroundVideoKey, defaultValue = true)
+    val showArtistBackgroundVideoPref by rememberPreference(key = ShowArtistBackgroundVideoKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultShowArtistBackgroundVideo)
     val showArtistBackgroundVideo = if (dataSaverEnabled) false else showArtistBackgroundVideoPref
 
     val lazyListState = rememberLazyListState()

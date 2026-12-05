@@ -261,7 +261,7 @@ constructor(
             return SettableFuture.create<MediaItemsWithStartPosition>()
         }
         return scope.future(Dispatchers.Main) {
-            val autoplay = context.dataStore.get(AutoplayOnAutomotiveConnectKey, false)
+            val autoplay = context.dataStore.get(AutoplayOnAutomotiveConnectKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAutoplayOnAuto)
             if (!autoplay) {
                 // Never complete, exactly like before: no implicit playback.
                 awaitCancellation()
@@ -456,8 +456,8 @@ constructor(
                                 try {
                                     val songs = YouTube.playlist(playlistId).getOrNull()?.songs
                                         ?.take(100)
-                                        ?.filterExplicit(context.dataStore.get(HideExplicitKey, false))
-                                        ?.filterVideoSongs(context.dataStore.get(HideVideoSongsKey, false) || context.dataStore.get(com.vela.app.constants.DataSaverEnabledKey, false))
+                                        ?.filterExplicit(context.dataStore.get(HideExplicitKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideExplicit))
+                                        ?.filterVideoSongs(context.dataStore.get(HideVideoSongsKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideVideoSongs) || context.dataStore.get(com.vela.app.constants.DataSaverEnabledKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDataSaver))
                                         ?: emptyList()
 
                                     listOf(shuffleMediaItem(parentId)) + songs.map { it.toMediaItem(parentId) }
@@ -577,10 +577,10 @@ constructor(
 
     /** Without explicit songs and videos when the user hides them. */
     private fun <T : YTItem> List<T>.withHideSettings(): List<T> =
-        filterExplicit(context.dataStore.get(HideExplicitKey, false))
+        filterExplicit(context.dataStore.get(HideExplicitKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideExplicit))
             .filterVideoSongs(
-                context.dataStore.get(HideVideoSongsKey, false) ||
-                    context.dataStore.get(com.vela.app.constants.DataSaverEnabledKey, false)
+                context.dataStore.get(HideVideoSongsKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideVideoSongs) ||
+                    context.dataStore.get(com.vela.app.constants.DataSaverEnabledKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDataSaver)
             )
 
     /** [search] again when its first answer is empty: the first request after a start can be. */
@@ -672,10 +672,10 @@ constructor(
     private suspend fun rankedLibrarySongs(query: String): List<Song> {
         val words = searchWords(query)
         if (words.isEmpty()) return emptyList()
-        val hideExplicit = context.dataStore.get(HideExplicitKey, false)
+        val hideExplicit = context.dataStore.get(HideExplicitKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideExplicit)
         val hideVideos =
-            context.dataStore.get(HideVideoSongsKey, false) ||
-                context.dataStore.get(com.vela.app.constants.DataSaverEnabledKey, false)
+            context.dataStore.get(HideVideoSongsKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideVideoSongs) ||
+                context.dataStore.get(com.vela.app.constants.DataSaverEnabledKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDataSaver)
         return database
             .allSongs()
             .first()
@@ -1430,10 +1430,10 @@ constructor(
     private suspend fun homeSections(): List<MediaItem> {
         return try {
             val home = youtubeHome()
-                ?.filterExplicit(context.dataStore.get(HideExplicitKey, false))
+                ?.filterExplicit(context.dataStore.get(HideExplicitKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideExplicit))
                 ?.filterVideoSongs(
-                    context.dataStore.get(HideVideoSongsKey, false) ||
-                        context.dataStore.get(com.vela.app.constants.DataSaverEnabledKey, false)
+                    context.dataStore.get(HideVideoSongsKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideVideoSongs) ||
+                        context.dataStore.get(com.vela.app.constants.DataSaverEnabledKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDataSaver)
                 ) ?: return emptyList()
             home.sections.mapNotNull { section ->
                 val artwork = sectionArtwork(section)
@@ -1477,9 +1477,9 @@ constructor(
     private suspend fun homeSectionSongs(sectionId: String, parentId: String): List<MediaItem> {
         return try {
             val section = homeSection(sectionId) ?: return emptyList()
-            val hideExplicit = context.dataStore.get(HideExplicitKey, false)
-            val hideVideos = context.dataStore.get(HideVideoSongsKey, false) ||
-                context.dataStore.get(com.vela.app.constants.DataSaverEnabledKey, false)
+            val hideExplicit = context.dataStore.get(HideExplicitKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideExplicit)
+            val hideVideos = context.dataStore.get(HideVideoSongsKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideVideoSongs) ||
+                context.dataStore.get(com.vela.app.constants.DataSaverEnabledKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDataSaver)
             // Filter video songs on the YTItem list (same predicate as elsewhere);
             // filtering MediaItems afterwards would be a no-op.
             section.items.filterVideoSongs(hideVideos).flatMap { item ->
@@ -1503,10 +1503,10 @@ constructor(
     private suspend fun suggestedHomeSongs(): List<MediaItem> {
         return try {
             val home = youtubeHome()
-                ?.filterExplicit(context.dataStore.get(HideExplicitKey, false))
+                ?.filterExplicit(context.dataStore.get(HideExplicitKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideExplicit))
                 ?.filterVideoSongs(
-                    context.dataStore.get(HideVideoSongsKey, false) ||
-                        context.dataStore.get(com.vela.app.constants.DataSaverEnabledKey, false)
+                    context.dataStore.get(HideVideoSongsKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideVideoSongs) ||
+                        context.dataStore.get(com.vela.app.constants.DataSaverEnabledKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDataSaver)
                 ) ?: return emptyList()
             val songs = home.sections.flatMap { it.items }.filterIsInstance<SongItem>().take(50)
             songs.forEach { item ->

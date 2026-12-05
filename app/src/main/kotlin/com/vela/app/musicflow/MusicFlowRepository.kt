@@ -56,7 +56,7 @@ constructor(
 
   override suspend fun signals(): MusicFlowSignals =
     withContext(Dispatchers.IO) {
-      val hideRecent = context.dataStore.data.first()[MusicFlowHideRecentKey] ?: true
+      val hideRecent = context.dataStore.data.first()[MusicFlowHideRecentKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultSwipeFlowHideRecent
       val liked = database.likedSongsByCreateDateAsc().first()
       MusicFlowSignals(
         filter =
@@ -91,8 +91,8 @@ constructor(
   private suspend fun List<SongItem>.applyContentFilters(): List<SongItem> {
     val preferences = context.dataStore.data.first()
     val hideVideos =
-      (preferences[HideVideoSongsKey] ?: false) || (preferences[DataSaverEnabledKey] ?: false)
-    return filterExplicit(preferences[HideExplicitKey] ?: false)
+      (preferences[HideVideoSongsKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideVideoSongs) || (preferences[DataSaverEnabledKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDataSaver)
+    return filterExplicit(preferences[HideExplicitKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideExplicit)
       .filterVideoSongs(hideVideos)
       .filterBlockedArtists()
   }

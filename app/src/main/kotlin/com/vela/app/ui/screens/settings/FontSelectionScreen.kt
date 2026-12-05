@@ -48,6 +48,7 @@ import com.vela.app.ui.theme.PlusJakartaSansFontFamily
 import com.vela.app.ui.theme.SansFlexFontFamily
 import com.vela.app.ui.theme.resolveFontFamily
 import com.vela.app.utils.rememberPreference
+import com.vela.app.utils.remoteconfig.RemoteConfigManager
 import java.io.File
 import java.io.FileOutputStream
 import kotlinx.coroutines.Dispatchers
@@ -61,7 +62,7 @@ fun FontSelectionScreen(
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
-    val (selectedFont, onSelectedFontChange) = rememberPreference(SelectedFontKey, FontChoice.SYSTEM.value)
+    val (selectedFont, onSelectedFontChange) = rememberPreference(SelectedFontKey, RemoteConfigManager.defaultAppFont)
     val (customFontPath, onCustomFontPathChange) = rememberPreference(CustomFontPathKey, "")
 
     val fontPickerLauncher =

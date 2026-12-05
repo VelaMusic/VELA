@@ -125,7 +125,7 @@ fun OnlineSearchResult(
     var isSearchFocused by remember { mutableStateOf(false) }
     var isInitialFocus by remember { mutableStateOf(true) }
 
-    val pauseSearchHistory by rememberPreference(PauseSearchHistoryKey, defaultValue = false)
+    val pauseSearchHistory by rememberPreference(PauseSearchHistoryKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPauseSearchHistory)
 
     BackHandler(enabled = isSearchFocused) {
         isSearchFocused = false

@@ -171,6 +171,7 @@ import kotlinx.coroutines.withContext
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import java.time.LocalDateTime
+import com.vela.app.extensions.toEnum
 
 @SuppressLint("RememberReturnType")
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -625,7 +626,7 @@ fun LocalPlaylistScreen(
                         }
                     }
 
-                    val swipeRemoveEnabled by rememberPreference(SwipeToRemoveSongKey, defaultValue = false)
+                    val swipeRemoveEnabled by rememberPreference(SwipeToRemoveSongKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultSwipeToRemoveSong)
                     val dismissBoxState =
                         rememberSwipeToDismissBoxState(
                             positionalThreshold = { totalDistance -> totalDistance }
@@ -941,7 +942,7 @@ fun LocalPlaylistHeader(
 
     val (darkMode, _) = rememberEnumPreference(
         DarkModeKey,
-        defaultValue = DarkMode.AUTO
+        defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultThemeMode.toEnum(defaultValue = DarkMode.AUTO)
     )
 
     val cropColor = MaterialTheme.colorScheme

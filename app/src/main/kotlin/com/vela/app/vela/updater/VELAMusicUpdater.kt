@@ -598,7 +598,7 @@ fun saveLatestAvailableVersion(context: Context, version: String?) {
 
 fun getAutoUpdateCheckSetting(context: Context): Boolean {
     val sharedPrefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-    return sharedPrefs.getBoolean(KEY_AUTO_UPDATE_CHECK, true)
+    return sharedPrefs.getBoolean(KEY_AUTO_UPDATE_CHECK, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAutoUpdateCheck)
 }
 
 fun saveAutoUpdateCheckSetting(context: Context, enabled: Boolean) {
@@ -610,7 +610,7 @@ const val KEY_UPDATE_NOTIFICATIONS = "update_notifications"
 
 fun getUpdateNotificationsSetting(context: Context): Boolean {
     val sharedPrefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-    return sharedPrefs.getBoolean(KEY_UPDATE_NOTIFICATIONS, true)
+    return sharedPrefs.getBoolean(KEY_UPDATE_NOTIFICATIONS, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultUpdateNotifications)
 }
 
 fun saveUpdateNotificationsSetting(context: Context, enabled: Boolean) {
@@ -630,7 +630,7 @@ fun getLastCheckedTime(context: Context): String {
 
 fun getBetaUpdatesSetting(context: Context): Boolean {
     val sharedPrefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-    return sharedPrefs.getBoolean(KEY_BETA_UPDATES, false)
+    return sharedPrefs.getBoolean(KEY_BETA_UPDATES, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultBetaUpdates)
 }
 
 fun saveBetaUpdatesSetting(context: Context, enabled: Boolean) {

@@ -128,12 +128,13 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
+import com.vela.app.extensions.toEnum
 
 const val ActiveBoxAlpha = 0.6f
 
 @Composable
 fun currentGridThumbnailHeight(): Dp {
-    val gridItemSize by rememberEnumPreference(GridItemsSizeKey, GridItemSize.BIG)
+    val gridItemSize by rememberEnumPreference(GridItemsSizeKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultGridCellSize.toEnum(defaultValue = GridItemSize.BIG))
     return if (gridItemSize == GridItemSize.BIG) GridThumbnailHeight else SmallGridThumbnailHeight
 }
 
@@ -422,7 +423,7 @@ fun SongListItem(
     color: Color = MaterialTheme.colorScheme.surfaceContainer,
     horizontalPadding: Dp = 16.dp,
 ) {
-    val swipeEnabled by rememberPreference(SwipeToSongKey, defaultValue = true)
+    val swipeEnabled by rememberPreference(SwipeToSongKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultSwipeToSong)
 
     val content: @Composable () -> Unit = {
         ListItem(
@@ -1082,7 +1083,7 @@ fun YouTubeListItem(
     shape: Shape = RectangleShape,
     drawHighlight: Boolean = true,
 ) {
-    val swipeEnabled by rememberPreference(SwipeToSongKey, defaultValue = true)
+    val swipeEnabled by rememberPreference(SwipeToSongKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultSwipeToSong)
 
     val content: @Composable () -> Unit = {
         ListItem(
@@ -1336,7 +1337,7 @@ fun ItemThumbnail(
     isSelected: Boolean = false,
     thumbnailRatio: Float = 1f
 ) {
-    val cropAlbumArt by rememberPreference(CropAlbumArtKey, false)
+    val cropAlbumArt by rememberPreference(CropAlbumArtKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultCropAlbumArt)
     
     Box(
         contentAlignment = Alignment.Center,
@@ -1418,7 +1419,7 @@ fun LocalThumbnail(
     playButtonVisible: Boolean = false,
     thumbnailRatio: Float = 1f
 ) {
-    val cropAlbumArt by rememberPreference(CropAlbumArtKey, false)
+    val cropAlbumArt by rememberPreference(CropAlbumArtKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultCropAlbumArt)
     
     Box(
         contentAlignment = Alignment.Center,
@@ -1524,7 +1525,7 @@ fun PlaylistThumbnail(
     shape: Shape,
     cacheKey: String? = null
 ) {
-    val cropAlbumArt by rememberPreference(CropAlbumArtKey, false)
+    val cropAlbumArt by rememberPreference(CropAlbumArtKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultCropAlbumArt)
     
     when (thumbnails.size) {
         0 -> Box(

@@ -82,8 +82,8 @@ fun FloatingMiniPlayer(
     val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
     val isPlaying by playerConnection.isPlaying.collectAsStateWithLifecycle()
 
-    val swipeSensitivity by rememberPreference(SwipeSensitivityKey, 0.73f)
-    val swipeThumbnailPref by rememberPreference(SwipeThumbnailKey, true)
+    val swipeSensitivity by rememberPreference(SwipeSensitivityKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultMiniPlayerSwipeSensitivity)
+    val swipeThumbnailPref by rememberPreference(SwipeThumbnailKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultSwipeThumbnailChangeSong)
     val listenTogetherManager = LocalListenTogetherManager.current
     val isListenTogetherGuest = listenTogetherManager?.let { it.isInRoom && !it.isHost } ?: false
     val swipeEnabled = swipeThumbnailPref && !isListenTogetherGuest

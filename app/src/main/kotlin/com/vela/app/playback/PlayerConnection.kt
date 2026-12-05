@@ -514,7 +514,7 @@ class PlayerConnection(
     private fun startSponsorBlockPolling() {
         sponsorBlockJob?.cancel()
         sponsorBlockJob = scope.launch {
-            val sponsorBlockEnabledFlow = context.dataStore.data.map { (try { it[SponsorBlockEnabledKey] } catch(e: Exception) { null }) ?: false }
+            val sponsorBlockEnabledFlow = context.dataStore.data.map { (try { it[SponsorBlockEnabledKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultSponsorBlock }
 
             launch {
                 combine(mediaMetadata, sponsorBlockEnabledFlow) { metadata, enabled ->

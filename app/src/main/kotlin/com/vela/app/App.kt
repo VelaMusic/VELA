@@ -179,7 +179,7 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
         }
 
         applicationScope.launch(Dispatchers.IO) {
-            cachedCoilCacheSize = dataStore.data.map { (try { it[MaxImageCacheSizeKey] } catch(e: Exception) { null }) ?: 512 }.first()
+            cachedCoilCacheSize = dataStore.data.map { (try { it[MaxImageCacheSizeKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultMaxImageCacheSize }.first()
         }
 
         applicationScope.launch {
@@ -193,8 +193,8 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
         val locale = Locale.getDefault()
         val languageTag = locale.language
 
-        val currentAudioQuality = settings[AudioQualityKey]?.toEnum(defaultValue = AudioQuality.OPUS) ?: AudioQuality.OPUS
-        val currentDownloadQuality = settings[DownloadQualityKey]?.toEnum(defaultValue = DownloadQuality.YOUTUBE) ?: DownloadQuality.YOUTUBE
+        val currentAudioQuality = settings[AudioQualityKey]?.toEnum(defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAudioQuality.toEnum(defaultValue = AudioQuality.OPUS)) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAudioQuality.toEnum(defaultValue = AudioQuality.OPUS)
+        val currentDownloadQuality = settings[DownloadQualityKey]?.toEnum(defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDownloadQuality.toEnum(defaultValue = DownloadQuality.YOUTUBE)) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDownloadQuality.toEnum(defaultValue = DownloadQuality.YOUTUBE)
         YouTube.locale = YouTubeLocale(
             gl = settings[ContentCountryKey]?.takeIf { it != SYSTEM_DEFAULT }
                 ?: locale.country.takeIf { it in CountryCodeToName }
@@ -212,7 +212,7 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
         if (settings[ProxyEnabledKey] == true) {
             val username = settings[ProxyUsernameKey].orEmpty()
             val password = settings[ProxyPasswordKey].orEmpty()
-            val type = settings[ProxyTypeKey].toEnum(defaultValue = Proxy.Type.HTTP)
+            val type = settings[ProxyTypeKey].toEnum(defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultProxyType.toEnum(defaultValue = Proxy.Type.HTTP))
 
             if (username.isNotEmpty() || password.isNotEmpty()) {
                 if (type == Proxy.Type.HTTP) {
@@ -236,15 +236,15 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
             }
         }
 
-        YouTube.useLoginForBrowse = settings[UseLoginForBrowse] ?: true
-        YouTube.ipVersion = settings[IpVersionKey]?.toEnum(defaultValue = IpVersion.AUTO) ?: IpVersion.AUTO
+        YouTube.useLoginForBrowse = settings[UseLoginForBrowse] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultUseLoginForBrowse
+        YouTube.ipVersion = settings[IpVersionKey]?.toEnum(defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultIpVersion.toEnum(defaultValue = IpVersion.AUTO)) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultIpVersion.toEnum(defaultValue = IpVersion.AUTO)
 
         // Set playback engine preference
         val engineName = settings[com.vela.app.constants.PlaybackEngineKey]
         com.vela.app.utils.YTPlayerUtils.playbackEngine = try {
             if (engineName != null) com.vela.app.constants.PlaybackEngine.valueOf(engineName)
-            else com.vela.app.constants.PlaybackEngine.AUTO
-        } catch (_: Exception) { com.vela.app.constants.PlaybackEngine.AUTO }
+            else com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPlaybackEngine.toEnum(defaultValue = com.vela.app.constants.PlaybackEngine.AUTO)
+        } catch (_: Exception) { com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPlaybackEngine.toEnum(defaultValue = com.vela.app.constants.PlaybackEngine.AUTO) }
 
         val channel = NotificationChannel(
             "updates",
@@ -335,7 +335,7 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
                 .map { (try { it[IpVersionKey] } catch(e: Exception) { null }) }
                 .distinctUntilChanged()
                 .collect { ipVersion ->
-                    YouTube.ipVersion = ipVersion?.toEnum(defaultValue = IpVersion.AUTO) ?: IpVersion.AUTO
+                    YouTube.ipVersion = ipVersion?.toEnum(defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultIpVersion.toEnum(defaultValue = IpVersion.AUTO)) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultIpVersion.toEnum(defaultValue = IpVersion.AUTO)
                 }
         }
     }
@@ -345,7 +345,7 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
 
     override fun newImageLoader(context: PlatformContext): ImageLoader {
         val cacheSize = cachedCoilCacheSize ?: runBlocking {
-            dataStore.data.map { (try { it[MaxImageCacheSizeKey] } catch(e: Exception) { null }) ?: 512 }.first()
+            dataStore.data.map { (try { it[MaxImageCacheSizeKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultMaxImageCacheSize }.first()
         }
         return ImageLoader.Builder(this).apply {
             crossfade(true)

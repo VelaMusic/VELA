@@ -129,7 +129,7 @@ fun MetroLyricsLine(
     lyricsLineSpacing: Float = 1.3f,
     modifier: Modifier = Modifier
 ) {
-    val (romanizeAsMain) = rememberPreference(LyricsRomanizeAsMainKey, false)
+    val (romanizeAsMain) = rememberPreference(LyricsRomanizeAsMainKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultLyricsRomanizeAsMain)
     
     val romanizedTextState by entry.romanizedTextFlow.collectAsState()
     val isRomanizedAvailable = romanizedTextState != null

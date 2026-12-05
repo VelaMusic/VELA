@@ -59,6 +59,7 @@ import java.time.ZoneOffset
 import java.util.concurrent.Executors
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.vela.app.extensions.toEnum
 
 @Singleton
 class DownloadUtil
@@ -71,8 +72,8 @@ constructor(
     @PlayerCache val playerCache: SimpleCache,
 ) {
     private val connectivityManager = context.getSystemService<ConnectivityManager>()!!
-    private val downloadQuality by enumPreference(context, com.vela.app.constants.DownloadQualityKey, com.vela.app.constants.DownloadQuality.YOUTUBE)
-    private val ipVersion by enumPreference(context, IpVersionKey, IpVersion.AUTO)
+    private val downloadQuality by enumPreference(context, com.vela.app.constants.DownloadQualityKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDownloadQuality.toEnum(defaultValue = com.vela.app.constants.DownloadQuality.YOUTUBE))
+    private val ipVersion by enumPreference(context, IpVersionKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultIpVersion.toEnum(defaultValue = IpVersion.AUTO))
     private val songUrlCache = HashMap<String, Pair<String, Long>>()
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -162,7 +163,7 @@ constructor(
                 scope.launch {
                     try {
                         val downloadWithMetadata =
-                            context.dataStore.data.first()[DownloadWithMetadataKey] ?: true
+                            context.dataStore.data.first()[DownloadWithMetadataKey] ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDownloadWithMetadata
                         if (!downloadWithMetadata) return@launch
                         if (database.lyrics(mediaId).firstOrNull() != null) return@launch
 

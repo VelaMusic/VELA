@@ -179,6 +179,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.vela.app.viewmodels.DailyDiscoverItem
+import com.vela.app.extensions.toEnum
 
 private fun NavController.navigateToPlaylistItem(playlist: PlaylistItem) {
     when (val playlistId = playlist.id.removePrefix("VL")) {
@@ -617,9 +618,9 @@ fun HomeScreen(
     val accountName by viewModel.accountName.collectAsState()
     val accountImageUrl by viewModel.accountImageUrl.collectAsState()
     val innerTubeCookie by rememberPreference(InnerTubeCookieKey, "")
-    val (randomizeHomeOrder) = rememberPreference(RandomizeHomeOrderKey, true)
-    val (showSpeedDial) = rememberPreference(ShowSpeedDialKey, true)
-    val (showHomeCarousel) = rememberPreference(ShowHomeCarouselKey, true)
+    val (randomizeHomeOrder) = rememberPreference(RandomizeHomeOrderKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultRandomizeHomeOrder)
+    val (showSpeedDial) = rememberPreference(ShowSpeedDialKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultShowSpeedDial)
+    val (showHomeCarousel) = rememberPreference(ShowHomeCarouselKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHomeCarousel)
 
 
     val isLoggedIn = remember(innerTubeCookie) {
@@ -632,7 +633,7 @@ fun HomeScreen(
     var randomizeJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
 
     val lazylistState = rememberLazyListState()
-    val gridItemSize by rememberEnumPreference(GridItemsSizeKey, GridItemSize.BIG)
+    val gridItemSize by rememberEnumPreference(GridItemsSizeKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultGridCellSize.toEnum(defaultValue = GridItemSize.BIG))
     val currentGridHeight = if (gridItemSize == GridItemSize.BIG) GridThumbnailHeight else SmallGridThumbnailHeight
     val backStackEntry by navController.currentBackStackEntryAsState()
     val scrollToTop =

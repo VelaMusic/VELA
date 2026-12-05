@@ -45,6 +45,7 @@ import com.vela.app.LocalPlayerAwareWindowInsets
 import com.vela.app.LocalPlayerConnection
 import com.vela.app.R
 import com.vela.app.constants.*
+import com.vela.app.extensions.toEnum
 import com.vela.app.db.entities.Song
 import com.vela.app.discord.DiscordAuthCoordinator
 import com.vela.app.discord.DiscordOAuthRepository
@@ -63,6 +64,7 @@ import com.vela.app.ui.utils.safeOpenUri
 import com.vela.app.utils.makeTimeString
 import com.vela.app.utils.rememberEnumPreference
 import com.vela.app.utils.rememberPreference
+import com.vela.app.utils.remoteconfig.RemoteConfigManager
 import timber.log.Timber
 
 enum class ActivitySource { ARTIST, ALBUM, SONG, APP }
@@ -151,7 +153,7 @@ fun DiscordSettings(
     val (discordRPC, onDiscordRPCChange) =
         rememberPreference(
             key = EnableDiscordRPCKey,
-            defaultValue = true,
+            defaultValue = RemoteConfigManager.defaultDiscordRpcEnabled,
         )
 
     LaunchedEffect(discordToken, discordRPC) {
@@ -210,102 +212,102 @@ fun DiscordSettings(
     val (largeImageType, onLargeImageTypeChange) =
         rememberPreference(
             key = DiscordLargeImageTypeKey,
-            defaultValue = "thumbnail",
+            defaultValue = RemoteConfigManager.defaultDiscordLargeImageType,
         )
     val (largeImageCustomUrl, onLargeImageCustomUrlChange) =
         rememberPreference(
             key = DiscordLargeImageCustomUrlKey,
-            defaultValue = "",
+            defaultValue = RemoteConfigManager.defaultDiscordLargeImageCustomUrl,
         )
     val (smallImageType, onSmallImageTypeChange) =
         rememberPreference(
             key = DiscordSmallImageTypeKey,
-            defaultValue = "artist",
+            defaultValue = RemoteConfigManager.defaultDiscordSmallImageType,
         )
     val (smallImageCustomUrl, onSmallImageCustomUrlChange) =
         rememberPreference(
             key = DiscordSmallImageCustomUrlKey,
-            defaultValue = "",
+            defaultValue = RemoteConfigManager.defaultDiscordSmallImageCustomUrl,
         )
     var isRefreshing by remember { mutableStateOf(false) }
 
     val (activityStatusSelection, onActivityStatusSelectionChange) =
         rememberPreference(
             key = DiscordPresenceStatusKey,
-            defaultValue = "online",
+            defaultValue = RemoteConfigManager.defaultDiscordPresenceStatus,
         )
 
     val (platformSelection, onPlatformSelectionChange) =
         rememberPreference(
             key = DiscordActivityPlatformKey,
-            defaultValue = "android",
+            defaultValue = RemoteConfigManager.defaultDiscordActivityPlatform,
         )
 
     val (nameSource, onNameSourceChange) =
         rememberEnumPreference(
             key = DiscordActivityNameKey,
-            defaultValue = ActivitySource.APP,
+            defaultValue = RemoteConfigManager.defaultDiscordActivityName.toEnum(defaultValue = ActivitySource.APP),
         )
     val (detailsSource, onDetailsSourceChange) =
         rememberEnumPreference(
             key = DiscordActivityDetailsKey,
-            defaultValue = ActivitySource.SONG,
+            defaultValue = RemoteConfigManager.defaultDiscordActivityDetails.toEnum(defaultValue = ActivitySource.SONG),
         )
     val (stateSource, onStateSourceChange) =
         rememberEnumPreference(
             key = DiscordActivityStateKey,
-            defaultValue = ActivitySource.ARTIST,
+            defaultValue = RemoteConfigManager.defaultDiscordActivityState.toEnum(defaultValue = ActivitySource.ARTIST),
         )
 
     val (button1Label) =
         rememberPreference(
             key = DiscordActivityButton1LabelKey,
-            defaultValue = "Listen on YouTube Music",
+            defaultValue = RemoteConfigManager.defaultDiscordButton1Label,
         )
     val (button1Enabled) =
         rememberPreference(
             key = DiscordActivityButton1EnabledKey,
-            defaultValue = true,
+            defaultValue = RemoteConfigManager.defaultDiscordButton1Enabled,
         )
     val (button2Label) =
         rememberPreference(
             key = DiscordActivityButton2LabelKey,
-            defaultValue = "Go to VELA",
+            defaultValue = RemoteConfigManager.defaultDiscordButton2Label,
         )
     val (button2Enabled) =
         rememberPreference(
             key = DiscordActivityButton2EnabledKey,
-            defaultValue = true,
+            defaultValue = RemoteConfigManager.defaultDiscordButton2Enabled,
         )
     val (button1UrlSource) =
         rememberPreference(
             key = DiscordActivityButton1UrlSourceKey,
-            defaultValue = "songurl",
+            defaultValue = RemoteConfigManager.defaultDiscordButton1UrlSource,
         )
     val (button1CustomUrl) =
         rememberPreference(
             key = DiscordActivityButton1CustomUrlKey,
-            defaultValue = "",
+            defaultValue = RemoteConfigManager.defaultDiscordButton1CustomUrl,
         )
     val (button2UrlSource) =
         rememberPreference(
             key = DiscordActivityButton2UrlSourceKey,
-            defaultValue = "custom",
+            defaultValue = RemoteConfigManager.defaultDiscordButton2UrlSource,
         )
     val (button2CustomUrl) =
         rememberPreference(
             key = DiscordActivityButton2CustomUrlKey,
-            defaultValue = "https://github.com/VelaMusic/VELA",
+            defaultValue = RemoteConfigManager.defaultDiscordButton2CustomUrl,
         )
 
     val (activityType, onActivityTypeChange) =
         rememberPreference(
             key = DiscordActivityTypeKey,
-            defaultValue = "LISTENING",
+            defaultValue = RemoteConfigManager.defaultDiscordActivityType,
         )
     var showWhenPaused by rememberPreference(
         key = DiscordShowWhenPausedKey,
-        defaultValue = false,
+        defaultValue = RemoteConfigManager.defaultDiscordShowWhenPaused,
     )
 
 

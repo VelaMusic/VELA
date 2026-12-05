@@ -125,7 +125,7 @@ fun SongMenu(
     val listenTogetherManager = LocalListenTogetherManager.current
     val scope = rememberCoroutineScope()
     
-    val (enableExportAsMp3) = rememberPreference(key = EnableExportAsMp3Key, defaultValue = false)
+    val (enableExportAsMp3) = rememberPreference(key = EnableExportAsMp3Key, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultExportAsMp3)
     val (exportDirectoryUri) = rememberPreference(key = ExportDirectoryUriKey, defaultValue = "")
     val (exportingSongIds) = rememberPreference(key = ExportingSongIdsKey, defaultValue = "")
     val (exportedSongIds) = rememberPreference(key = ExportedSongIdsKey, defaultValue = "")

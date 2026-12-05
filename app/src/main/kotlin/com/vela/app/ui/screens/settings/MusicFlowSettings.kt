@@ -37,6 +37,7 @@ import com.vela.app.ui.component.Material3SettingsGroup
 import com.vela.app.ui.component.Material3SettingsItem
 import com.vela.app.ui.utils.backToMain
 import com.vela.app.utils.rememberPreference
+import com.vela.app.utils.remoteconfig.RemoteConfigManager
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,7 +46,7 @@ fun MusicFlowSettings(
   scrollBehavior: TopAppBarScrollBehavior,
 ) {
   val scrollState = rememberScrollState()
-  val (inheritedCanvas) = rememberPreference(CanvasThumbnailAnimationKey, defaultValue = false)
+  val (inheritedCanvas) = rememberPreference(CanvasThumbnailAnimationKey, defaultValue = RemoteConfigManager.defaultCanvasAnimation)
 
   @Composable
   fun toggle(
@@ -67,16 +68,16 @@ fun MusicFlowSettings(
 
   val general =
     listOf(
-      toggle(MusicFlowEnabledKey, true, R.drawable.swipe_vertical, R.string.music_flow_enable, R.string.music_flow_enable_description),
-      toggle(MusicFlowAutoplayKey, true, R.drawable.play, R.string.music_flow_autoplay, R.string.music_flow_autoplay_description),
-      toggle(MusicFlowAutoNextKey, true, R.drawable.skip_next, R.string.music_flow_auto_next, R.string.music_flow_auto_next_description),
-      toggle(MusicFlowHideRecentKey, true, R.drawable.history, R.string.music_flow_hide_recent, R.string.music_flow_hide_recent_description),
+      toggle(MusicFlowEnabledKey, RemoteConfigManager.defaultSwipeFlowEnabled, R.drawable.swipe_vertical, R.string.music_flow_enable, R.string.music_flow_enable_description),
+      toggle(MusicFlowAutoplayKey, RemoteConfigManager.defaultSwipeFlowAutoplay, R.drawable.play, R.string.music_flow_autoplay, R.string.music_flow_autoplay_description),
+      toggle(MusicFlowAutoNextKey, RemoteConfigManager.defaultSwipeFlowAutoNext, R.drawable.skip_next, R.string.music_flow_auto_next, R.string.music_flow_auto_next_description),
+      toggle(MusicFlowHideRecentKey, RemoteConfigManager.defaultSwipeFlowHideRecent, R.drawable.history, R.string.music_flow_hide_recent, R.string.music_flow_hide_recent_description),
     )
   val visuals =
     listOf(
       toggle(MusicFlowAnimatedBackgroundKey, inheritedCanvas, R.drawable.graphic_eq, R.string.music_flow_animated_background, R.string.music_flow_animated_background_description),
-      toggle(MusicFlowLyricsKey, true, R.drawable.lyrics, R.string.music_flow_lyrics, R.string.music_flow_lyrics_description),
-      toggle(MusicFlowCellularPrefetchKey, true, R.drawable.music_note, R.string.music_flow_cellular_prefetch, R.string.music_flow_cellular_prefetch_description),
+      toggle(MusicFlowLyricsKey, RemoteConfigManager.defaultSwipeFlowLyrics, R.drawable.lyrics, R.string.music_flow_lyrics, R.string.music_flow_lyrics_description),
+      toggle(MusicFlowCellularPrefetchKey, RemoteConfigManager.defaultSwipeFlowCellularPrefetch, R.drawable.music_note, R.string.music_flow_cellular_prefetch, R.string.music_flow_cellular_prefetch_description),
     )
 
   Column(

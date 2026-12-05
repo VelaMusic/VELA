@@ -53,6 +53,7 @@ import com.vela.app.ui.component.Material3SettingsItem
 import com.vela.app.ui.component.TextFieldDialog
 import com.vela.app.ui.utils.backToMain
 import com.vela.app.utils.rememberPreference
+import com.vela.app.utils.remoteconfig.RemoteConfigManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.UUID
 import javax.inject.Inject
@@ -109,9 +110,9 @@ fun ExtensionSettingsScreen(
     val addons by viewModel.addons.collectAsState()
     var showDialog by remember { mutableStateOf(false) }
     val (preferExtensionAudio, onPreferExtensionAudioChange) =
-        rememberPreference(key = PreferExtensionAudioKey, defaultValue = true)
+        rememberPreference(key = PreferExtensionAudioKey, defaultValue = RemoteConfigManager.defaultPreferExtensionAudio)
     val (preferredAddonId, onPreferredAddonIdChange) =
-        rememberPreference(key = PreferredAudioAddonIdKey, defaultValue = "")
+        rememberPreference(key = PreferredAudioAddonIdKey, defaultValue = RemoteConfigManager.defaultPreferredAudioAddonId)
     var preferredAddonMenuExpanded by remember { mutableStateOf(false) }
     val selectedAddon = addons.firstOrNull { it.id == preferredAddonId && it.enabled }
     val scrollState = rememberScrollState()

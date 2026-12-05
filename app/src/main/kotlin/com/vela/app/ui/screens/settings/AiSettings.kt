@@ -58,6 +58,7 @@ import com.vela.app.ui.component.Material3SettingsGroup
 import com.vela.app.ui.component.Material3SettingsItem
 import com.vela.app.ui.component.TextFieldDialog
 import com.vela.app.utils.rememberPreference
+import com.vela.app.utils.remoteconfig.RemoteConfigManager
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,17 +69,17 @@ highlightKey: String? = null) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val scrollState = androidx.compose.foundation.rememberScrollState()
 
-    var aiProvider by rememberPreference(AiProviderKey, "OpenRouter")
+    var aiProvider by rememberPreference(AiProviderKey, RemoteConfigManager.defaultAiProvider)
     var openRouterApiKey by rememberPreference(OpenRouterApiKey, "")
-    var openRouterBaseUrl by rememberPreference(OpenRouterBaseUrlKey, "https://openrouter.ai/api/v1/chat/completions")
-    var openRouterModel by rememberPreference(OpenRouterModelKey, "google/gemini-2.5-flash-lite")
-    var translateLanguage by rememberPreference(TranslateLanguageKey, "en")
-    var translateMode by rememberPreference(TranslateModeKey, "Literal")
-    var autoTranslate by rememberPreference(AutoTranslateKey, false)
-    var aiRecommendations by rememberPreference(AiRecommendationsKey, false)
-    var createFromTasteDaily by rememberPreference(CreateFromTasteDailyKey, false)
+    var openRouterBaseUrl by rememberPreference(OpenRouterBaseUrlKey, RemoteConfigManager.defaultAiBaseUrl)
+    var openRouterModel by rememberPreference(OpenRouterModelKey, RemoteConfigManager.defaultAiModel)
+    var translateLanguage by rememberPreference(TranslateLanguageKey, RemoteConfigManager.defaultTranslateLanguage)
+    var translateMode by rememberPreference(TranslateModeKey, RemoteConfigManager.defaultTranslateMode)
+    var autoTranslate by rememberPreference(AutoTranslateKey, RemoteConfigManager.defaultAutoTranslate)
+    var aiRecommendations by rememberPreference(AiRecommendationsKey, RemoteConfigManager.defaultAiRecommendations)
+    var createFromTasteDaily by rememberPreference(CreateFromTasteDailyKey, RemoteConfigManager.defaultCreateFromTasteDaily)
     var deeplApiKey by rememberPreference(DeeplApiKey, "")
-    var deeplFormality by rememberPreference(DeeplFormalityKey, "default")
+    var deeplFormality by rememberPreference(DeeplFormalityKey, RemoteConfigManager.defaultDeeplFormality)
 
     val coroutineScope = rememberCoroutineScope()
     var isTesting by rememberSaveable { mutableStateOf(false) }

@@ -72,6 +72,7 @@ import com.vela.app.vela.commitscreen.CommitScreen
 import com.vela.app.ui.screens.equalizer.axion.AxionEqScreen
 import com.vela.app.ui.screens.ambient.AmbientModeScreen
 import com.vela.app.ui.screens.settings.AmbientSettingsScreen
+import com.vela.app.extensions.toEnum
 
 @OptIn(ExperimentalMaterial3Api::class)
 fun NavGraphBuilder.navigationBuilder(
@@ -85,8 +86,8 @@ fun NavGraphBuilder.navigationBuilder(
     }
 
     composable(Screens.Search.route) {
-        val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
-        val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
+        val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPureBlack)
+        val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultThemeMode.toEnum(defaultValue = DarkMode.AUTO))
         val isSystemInDarkTheme = isSystemInDarkTheme()
         val useDarkTheme = remember(darkTheme, isSystemInDarkTheme) {
             if (darkTheme == DarkMode.AUTO) isSystemInDarkTheme else darkTheme == DarkMode.ON

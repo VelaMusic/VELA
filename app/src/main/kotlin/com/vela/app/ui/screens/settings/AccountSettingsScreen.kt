@@ -39,10 +39,12 @@ import com.music.innertube.YouTube
 import com.music.innertube.utils.parseCookieString
 import com.vela.app.LocalPlayerAwareWindowInsets
 import com.vela.app.constants.*
+import com.vela.app.extensions.toEnum
 import com.vela.app.ui.component.*
 import com.vela.app.ui.utils.backToMain
 import com.vela.app.utils.rememberEnumPreference
 import com.vela.app.utils.rememberPreference
+import com.vela.app.utils.remoteconfig.RemoteConfigManager
 import com.vela.app.spotifyimport.SpotifyImportViewModel
 import com.vela.app.ui.screens.SpotifyLoginSheet
 import com.vela.app.viewmodels.AccountSettingsViewModel
@@ -65,15 +67,15 @@ fun AccountSettingsScreen(
     val (visitorData, _) = rememberPreference(VisitorDataKey, "")
     val (dataSyncId, _) = rememberPreference(DataSyncIdKey, "")
 
-    val (listenBrainzEnabled, onListenBrainzEnabledChange) = rememberPreference(ListenBrainzEnabledKey, false)
+    val (listenBrainzEnabled, onListenBrainzEnabledChange) = rememberPreference(ListenBrainzEnabledKey, RemoteConfigManager.defaultListenBrainzEnabled)
     val (listenBrainzToken, onListenBrainzTokenChange) = rememberPreference(ListenBrainzTokenKey, "")
 
     val isLoggedIn = remember(innerTubeCookie) {
         "SAPISID" in parseCookieString(innerTubeCookie)
     }
-    val (useLoginForBrowse, onUseLoginForBrowseChange) = rememberPreference(UseLoginForBrowse, true)
-    val (ytmSync, onYtmSyncChange) = rememberPreference(YtmSyncKey, true)
-    val (recommendationSource, onRecommendationSourceChange) = rememberEnumPreference(key = RecommendationSourceKey, defaultValue = RecommendationSource.YOUTUBE)
+    val (useLoginForBrowse, onUseLoginForBrowseChange) = rememberPreference(UseLoginForBrowse, RemoteConfigManager.defaultUseLoginForBrowse)
+    val (ytmSync, onYtmSyncChange) = rememberPreference(YtmSyncKey, RemoteConfigManager.defaultYtmSync)
+    val (recommendationSource, onRecommendationSourceChange) = rememberEnumPreference(key = RecommendationSourceKey, defaultValue = RemoteConfigManager.defaultRecommendationSource.toEnum(defaultValue = RecommendationSource.YOUTUBE))
 
     val homeViewModel: HomeViewModel = hiltViewModel()
     val accountSettingsViewModel: AccountSettingsViewModel = hiltViewModel()

@@ -241,6 +241,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.Outline
+import com.vela.app.extensions.toEnum
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -259,25 +260,25 @@ fun BottomSheetPlayer(
 
     val (useNewPlayerDesign, onUseNewPlayerDesignChange) = rememberPreference(
         UseNewPlayerDesignKey,
-        defaultValue = true
+        defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultNewPlayerDesign
     )
     val playerStyle by rememberEnumPreference(
         PlayerStyleKey,
-        defaultValue = PlayerStyle.V4
+        defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPlayerStyle.toEnum(defaultValue = PlayerStyle.V4)
     )
     val (musicFlowEnabled) =
-        rememberPreference(MusicFlowEnabledKey, defaultValue = true)
-    val showCodecOnPlayer by rememberPreference(com.vela.app.constants.ShowCodecOnPlayerKey, false)
-    val hidePlayerSlider by rememberPreference(com.vela.app.constants.HidePlayerSliderKey, true)
-    val (hidePlayerThumbnail, onHidePlayerThumbnailChange) = rememberPreference(HidePlayerThumbnailKey, false)
-    val showSeekButtons by rememberPreference(ShowSeekButtonsKey, false)
-    val cropAlbumArt by rememberPreference(CropAlbumArtKey, false)
+        rememberPreference(MusicFlowEnabledKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultSwipeFlowEnabled)
+    val showCodecOnPlayer by rememberPreference(com.vela.app.constants.ShowCodecOnPlayerKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultShowCodecOnPlayer)
+    val hidePlayerSlider by rememberPreference(com.vela.app.constants.HidePlayerSliderKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHidePlayerSlider)
+    val (hidePlayerThumbnail, onHidePlayerThumbnailChange) = rememberPreference(HidePlayerThumbnailKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHidePlayerThumbnail)
+    val showSeekButtons by rememberPreference(ShowSeekButtonsKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultShowSeekButtons)
+    val cropAlbumArt by rememberPreference(CropAlbumArtKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultCropAlbumArt)
     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
     val isLocalMedia = mediaMetadata?.id?.isLocalMediaId() == true
 
     val playerBackgroundPref by rememberEnumPreference(
         key = PlayerBackgroundStyleKey,
-        defaultValue = PlayerBackgroundStyle.BLUR
+        defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPlayerBackgroundStyle.toEnum(defaultValue = PlayerBackgroundStyle.GLOW_ANIMATED)
     )
     // NomaTune rule: Immersive Extended / Material Extended use a fixed
     // (theme) background — the stored background style does not apply.
@@ -295,18 +296,18 @@ fun BottomSheetPlayer(
     val contentStyle = if (useNewPlayerDesign) playerStyle else PlayerStyle.V4
     val playerButtonsStyle by rememberEnumPreference(
         key = PlayerButtonsStyleKey,
-        defaultValue = PlayerButtonsStyle.DEFAULT
+        defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPlayerButtonsStyle.toEnum(defaultValue = PlayerButtonsStyle.DEFAULT)
     )
 
     val isSystemInDarkTheme = isSystemInDarkTheme()
-    val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
+    val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultThemeMode.toEnum(defaultValue = DarkMode.AUTO))
     val useDarkTheme = remember(darkTheme, isSystemInDarkTheme) {
         if (darkTheme == DarkMode.AUTO) isSystemInDarkTheme else darkTheme == DarkMode.ON
     }
 
-    val dataSaverEnabled by rememberPreference(key = com.vela.app.constants.DataSaverEnabledKey, defaultValue = false)
+    val dataSaverEnabled by rememberPreference(key = com.vela.app.constants.DataSaverEnabledKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDataSaver)
     // Keep in sync with Thumbnail.kt and AppearanceSettings — default is disabled
-    val enableCanvasPref by rememberPreference(CanvasThumbnailAnimationKey, false)
+    val enableCanvasPref by rememberPreference(CanvasThumbnailAnimationKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultCanvasAnimation)
     val enableCanvas = if (dataSaverEnabled) false else enableCanvasPref
     val disableBlur by rememberPreference(DisableBlurKey, false)
     val backdropBlurAmount by rememberPreference(BackdropBlurAmountKey, defaultValue = 60)
@@ -323,7 +324,7 @@ fun BottomSheetPlayer(
     val isCrossfading by playerConnection.isCrossfading.collectAsState()
     val isAutomixing by playerConnection.isAutomixing.collectAsState()
     val automixDebug by playerConnection.automixDebugInfo.collectAsState()
-    val automixDebugOverlayEnabled by rememberPreference(com.vela.app.constants.AutomixDebugOverlayKey, false)
+    val automixDebugOverlayEnabled by rememberPreference(com.vela.app.constants.AutomixDebugOverlayKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAutomixDebugOverlay)
 
     var currentAudioFormat by remember { mutableStateOf<androidx.media3.common.Format?>(null) }
     DisposableEffect(playerConnection, isCrossfading) {
@@ -340,9 +341,9 @@ fun BottomSheetPlayer(
             playerToListen.removeListener(listener)
         }
     }
-    val swipeLyrics by rememberPreference(SwipeLyricsKey, false)
-    val enableLyricsThumbnailPlayPause by rememberPreference(EnableLyricsThumbnailPlayPauseKey, false)
-    val isKeepScreenOn by rememberPreference(KeepScreenOn, false)
+    val swipeLyrics by rememberPreference(SwipeLyricsKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultSwipeLyricsChangeSong)
+    val enableLyricsThumbnailPlayPause by rememberPreference(EnableLyricsThumbnailPlayPauseKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultShowPlayPauseOnThumbnail)
+    val isKeepScreenOn by rememberPreference(KeepScreenOn, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultKeepScreenOn)
     val keepScreenOn = isPlaying && isKeepScreenOn
 
     DisposableEffect(playerBackground, playerStyle, state.isExpanded, useDarkTheme, keepScreenOn, mediaMetadata?.id) {
@@ -412,10 +413,10 @@ fun BottomSheetPlayer(
 
     val (audioQuality) = rememberEnumPreference(
         AudioQualityKey,
-        defaultValue = AudioQuality.OPUS
+        defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAudioQuality.toEnum(defaultValue = AudioQuality.OPUS)
     )
-    val sliderStyle by rememberEnumPreference(SliderStyleKey, SliderStyle.SLIM)
-    val squigglySlider by rememberPreference(SquigglySliderKey, defaultValue = false)
+    val sliderStyle by rememberEnumPreference(SliderStyleKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPlayerSliderStyle.toEnum(defaultValue = SliderStyle.SLIM))
+    val squigglySlider by rememberPreference(SquigglySliderKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultSquigglySlider)
     
     
     val listenTogetherManager = LocalListenTogetherManager.current
@@ -929,7 +930,7 @@ fun BottomSheetPlayer(
         mutableStateOf(false)
     }
 
-    val hideStatusBarOnFullscreen by rememberPreference(HideStatusBarOnFullscreenKey, defaultValue = false)
+    val hideStatusBarOnFullscreen by rememberPreference(HideStatusBarOnFullscreenKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideStatusBarFullscreen)
 
     DisposableEffect(isFullScreen, hideStatusBarOnFullscreen) {
         val window = (context as? android.app.Activity)?.window

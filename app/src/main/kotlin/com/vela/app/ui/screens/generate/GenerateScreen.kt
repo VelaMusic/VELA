@@ -92,7 +92,7 @@ fun GenerateScreen(
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
-    val aiProvider by rememberPreference(AiProviderKey, "OpenRouter")
+    val aiProvider by rememberPreference(AiProviderKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAiProvider)
 
     var prompt by remember { mutableStateOf("") }
     var numSongs by remember { mutableFloatStateOf(15f) }

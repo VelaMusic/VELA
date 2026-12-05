@@ -159,6 +159,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.graphics.graphicsLayer
 import kotlin.math.cos
 import kotlin.math.sin
+import com.vela.app.extensions.toEnum
 
 private data class PolygonCookieShape(
     val sides: Int,
@@ -207,22 +208,22 @@ fun MiniPlayer(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
 ) {
-    val useNewMiniPlayerDesign by rememberPreference(UseNewMiniPlayerDesignKey, true)
+    val useNewMiniPlayerDesign by rememberPreference(UseNewMiniPlayerDesignKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultUseNewMiniPlayerDesign)
     
     
-    val (useFloatingNavBar) = rememberPreference(UseFloatingNavBarKey, defaultValue = false)
+    val (useFloatingNavBar) = rememberPreference(UseFloatingNavBarKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultFloatingNavBar)
     val progressState = remember { ProgressState(positionState, durationState) }
 
     if (useFloatingNavBar) {
         val glassConfig = LocalGlassEffectConfig.current
         // "Follow Theme" (DEFAULT) must track the app-wide pure black AMOLED setting,
         // otherwise the floating pill renders a gray surface on a pitch black app.
-        val pureBlackMini by rememberPreference(PureBlackMiniPlayerKey, defaultValue = false)
-        val miniPlayerBackgroundStyle by rememberEnumPreference(MiniPlayerBackgroundStyleKey, defaultValue = PlayerBackgroundStyle.BLUR)
+        val pureBlackMini by rememberPreference(PureBlackMiniPlayerKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPureBlackMiniPlayer)
+        val miniPlayerBackgroundStyle by rememberEnumPreference(MiniPlayerBackgroundStyleKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultMiniPlayerBackgroundStyle.toEnum(defaultValue = PlayerBackgroundStyle.DEFAULT))
         val isFollowTheme = miniPlayerBackgroundStyle == PlayerBackgroundStyle.DEFAULT
-        val pureBlackGlobal by rememberPreference(PureBlackKey, defaultValue = false)
+        val pureBlackGlobal by rememberPreference(PureBlackKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPureBlack)
         val systemDark = isSystemInDarkTheme()
-        val darkMode by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
+        val darkMode by rememberEnumPreference(DarkModeKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultThemeMode.toEnum(defaultValue = DarkMode.AUTO))
         val useDarkTheme = remember(darkMode, systemDark) {
             if (darkMode == DarkMode.AUTO) systemDark else darkMode == DarkMode.ON
         }
@@ -283,18 +284,18 @@ private fun NewMiniPlayer(
     val playerConnection = LocalPlayerConnection.current ?: return
     
     
-    val pureBlackMini by rememberPreference(PureBlackMiniPlayerKey, defaultValue = false)
+    val pureBlackMini by rememberPreference(PureBlackMiniPlayerKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPureBlackMiniPlayer)
     val isSystemInDarkTheme = isSystemInDarkTheme()
-    val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
+    val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultThemeMode.toEnum(defaultValue = DarkMode.AUTO))
     val useDarkTheme = remember(darkTheme, isSystemInDarkTheme) {
         if (darkTheme == DarkMode.AUTO) isSystemInDarkTheme else darkTheme == DarkMode.ON
     }
 
-    val miniPlayerBackground by rememberEnumPreference(MiniPlayerBackgroundStyleKey, defaultValue = PlayerBackgroundStyle.BLUR)
+    val miniPlayerBackground by rememberEnumPreference(MiniPlayerBackgroundStyleKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultMiniPlayerBackgroundStyle.toEnum(defaultValue = PlayerBackgroundStyle.DEFAULT))
 
     // Follow Theme: match the app-wide pure black AMOLED setting instead of the
     // miniplayer-only override (port of upstream Echo Music color-match fix).
-    val pureBlackGlobal by rememberPreference(PureBlackKey, defaultValue = false)
+    val pureBlackGlobal by rememberPreference(PureBlackKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPureBlack)
     val pureBlack =
         if (miniPlayerBackground == PlayerBackgroundStyle.DEFAULT) (pureBlackGlobal && useDarkTheme)
         else pureBlackMini
@@ -322,8 +323,8 @@ private fun NewMiniPlayer(
     var showAudioDeviceBottomSheet by remember { mutableStateOf(false) }
 
     
-    val swipeSensitivity by rememberPreference(SwipeSensitivityKey, 0.73f)
-    val swipeThumbnailPref by rememberPreference(SwipeThumbnailKey, true)
+    val swipeSensitivity by rememberPreference(SwipeSensitivityKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultMiniPlayerSwipeSensitivity)
+    val swipeThumbnailPref by rememberPreference(SwipeThumbnailKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultSwipeThumbnailChangeSong)
     
     
     val listenTogetherManager = LocalListenTogetherManager.current
@@ -661,14 +662,14 @@ private fun LegacyMiniPlayer(
     val playerConnection = LocalPlayerConnection.current ?: return
     // Follow Theme: match the app-wide pure black AMOLED setting instead of the
     // miniplayer-only override (port of upstream Echo Music color-match fix).
-    val pureBlackMini by rememberPreference(PureBlackMiniPlayerKey, defaultValue = false)
-    val miniPlayerBackgroundStyle by rememberEnumPreference(MiniPlayerBackgroundStyleKey, defaultValue = PlayerBackgroundStyle.BLUR)
+    val pureBlackMini by rememberPreference(PureBlackMiniPlayerKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPureBlackMiniPlayer)
+    val miniPlayerBackgroundStyle by rememberEnumPreference(MiniPlayerBackgroundStyleKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultMiniPlayerBackgroundStyle.toEnum(defaultValue = PlayerBackgroundStyle.DEFAULT))
     val systemDark = isSystemInDarkTheme()
-    val darkMode by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
+    val darkMode by rememberEnumPreference(DarkModeKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultThemeMode.toEnum(defaultValue = DarkMode.AUTO))
     val useDarkTheme = remember(darkMode, systemDark) {
         if (darkMode == DarkMode.AUTO) systemDark else darkMode == DarkMode.ON
     }
-    val pureBlackGlobal by rememberPreference(PureBlackKey, defaultValue = false)
+    val pureBlackGlobal by rememberPreference(PureBlackKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPureBlack)
     val pureBlack =
         if (miniPlayerBackgroundStyle == PlayerBackgroundStyle.DEFAULT) (pureBlackGlobal && useDarkTheme)
         else pureBlackMini
@@ -687,8 +688,8 @@ private fun LegacyMiniPlayer(
     }
     val isCasting by castHandler?.isCasting?.collectAsState() ?: remember { mutableStateOf(false) }
 
-    val swipeSensitivity by rememberPreference(SwipeSensitivityKey, 0.73f)
-    val swipeThumbnailPref by rememberPreference(SwipeThumbnailKey, true)
+    val swipeSensitivity by rememberPreference(SwipeSensitivityKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultMiniPlayerSwipeSensitivity)
+    val swipeThumbnailPref by rememberPreference(SwipeThumbnailKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultSwipeThumbnailChangeSong)
     
     
     val listenTogetherManager = LocalListenTogetherManager.current
@@ -908,7 +909,7 @@ private fun LegacyMiniMediaInfo(
     modifier: Modifier = Modifier,
 ) {
     val error by LocalPlayerConnection.current?.error?.collectAsState() ?: remember { mutableStateOf(null) }
-    val cropAlbumArt by rememberPreference(CropAlbumArtKey, false)
+    val cropAlbumArt by rememberPreference(CropAlbumArtKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultCropAlbumArt)
     
     Row(
         verticalAlignment = Alignment.CenterVertically,

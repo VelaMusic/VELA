@@ -76,6 +76,7 @@ import com.vela.app.ui.utils.backToMain
 import com.vela.app.utils.makeTimeString
 import com.vela.app.utils.rememberPreference
 import com.vela.app.utils.reportException
+import com.vela.app.utils.remoteconfig.RemoteConfigManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -97,32 +98,32 @@ fun LastFMSettingsScreen(
 
     val (useNowPlaying, onUseNowPlayingChange) = rememberPreference(
         key = LastFMUseNowPlaying,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultLastFmNowPlaying
     )
 
     val (useSendLikes, onUseSendLikes) = rememberPreference(
         key = LastFMUseSendLikes,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultLastFmSendLikes
     )
 
     val (lastfmScrobbling, onlastfmScrobblingChange) = rememberPreference(
         key = EnableLastFMScrobblingKey,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultLastFmScrobbling
     )
 
     val (scrobbleDelayPercent, onScrobbleDelayPercentChange) = rememberPreference(
         ScrobbleDelayPercentKey,
-        defaultValue = LastFM.DEFAULT_SCROBBLE_DELAY_PERCENT
+        defaultValue = RemoteConfigManager.defaultScrobbleDelayPercent
     )
 
     val (minTrackDuration, onMinTrackDurationChange) = rememberPreference(
         ScrobbleMinSongDurationKey,
-        defaultValue = LastFM.DEFAULT_SCROBBLE_MIN_SONG_DURATION
+        defaultValue = RemoteConfigManager.defaultScrobbleMinDuration
     )
 
     val (scrobbleDelaySeconds, onScrobbleDelaySecondsChange) = rememberPreference(
         ScrobbleDelaySecondsKey,
-        defaultValue = LastFM.DEFAULT_SCROBBLE_DELAY_SECONDS
+        defaultValue = RemoteConfigManager.defaultScrobbleDelaySeconds
     )
 
     var showLoginDialog by rememberSaveable { mutableStateOf(false) }
@@ -436,7 +437,7 @@ fun LastFMSettingsScreen(
                 buttons = {
                     TextButton(
                         onClick = {
-                            tempMinTrackDuration = LastFM.DEFAULT_SCROBBLE_MIN_SONG_DURATION
+                            tempMinTrackDuration = RemoteConfigManager.defaultScrobbleMinDuration
                         }
                     ) {
                         Text(stringResource(R.string.reset))
@@ -501,7 +502,7 @@ fun LastFMSettingsScreen(
                 buttons = {
                     TextButton(
                         onClick = {
-                            tempScrobbleDelayPercent = LastFM.DEFAULT_SCROBBLE_DELAY_PERCENT
+                            tempScrobbleDelayPercent = RemoteConfigManager.defaultScrobbleDelayPercent
                         }
                     ) {
                         Text(stringResource(R.string.reset))
@@ -566,7 +567,7 @@ fun LastFMSettingsScreen(
                 buttons = {
                     TextButton(
                         onClick = {
-                            tempScrobbleDelaySeconds = LastFM.DEFAULT_SCROBBLE_DELAY_SECONDS
+                            tempScrobbleDelaySeconds = RemoteConfigManager.defaultScrobbleDelaySeconds
                         }
                     ) {
                         Text(stringResource(R.string.reset))

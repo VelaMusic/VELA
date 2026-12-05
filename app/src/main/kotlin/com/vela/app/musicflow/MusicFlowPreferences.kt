@@ -10,6 +10,7 @@ import com.vela.app.constants.MusicFlowCellularPrefetchKey
 import com.vela.app.constants.MusicFlowEnabledKey
 import com.vela.app.constants.MusicFlowHideRecentKey
 import com.vela.app.constants.MusicFlowLyricsKey
+import com.vela.app.utils.remoteconfig.RemoteConfigManager
 
 data class MusicFlowPreferences(
   val enabled: Boolean = true,
@@ -24,17 +25,17 @@ data class MusicFlowPreferences(
   companion object {
     fun from(preferences: Preferences) =
       MusicFlowPreferences(
-        enabled = preferences[MusicFlowEnabledKey] ?: true,
-        autoplay = preferences[MusicFlowAutoplayKey] ?: true,
-        autoNext = preferences[MusicFlowAutoNextKey] ?: true,
+        enabled = preferences[MusicFlowEnabledKey] ?: RemoteConfigManager.defaultSwipeFlowEnabled,
+        autoplay = preferences[MusicFlowAutoplayKey] ?: RemoteConfigManager.defaultSwipeFlowAutoplay,
+        autoNext = preferences[MusicFlowAutoNextKey] ?: RemoteConfigManager.defaultSwipeFlowAutoNext,
         animatedBackground =
           preferences[MusicFlowAnimatedBackgroundKey]
             ?: preferences[CanvasThumbnailAnimationKey]
-            ?: false,
-        lyrics = preferences[MusicFlowLyricsKey] ?: true,
-        cellularPrefetch = preferences[MusicFlowCellularPrefetchKey] ?: true,
-        hideRecent = preferences[MusicFlowHideRecentKey] ?: true,
-        dataSaver = preferences[DataSaverEnabledKey] ?: false,
+            ?: RemoteConfigManager.defaultSwipeFlowAnimatedBackground,
+        lyrics = preferences[MusicFlowLyricsKey] ?: RemoteConfigManager.defaultSwipeFlowLyrics,
+        cellularPrefetch = preferences[MusicFlowCellularPrefetchKey] ?: RemoteConfigManager.defaultSwipeFlowCellularPrefetch,
+        hideRecent = preferences[MusicFlowHideRecentKey] ?: RemoteConfigManager.defaultSwipeFlowHideRecent,
+        dataSaver = preferences[DataSaverEnabledKey] ?: RemoteConfigManager.defaultDataSaver,
       )
   }
 }

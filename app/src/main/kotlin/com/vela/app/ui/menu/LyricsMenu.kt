@@ -97,13 +97,13 @@ fun LyricsMenu(
     
     val openRouterApiKey by rememberPreference(OpenRouterApiKey, "")
     val deeplApiKey by rememberPreference(DeeplApiKey, "")
-    val aiProvider by rememberPreference(AiProviderKey, "OpenRouter")
-    val translateLanguage by rememberPreference(TranslateLanguageKey, "en")
-    val translateMode by rememberPreference(TranslateModeKey, "Literal")
-    var autoTranslate by rememberPreference(AutoTranslateKey, false)
-    val openRouterBaseUrl by rememberPreference(OpenRouterBaseUrlKey, "https://openrouter.ai/api/v1/chat/completions")
-    val openRouterModel by rememberPreference(OpenRouterModelKey, "google/gemini-2.5-flash-lite")
-    val deeplFormality by rememberPreference(DeeplFormalityKey, "default")
+    val aiProvider by rememberPreference(AiProviderKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAiProvider)
+    val translateLanguage by rememberPreference(TranslateLanguageKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultTranslateLanguage)
+    val translateMode by rememberPreference(TranslateModeKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultTranslateMode)
+    var autoTranslate by rememberPreference(AutoTranslateKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAutoTranslate)
+    val openRouterBaseUrl by rememberPreference(OpenRouterBaseUrlKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAiBaseUrl)
+    val openRouterModel by rememberPreference(OpenRouterModelKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAiModel)
+    val deeplFormality by rememberPreference(DeeplFormalityKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDeeplFormality)
 
     val hasApiKey = if (aiProvider == "DeepL") deeplApiKey.isNotBlank() else openRouterApiKey.isNotBlank()
 

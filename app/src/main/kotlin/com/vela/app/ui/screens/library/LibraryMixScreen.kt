@@ -124,6 +124,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.IconButton
+import com.vela.app.extensions.toEnum
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -160,9 +161,9 @@ fun LibraryMixScreen(
         MixSortType.CREATE_DATE
     )
     val (sortDescending, onSortDescendingChange) = rememberPreference(MixSortDescendingKey, true)
-    val gridItemSize by rememberEnumPreference(GridItemsSizeKey, GridItemSize.BIG)
+    val gridItemSize by rememberEnumPreference(GridItemsSizeKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultGridCellSize.toEnum(defaultValue = GridItemSize.BIG))
 
-    val (ytmSync) = rememberPreference(YtmSyncKey, true)
+    val (ytmSync) = rememberPreference(YtmSyncKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultYtmSync)
 
     val topSize by viewModel.topValue.collectAsState(initial = 50)
     val likedPlaylist =
@@ -215,11 +216,11 @@ fun LibraryMixScreen(
             songThumbnails = emptyList(),
         )
 
-    val (showLiked) = rememberPreference(ShowLikedPlaylistKey, true)
-    val (showDownloaded) = rememberPreference(ShowDownloadedPlaylistKey, true)
-    val (showExported) = rememberPreference(ShowExportedPlaylistKey, true)
-    val (showTop) = rememberPreference(ShowTopPlaylistKey, true)
-    val (showCached) = rememberPreference(ShowCachedPlaylistKey, true)
+    val (showLiked) = rememberPreference(ShowLikedPlaylistKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultShowLikedPlaylist)
+    val (showDownloaded) = rememberPreference(ShowDownloadedPlaylistKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultShowDownloadedPlaylist)
+    val (showExported) = rememberPreference(ShowExportedPlaylistKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultShowExportedPlaylist)
+    val (showTop) = rememberPreference(ShowTopPlaylistKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultShowTopPlaylist)
+    val (showCached) = rememberPreference(ShowCachedPlaylistKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultShowCachedPlaylist)
 
 
     val albums = viewModel.albums.collectAsState()

@@ -346,7 +346,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        if (dataStore.get(StopMusicOnTaskClearKey, false) &&
+        if (dataStore.get(StopMusicOnTaskClearKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultStopMusicOnTaskClear) &&
             playerConnection?.isPlaying?.value == true &&
             isFinishing
         ) {
@@ -434,7 +434,7 @@ class MainActivity : ComponentActivity() {
         // devices whose enabled alias was a legacy variant.
         try {
             val storedIcon = try { dataStore[AppIconKey] } catch (_: Exception) { null }
-            val icon = try { storedIcon?.let { AppIcon.valueOf(it) } } catch (_: Exception) { null } ?: AppIcon.L1
+            val icon = try { storedIcon?.let { AppIcon.valueOf(it) } } catch (_: Exception) { null } ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAppIcon.toEnum(defaultValue = AppIcon.L1)
             IconUtils.reconcileAppIcon(this, icon)
         } catch (_: Exception) {
         }
@@ -449,7 +449,7 @@ class MainActivity : ComponentActivity() {
 
         lifecycleScope.launch {
             dataStore.data
-                .map { (try { it[DisableScreenshotKey] } catch(e: Exception) { null }) ?: false }
+                .map { (try { it[DisableScreenshotKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDisableScreenshots }
                 .distinctUntilChanged()
                 .collectLatest {
                     if (it) {
@@ -465,7 +465,7 @@ class MainActivity : ComponentActivity() {
         
         lifecycleScope.launch {
             dataStore.data
-                .map { (try { it[AiRecommendationsKey] } catch(e: Exception) { null }) ?: false }
+                .map { (try { it[AiRecommendationsKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAiRecommendations }
                 .distinctUntilChanged()
                 .collectLatest { enabled ->
                     val workManager = androidx.work.WorkManager.getInstance(this@MainActivity)
@@ -486,7 +486,7 @@ class MainActivity : ComponentActivity() {
 
         lifecycleScope.launch {
             dataStore.data
-                .map { (try { it[CreateFromTasteDailyKey] } catch(e: Exception) { null }) ?: false }
+                .map { (try { it[CreateFromTasteDailyKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultCreateFromTasteDaily }
                 .distinctUntilChanged()
                 .collectLatest { enabled ->
                     val workManager = androidx.work.WorkManager.getInstance(this@MainActivity)
@@ -524,8 +524,8 @@ class MainActivity : ComponentActivity() {
         downloadUtil: DownloadUtil,
         syncUtils: SyncUtils,
     ) {
-        val enableDynamicTheme by rememberPreference(DynamicThemeKey, defaultValue = true)
-        val enableHighRefreshRate by rememberPreference(EnableHighRefreshRateKey, defaultValue = true)
+        val enableDynamicTheme by rememberPreference(DynamicThemeKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultDynamicTheme)
+        val enableHighRefreshRate by rememberPreference(EnableHighRefreshRateKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHighRefreshRate)
         val context = LocalContext.current
         var showUpdateDialog by remember { androidx.compose.runtime.mutableStateOf(false) }
         var availableUpdateVersion by remember { androidx.compose.runtime.mutableStateOf("") }
@@ -589,7 +589,7 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
+        val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultThemeMode.toEnum(defaultValue = DarkMode.AUTO))
         val isSystemInDarkTheme = isSystemInDarkTheme()
         val useDarkTheme = remember(darkTheme, isSystemInDarkTheme) {
             if (darkTheme == DarkMode.AUTO) isSystemInDarkTheme else darkTheme == DarkMode.ON
@@ -599,13 +599,13 @@ class MainActivity : ComponentActivity() {
             setSystemBarAppearance(useDarkTheme)
         }
 
-        val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
+        val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPureBlack)
         val pureBlack = remember(pureBlackEnabled, useDarkTheme) {
             pureBlackEnabled && useDarkTheme
         }
-        val isMonochrome by rememberPreference(IsMonochromeThemeKey, defaultValue = false)
+        val isMonochrome by rememberPreference(IsMonochromeThemeKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultMonochromeTheme)
 
-        val (selectedThemeColorInt) = rememberPreference(SelectedThemeColorKey, defaultValue = DefaultThemeColor.toArgb())
+        val (selectedThemeColorInt) = rememberPreference(SelectedThemeColorKey, defaultValue = runCatching { android.graphics.Color.parseColor("#" + com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultThemeColor) }.getOrDefault(DefaultThemeColor.toArgb()))
         val selectedThemeColor = Color(selectedThemeColorInt)
 
         var themeColor by rememberSaveable(stateSaver = ColorSaver) {
@@ -656,7 +656,7 @@ class MainActivity : ComponentActivity() {
         // felt no haptics at all. Users who explicitly turned it off keep
         // their stored choice (rememberPreference only applies the default
         // when nothing is persisted).
-        val (enableHaptics) = rememberPreference(com.vela.app.constants.EnableHapticsKey, defaultValue = true)
+        val (enableHaptics) = rememberPreference(com.vela.app.constants.EnableHapticsKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHaptics)
         val view = LocalView.current
         var lastScrollHapticTime by remember { mutableStateOf(0L) }
 
@@ -752,16 +752,16 @@ class MainActivity : ComponentActivity() {
                 val (previousTab, setPreviousTab) = rememberSaveable { mutableStateOf("home") }
 
                 val (listenTogetherInTopBar) = rememberPreference(ListenTogetherInTopBarKey, defaultValue = false)
-                val (musicFlowEnabled) = rememberPreference(MusicFlowEnabledKey, defaultValue = true)
+                val (musicFlowEnabled) = rememberPreference(MusicFlowEnabledKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultSwipeFlowEnabled)
                 val navigationItems = remember(listenTogetherInTopBar, musicFlowEnabled) {
                     Screens.MainScreens.filter {
                         (it != Screens.ListenTogether || !listenTogetherInTopBar) &&
                             (it != Screens.MusicFlow || musicFlowEnabled)
                     }
                 }
-                val (useNewMiniPlayerDesign) = rememberPreference(UseNewMiniPlayerDesignKey, defaultValue = true)
+                val (useNewMiniPlayerDesign) = rememberPreference(UseNewMiniPlayerDesignKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultUseNewMiniPlayerDesign)
                 val defaultOpenTab = remember {
-                    dataStore[DefaultOpenTabKey].toEnum(defaultValue = NavigationTab.HOME)
+                    dataStore[DefaultOpenTabKey].toEnum(defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultOpenTab.toEnum(defaultValue = NavigationTab.HOME))
                 }
                 val tabOpenedFromShortcut = remember {
                     when (intent?.action) {
@@ -839,7 +839,7 @@ class MainActivity : ComponentActivity() {
                     label = "navBarHeight",
                 )
 
-                val (useFloatingNavBar) = rememberPreference(UseFloatingNavBarKey, defaultValue = false)
+                val (useFloatingNavBar) = rememberPreference(UseFloatingNavBarKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultFloatingNavBar)
                 val floatingNavBarScrollConnection = rememberFloatingTabBarScrollConnection()
 
                 val playerBottomSheetState = rememberBottomSheetState(
@@ -1048,25 +1048,25 @@ class MainActivity : ComponentActivity() {
 
                 val isLibraryRoute = navBackStackEntry?.destination?.route == Screens.Library.route
 
-                val pauseListenHistory by rememberPreference(PauseListenHistoryKey, defaultValue = false)
+                val pauseListenHistory by rememberPreference(PauseListenHistoryKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultPauseListenHistory)
                 val eventCount by database.eventCount().collectAsState(initial = 0)
                 val showHistoryButton = remember(pauseListenHistory, eventCount) {
                     !(pauseListenHistory && eventCount == 0)
                 }
 
-                val (liquidGlassGlobalEnabled) = rememberPreference(LiquidGlassGlobalEnabledKey, defaultValue = false)
-                val (liquidGlassVibrancy) = rememberPreference(LiquidGlassVibrancyKey, defaultValue = 1f)
-                val (liquidGlassBlurRadius) = rememberPreference(LiquidGlassBlurRadiusKey, defaultValue = 8f)
-                val (liquidGlassLensHeight) = rememberPreference(LiquidGlassLensHeightKey, defaultValue = 0.5f)
-                val (liquidGlassLensAmount) = rememberPreference(LiquidGlassLensAmountKey, defaultValue = 0.5f)
-                val (liquidGlassChromaticAberration) = rememberPreference(LiquidGlassChromaticAberrationKey, defaultValue = true)
-                val (liquidGlassDepthEffect) = rememberPreference(LiquidGlassDepthEffectKey, defaultValue = true)
-                val (liquidGlassSurfaceTintColorInt) = rememberPreference(LiquidGlassSurfaceTintColorKey, defaultValue = 0)
-                val (liquidGlassSurfaceOpacity) = rememberPreference(LiquidGlassSurfaceOpacityKey, defaultValue = 0.4f)
-                val (liquidGlassTextColorInt) = rememberPreference(LiquidGlassTextColorKey, defaultValue = 0)
-                val (liquidGlassPlayerEnabled) = rememberPreference(LiquidGlassPlayerEnabledKey, defaultValue = true)
-                val (liquidGlassMiniPlayerEnabled) = rememberPreference(LiquidGlassMiniPlayerEnabledKey, defaultValue = true)
-                val (liquidGlassNavBarEnabled) = rememberPreference(LiquidGlassNavBarEnabledKey, defaultValue = true)
+                val (liquidGlassGlobalEnabled) = rememberPreference(LiquidGlassGlobalEnabledKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultLiquidGlassEnabled)
+                val (liquidGlassVibrancy) = rememberPreference(LiquidGlassVibrancyKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultLiquidGlassVibrancy)
+                val (liquidGlassBlurRadius) = rememberPreference(LiquidGlassBlurRadiusKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultLiquidGlassBlurRadius)
+                val (liquidGlassLensHeight) = rememberPreference(LiquidGlassLensHeightKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultLiquidGlassLensHeight)
+                val (liquidGlassLensAmount) = rememberPreference(LiquidGlassLensAmountKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultLiquidGlassLensAmount)
+                val (liquidGlassChromaticAberration) = rememberPreference(LiquidGlassChromaticAberrationKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultLiquidGlassChromaticAberration)
+                val (liquidGlassDepthEffect) = rememberPreference(LiquidGlassDepthEffectKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultLiquidGlassDepthEffect)
+                val (liquidGlassSurfaceTintColorInt) = rememberPreference(LiquidGlassSurfaceTintColorKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultLiquidGlassSurfaceTint)
+                val (liquidGlassSurfaceOpacity) = rememberPreference(LiquidGlassSurfaceOpacityKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultLiquidGlassSurfaceOpacity)
+                val (liquidGlassTextColorInt) = rememberPreference(LiquidGlassTextColorKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultLiquidGlassTextColor)
+                val (liquidGlassPlayerEnabled) = rememberPreference(LiquidGlassPlayerEnabledKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultLiquidGlassPlayer)
+                val (liquidGlassMiniPlayerEnabled) = rememberPreference(LiquidGlassMiniPlayerEnabledKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultLiquidGlassMiniPlayer)
+                val (liquidGlassNavBarEnabled) = rememberPreference(LiquidGlassNavBarEnabledKey, defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultLiquidGlassNavBar)
                 val glassEffectConfig = remember(
                     liquidGlassGlobalEnabled, useFloatingNavBar, liquidGlassVibrancy, liquidGlassBlurRadius,
                     liquidGlassLensHeight, liquidGlassLensAmount, liquidGlassChromaticAberration,

@@ -42,6 +42,7 @@ import com.vela.app.ui.component.Material3SettingsGroup
 import com.vela.app.ui.component.Material3SettingsItem
 import com.vela.app.ui.utils.backToMain
 import com.vela.app.utils.rememberPreference
+import com.vela.app.utils.remoteconfig.RemoteConfigManager
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,15 +55,15 @@ highlightKey: String? = null) {
     val database = LocalDatabase.current
     val (pauseListenHistory, onPauseListenHistoryChange) = rememberPreference(
         key = PauseListenHistoryKey,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultPauseListenHistory
     )
     val (pauseSearchHistory, onPauseSearchHistoryChange) = rememberPreference(
         key = PauseSearchHistoryKey,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultPauseSearchHistory
     )
     val (disableScreenshot, onDisableScreenshotChange) = rememberPreference(
         key = DisableScreenshotKey,
-        defaultValue = false
+        defaultValue = RemoteConfigManager.defaultDisableScreenshots
     )
 
     var showClearListenHistoryDialog by remember {

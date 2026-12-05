@@ -60,11 +60,12 @@ import com.vela.app.constants.MiniPlayerBottomSpacing
 import com.vela.app.constants.MiniPlayerHeight
 import com.vela.app.constants.NavigationBarHeight
 import com.vela.app.ui.component.TextFieldDialog
+import com.vela.app.extensions.toEnum
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LibraryScreen(navController: NavController) {
-    var filterType by rememberEnumPreference(ChipSortTypeKey, LibraryFilter.LIBRARY)
+    var filterType by rememberEnumPreference(ChipSortTypeKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultLibraryChip.toEnum(defaultValue = LibraryFilter.LIBRARY))
     var showImportMenu by remember { mutableStateOf(false) }
     var showYoutubeImportDialog by remember { mutableStateOf(false) }
     var showCreatePlaylistDialog by rememberSaveable { mutableStateOf(false) }

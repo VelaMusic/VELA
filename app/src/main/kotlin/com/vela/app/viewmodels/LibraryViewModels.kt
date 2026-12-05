@@ -83,7 +83,7 @@ constructor(
                         ((try { it[SongSortDescendingKey] } catch(e: Exception) { null }) ?: true),
                     ),
                     (try { it[ExportedSongIdsKey] } catch(e: Exception) { null }) ?: "",
-                    Pair((try { it[HideExplicitKey] } catch(e: Exception) { null }) ?: false, (try { it[HideVideoSongsKey] } catch(e: Exception) { null }) ?: false)
+                    Pair((try { it[HideExplicitKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideExplicit, (try { it[HideVideoSongsKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideVideoSongs)
                 )
             }.distinctUntilChanged()
             .flatMapLatest { (filterSort, exportedSongIds, hideConfig) ->
@@ -181,7 +181,7 @@ constructor(
                         (try { it[AlbumSortTypeKey] } catch(e: Exception) { null }).toEnum(AlbumSortType.CREATE_DATE),
                         (try { it[AlbumSortDescendingKey] } catch(e: Exception) { null }) ?: true,
                     ),
-                    (try { it[HideExplicitKey] } catch(e: Exception) { null }) ?: false
+                    (try { it[HideExplicitKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideExplicit
                 )
             }.distinctUntilChanged()
             .flatMapLatest { (filterSort, hideExplicit) ->
@@ -238,7 +238,7 @@ constructor(
                 Triple(
                     (try { it[PlaylistSortTypeKey] } catch(e: Exception) { null }).toEnum(PlaylistSortType.CREATE_DATE),
                     (try { it[PlaylistSortDescendingKey] } catch(e: Exception) { null }) ?: true,
-                    (try { it[HideYoutubeShortsKey] } catch(e: Exception) { null }) ?: false
+                    (try { it[HideYoutubeShortsKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideYoutubeShorts
                 )
             }.distinctUntilChanged()
             .flatMapLatest { (sortType, descending, hideYoutubeShorts) ->
@@ -251,7 +251,7 @@ constructor(
 
     val topValue =
         context.dataStore.data
-            .map { (try { it[TopSize] } catch(e: Exception) { null }) ?: "50" }
+            .map { (try { it[TopSize] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultTopSize.toString() }
             .distinctUntilChanged()
 }
 
@@ -275,8 +275,8 @@ constructor(
                 Triple(
                     (try { it[ArtistSongSortTypeKey] } catch(e: Exception) { null }).toEnum(ArtistSongSortType.CREATE_DATE) to ((try { it[ArtistSongSortDescendingKey] } catch(e: Exception) { null })
                         ?: true),
-                    (try { it[HideExplicitKey] } catch(e: Exception) { null }) ?: false,
-                    (try { it[HideVideoSongsKey] } catch(e: Exception) { null }) ?: false
+                    (try { it[HideExplicitKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideExplicit,
+                    (try { it[HideVideoSongsKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideVideoSongs
                 )
             }.distinctUntilChanged()
             .flatMapLatest { (sortDesc, hideExplicit, hideVideoSongs) ->
@@ -312,7 +312,7 @@ constructor(
 
     val topValue =
         context.dataStore.data
-            .map { (try { it[TopSize] } catch(e: Exception) { null }) ?: "50" }
+            .map { (try { it[TopSize] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultTopSize.toString() }
             .distinctUntilChanged()
     var artists =
         database
@@ -321,13 +321,13 @@ constructor(
                 true,
             ).stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
     var albums = context.dataStore.data
-        .map { (try { it[HideExplicitKey] } catch(e: Exception) { null }) ?: false }
+        .map { (try { it[HideExplicitKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideExplicit }
         .distinctUntilChanged()
         .flatMapLatest { hideExplicit ->
             database.albumsLiked(AlbumSortType.CREATE_DATE, true).map { it.filterExplicitAlbums(hideExplicit) }
         }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
     var playlists = context.dataStore.data
-        .map { (try { it[HideYoutubeShortsKey] } catch(e: Exception) { null }) ?: false }
+        .map { (try { it[HideYoutubeShortsKey] } catch(e: Exception) { null }) ?: com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultHideYoutubeShorts }
         .distinctUntilChanged()
         .flatMapLatest { hideYoutubeShorts ->
             database.playlists(PlaylistSortType.CREATE_DATE, true).map { it.filterYoutubeShorts(hideYoutubeShorts) }

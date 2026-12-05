@@ -36,6 +36,7 @@ import com.vela.app.ui.component.Material3SettingsItem
 import com.vela.app.utils.rememberEnumPreference
 import com.vela.app.utils.rememberPreference
 import com.vela.app.viewmodels.HomeViewModel
+import com.vela.app.extensions.toEnum
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,7 +48,7 @@ fun SettingDialoge(
     val uriHandler = LocalUriHandler.current
     val (audioQuality) = rememberEnumPreference(
         AudioQualityKey,
-        defaultValue = AudioQuality.OPUS
+        defaultValue = com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultAudioQuality.toEnum(defaultValue = AudioQuality.OPUS)
     )
     val (innerTubeCookie, _) = rememberPreference(InnerTubeCookieKey, "")
     val isLoggedIn = remember(innerTubeCookie) {
@@ -58,8 +59,8 @@ fun SettingDialoge(
     val accountName by homeViewModel.accountName.collectAsState()
     val accountImageUrl by homeViewModel.accountImageUrl.collectAsState()
 
-    val (useLoginForBrowse, onUseLoginForBrowseChange) = rememberPreference(UseLoginForBrowse, true)
-    val (ytmSync, onYtmSyncChange) = rememberPreference(YtmSyncKey, true)
+    val (useLoginForBrowse, onUseLoginForBrowseChange) = rememberPreference(UseLoginForBrowse, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultUseLoginForBrowse)
+    val (ytmSync, onYtmSyncChange) = rememberPreference(YtmSyncKey, com.vela.app.utils.remoteconfig.RemoteConfigManager.defaultYtmSync)
 
     val spotifyImportViewModel: SpotifyImportViewModel = hiltViewModel()
     val spotifyState by spotifyImportViewModel.uiState.collectAsState()
