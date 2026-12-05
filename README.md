@@ -48,11 +48,8 @@ The music on your phone plays too.
 
 Free, no ads, no subscription. Android 8.0 or newer.
 
-<a href="https://www.buymeacoffee.com/vihaanangaria" style="text-decoration:none;">
-  <img src="docs/assets/img/readme/bmac.png" alt="Buy Me A Coffee" width="180" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/>
-</a>
-<a href="https://paypal.me/VihaanAngaria007" style="text-decoration:none;">
-  <img src="https://img.shields.io/badge/PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white" alt="PayPal" width="180" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/>
+<a href="https://github.com/VelaMusic/VELA/releases" style="text-decoration:none;">
+  <img src="https://img.shields.io/badge/Get%20it%20on-GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="Get it on GitHub" width="180" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/>
 </a>
 
 </div>
