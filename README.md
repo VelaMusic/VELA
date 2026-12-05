@@ -7,7 +7,7 @@
 A free, open-source Android music app — YouTube Music playback, Spotify for your library and recommendations, synced lyrics, offline listening and Listen Together.
 
 [![Website](https://img.shields.io/badge/website-velamusic.in-ff9a10?style=for-the-badge&labelColor=0B0B0C)](https://velamusic.in)
-[![Version](https://img.shields.io/badge/version-v2.0.0-ff9a10?style=for-the-badge&labelColor=0B0B0C)](https://velamusic.in/changelog)
+[![Version](https://img.shields.io/badge/version-v1.0.0-ff9a10?style=for-the-badge&labelColor=0B0B0C)](https://velamusic.in/changelog)
 [![License](https://img.shields.io/badge/license-GPL--3.0-ff9a10?style=for-the-badge&labelColor=0B0B0C)](LICENSE)
 [![Android](https://img.shields.io/badge/Android-8.0%2B-ff9a10?style=for-the-badge&labelColor=0B0B0C)](https://velamusic.in/download)
 
@@ -58,7 +58,7 @@ Free, no ads, no subscription. Android 8.0 or newer.
 <details>
 <summary>Which file to pick, and how to install</summary>
 
-There is one file: the universal APK (`Vela-v2.0.0-universal-release.apk`, 73.6 MB). It installs on every Android 8.0+ phone.
+There is one file: the universal APK (`Vela-v1.0.0-universal-release.apk`, 73.6 MB). It installs on every Android 8.0+ phone.
 
 **From velamusic.in.** Download the APK on your phone, open it and approve the install. If Android asks, allow the app you downloaded it with to install unknown apps — that is normal for apps installed outside the Play Store.
 
@@ -75,13 +75,13 @@ Every release APK is signed with the same key, with this certificate SHA-256 dig
 4EF2260C728C21F3F93322A7FE382E0050DE072D3955062167CA130F83F5C4B4
 ```
 
-The v2.0.0 APK itself has this SHA-256:
+The v1.0.0 APK itself has this SHA-256:
 
 ```
-70b53bde1032060764a7ee78411cbf6ac98bd50ae437508ed9dea68f31114195
+781d511588e65824fcd63bbb4e191035433d860284133b09cb6cbf8b704882d4
 ```
 
-To compare the signature, run `apksigner verify --print-certs Vela-v2.0.0-universal-release.apk` from the Android SDK build tools, or check the APK in an app such as [AppVerifier](https://github.com/soupslurpr/AppVerifier).
+To compare the signature, run `apksigner verify --print-certs Vela-v1.0.0-universal-release.apk` from the Android SDK build tools, or check the APK in an app such as [AppVerifier](https://github.com/soupslurpr/AppVerifier).
 
 </details>
 
