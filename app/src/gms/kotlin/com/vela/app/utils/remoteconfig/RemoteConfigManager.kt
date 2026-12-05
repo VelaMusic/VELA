@@ -31,6 +31,10 @@ import timber.log.Timber
  * - [KEY_ABOUT_CONNECT_VISIBLE]: whether the Connect section shows on the
  *   About screen. When false, Connect is hidden and the Instagram row moves
  *   into the Community section instead.
+ * - [KEY_ABOUT_TELEGRAM_USERNAME]: Telegram username shown on the About
+ *   screen (no @). The Telegram rows link to https://t.me/<username>.
+ * - [KEY_ABOUT_DISCORD_VISIBLE]: whether the Discord row shows in the
+ *   Community section on the About screen.
  */
 object RemoteConfigManager {
 
@@ -50,6 +54,8 @@ object RemoteConfigManager {
     const val KEY_ABOUT_SETTINGS_VISIBLE = "about_settings_visible"
     const val KEY_SYSTEM_UPDATE_SETTINGS_VISIBLE = "system_update_settings_visible"
     const val KEY_ABOUT_CONNECT_VISIBLE = "about_connect_visible"
+    const val KEY_ABOUT_TELEGRAM_USERNAME = "about_telegram_username"
+    const val KEY_ABOUT_DISCORD_VISIBLE = "about_discord_visible"
 
     const val DEFAULT_TOGETHER_SERVER_URL = ""
     const val DEFAULT_TOGETHER_MAX_RECONNECT_ATTEMPTS = 15L
@@ -67,6 +73,8 @@ object RemoteConfigManager {
     const val DEFAULT_ABOUT_SETTINGS_VISIBLE = true
     const val DEFAULT_SYSTEM_UPDATE_SETTINGS_VISIBLE = true
     const val DEFAULT_ABOUT_CONNECT_VISIBLE = true
+    const val DEFAULT_ABOUT_TELEGRAM_USERNAME = "velamusicapp"
+    const val DEFAULT_ABOUT_DISCORD_VISIBLE = false
 
     // Remote values refresh at most once an hour; instant in debug builds so
     // console changes can be verified without waiting.
@@ -102,6 +110,8 @@ object RemoteConfigManager {
                     KEY_ABOUT_SETTINGS_VISIBLE to DEFAULT_ABOUT_SETTINGS_VISIBLE,
                     KEY_SYSTEM_UPDATE_SETTINGS_VISIBLE to DEFAULT_SYSTEM_UPDATE_SETTINGS_VISIBLE,
                     KEY_ABOUT_CONNECT_VISIBLE to DEFAULT_ABOUT_CONNECT_VISIBLE,
+                    KEY_ABOUT_TELEGRAM_USERNAME to DEFAULT_ABOUT_TELEGRAM_USERNAME,
+                    KEY_ABOUT_DISCORD_VISIBLE to DEFAULT_ABOUT_DISCORD_VISIBLE,
                 )
             )
             config.fetchAndActivate()
@@ -192,6 +202,19 @@ object RemoteConfigManager {
     /** Whether the Connect section shows on the About screen; false hides Connect and moves Instagram into Community. */
     val aboutConnectVisible: Boolean
         get() = booleanFlag(KEY_ABOUT_CONNECT_VISIBLE, DEFAULT_ABOUT_CONNECT_VISIBLE)
+
+    /** About screen Telegram username (no @); the Telegram rows link to https://t.me/<username>. Falls back to the default when unset or blank. */
+    val aboutTelegramUsername: String
+        get() = try {
+            remoteConfig?.getString(KEY_ABOUT_TELEGRAM_USERNAME)?.takeIf { it.isNotBlank() }
+                ?: DEFAULT_ABOUT_TELEGRAM_USERNAME
+        } catch (t: Throwable) {
+            DEFAULT_ABOUT_TELEGRAM_USERNAME
+        }
+
+    /** Whether the Discord row shows in the Community section on the About screen; false hides it. */
+    val aboutDiscordVisible: Boolean
+        get() = booleanFlag(KEY_ABOUT_DISCORD_VISIBLE, DEFAULT_ABOUT_DISCORD_VISIBLE)
 
     /** Max Together reconnect attempts; always >= 1. */
     val togetherMaxReconnectAttempts: Long

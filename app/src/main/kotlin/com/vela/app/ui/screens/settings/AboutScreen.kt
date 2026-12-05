@@ -70,6 +70,9 @@ highlightKey: String? = null) {
     val context = LocalContext.current
     // Remote Config: false hides the Connect section and moves Instagram into Community.
     val showConnect = RemoteConfigManager.aboutConnectVisible
+    // Remote Config: Telegram username for both Telegram rows; false hides the Discord row in Community.
+    val telegramUsername = RemoteConfigManager.aboutTelegramUsername
+    val showDiscord = RemoteConfigManager.aboutDiscordVisible
 
     Scaffold(
         modifier = Modifier
@@ -153,8 +156,8 @@ highlightKey: String? = null) {
                         AboutActionRow(
                             icon = painterResource(R.drawable.ic_telegram_new),
                             title = "Telegram",
-                            subtitle = "@velaapp",
-                            onClick = { uriHandler.openUri("https://t.me/velaapp") },
+                            subtitle = "@$telegramUsername",
+                            onClick = { uriHandler.openUri("https://t.me/$telegramUsername") },
                         )
                         AboutDivider()
                         AboutActionRow(
@@ -187,18 +190,20 @@ highlightKey: String? = null) {
 
             item {
                 AboutSectionCard(title = "Community") {
-                    AboutActionRow(
-                        icon = painterResource(R.drawable.ic_discord_new),
-                        title = "Discord",
-                        subtitle = "discord.gg/sQxjHvQu4",
-                        onClick = { uriHandler.openUri("https://discord.gg/sQxjHvQu4") },
-                    )
-                    AboutDivider()
+                    if (showDiscord) {
+                        AboutActionRow(
+                            icon = painterResource(R.drawable.ic_discord_new),
+                            title = "Discord",
+                            subtitle = "discord.gg/sQxjHvQu4",
+                            onClick = { uriHandler.openUri("https://discord.gg/sQxjHvQu4") },
+                        )
+                        AboutDivider()
+                    }
                     AboutActionRow(
                         icon = painterResource(R.drawable.ic_telegram_new),
                         title = "Telegram",
-                        subtitle = "t.me/velaapp",
-                        onClick = { uriHandler.openUri("https://t.me/velaapp") },
+                        subtitle = "t.me/$telegramUsername",
+                        onClick = { uriHandler.openUri("https://t.me/$telegramUsername") },
                     )
                     if (!showConnect) {
                         AboutDivider()

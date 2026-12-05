@@ -20,7 +20,7 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
             SearchableSetting("GitHub (developer)", "VihaanAngaria", "About", "settings/about"),
             SearchableSetting("LinkedIn (developer)", "Vihaan Angaria", "About", "settings/about"),
             SearchableSetting("X (developer)", "@VihaanAngaria", "About", "settings/about"),
-            SearchableSetting("Telegram", "@velaapp", "About", "settings/about"),
+            SearchableSetting("Telegram", "@${RemoteConfigManager.aboutTelegramUsername}", "About", "settings/about"),
             SearchableSetting("Instagram", "velamusic.in", "About", "settings/about"),
             SearchableSetting("Buy Me a Coffee", "Support development", "About", "settings/about"),
             SearchableSetting("Star on GitHub", "VelaMusic/VELA", "About", "settings/about"),
