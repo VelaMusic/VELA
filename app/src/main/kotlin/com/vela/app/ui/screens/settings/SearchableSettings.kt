@@ -21,7 +21,7 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
             SearchableSetting("LinkedIn (developer)", "Vihaan Angaria", "About", "settings/about"),
             SearchableSetting("X (developer)", "@VihaanAngaria", "About", "settings/about"),
             SearchableSetting("Telegram", "@velaapp", "About", "settings/about"),
-            SearchableSetting("Instagram", "@vela.app", "About", "settings/about"),
+            SearchableSetting("Instagram", "velamusic.in", "About", "settings/about"),
             SearchableSetting("Buy Me a Coffee", "Support development", "About", "settings/about"),
             SearchableSetting("Star on GitHub", "VelaMusic/VELA", "About", "settings/about"),
             SearchableSetting("Discord", "Join the community server", "About", "settings/about"),
@@ -431,3 +431,4 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
         }
     }
 }
+

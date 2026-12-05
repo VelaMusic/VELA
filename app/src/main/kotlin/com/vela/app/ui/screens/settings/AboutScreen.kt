@@ -56,6 +56,7 @@ import android.provider.Settings
 import android.os.Build
 import android.widget.Toast
 import com.vela.app.constants.FcmTokenKey
+import com.vela.app.utils.remoteconfig.RemoteConfigManager
 import com.vela.app.utils.rememberPreference
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -67,6 +68,8 @@ fun AboutScreen(
 highlightKey: String? = null) {
     val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
+    // Remote Config: false hides the Connect section and moves Instagram into Community.
+    val showConnect = RemoteConfigManager.aboutConnectVisible
 
     Scaffold(
         modifier = Modifier
@@ -144,21 +147,23 @@ highlightKey: String? = null) {
                 }
             }
 
-            item {
-                AboutSectionCard(title = "Connect") {
-                    AboutActionRow(
-                        icon = painterResource(R.drawable.ic_telegram_new),
-                        title = "Telegram",
-                        subtitle = "@velaapp",
-                        onClick = { uriHandler.openUri("https://t.me/velaapp") },
-                    )
-                    AboutDivider()
-                    AboutActionRow(
-                        icon = painterResource(R.drawable.ic_instagram_new),
-                        title = "Instagram",
-                        subtitle = "@vela.app",
-                        onClick = { uriHandler.openUri("https://instagram.com/vela.app") },
-                    )
+            if (showConnect) {
+                item {
+                    AboutSectionCard(title = "Connect") {
+                        AboutActionRow(
+                            icon = painterResource(R.drawable.ic_telegram_new),
+                            title = "Telegram",
+                            subtitle = "@velaapp",
+                            onClick = { uriHandler.openUri("https://t.me/velaapp") },
+                        )
+                        AboutDivider()
+                        AboutActionRow(
+                            icon = painterResource(R.drawable.ic_instagram_new),
+                            title = "Instagram",
+                            subtitle = "velamusic.in",
+                            onClick = { uriHandler.openUri("https://www.instagram.com/velamusic.in/") },
+                        )
+                    }
                 }
             }
 
@@ -195,6 +200,15 @@ highlightKey: String? = null) {
                         subtitle = "t.me/velaapp",
                         onClick = { uriHandler.openUri("https://t.me/velaapp") },
                     )
+                    if (!showConnect) {
+                        AboutDivider()
+                        AboutActionRow(
+                            icon = painterResource(R.drawable.ic_instagram_new),
+                            title = "Instagram",
+                            subtitle = "velamusic.in",
+                            onClick = { uriHandler.openUri("https://www.instagram.com/velamusic.in/") },
+                        )
+                    }
                 }
             }
 

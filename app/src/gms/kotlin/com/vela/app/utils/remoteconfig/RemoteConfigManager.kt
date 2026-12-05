@@ -28,6 +28,9 @@ import timber.log.Timber
  *   Privacy, Storage, Backup & Restore, About, System Update):
  *   `KEY_<ROW>_SETTINGS_VISIBLE`, true = row shows. All default true;
  *   only Extensions defaults to false on the server.
+ * - [KEY_ABOUT_CONNECT_VISIBLE]: whether the Connect section shows on the
+ *   About screen. When false, Connect is hidden and the Instagram row moves
+ *   into the Community section instead.
  */
 object RemoteConfigManager {
 
@@ -46,6 +49,7 @@ object RemoteConfigManager {
     const val KEY_BACKUP_SETTINGS_VISIBLE = "backup_settings_visible"
     const val KEY_ABOUT_SETTINGS_VISIBLE = "about_settings_visible"
     const val KEY_SYSTEM_UPDATE_SETTINGS_VISIBLE = "system_update_settings_visible"
+    const val KEY_ABOUT_CONNECT_VISIBLE = "about_connect_visible"
 
     const val DEFAULT_TOGETHER_SERVER_URL = ""
     const val DEFAULT_TOGETHER_MAX_RECONNECT_ATTEMPTS = 15L
@@ -62,6 +66,7 @@ object RemoteConfigManager {
     const val DEFAULT_BACKUP_SETTINGS_VISIBLE = true
     const val DEFAULT_ABOUT_SETTINGS_VISIBLE = true
     const val DEFAULT_SYSTEM_UPDATE_SETTINGS_VISIBLE = true
+    const val DEFAULT_ABOUT_CONNECT_VISIBLE = true
 
     // Remote values refresh at most once an hour; instant in debug builds so
     // console changes can be verified without waiting.
@@ -96,6 +101,7 @@ object RemoteConfigManager {
                     KEY_BACKUP_SETTINGS_VISIBLE to DEFAULT_BACKUP_SETTINGS_VISIBLE,
                     KEY_ABOUT_SETTINGS_VISIBLE to DEFAULT_ABOUT_SETTINGS_VISIBLE,
                     KEY_SYSTEM_UPDATE_SETTINGS_VISIBLE to DEFAULT_SYSTEM_UPDATE_SETTINGS_VISIBLE,
+                    KEY_ABOUT_CONNECT_VISIBLE to DEFAULT_ABOUT_CONNECT_VISIBLE,
                 )
             )
             config.fetchAndActivate()
@@ -183,6 +189,10 @@ object RemoteConfigManager {
     val systemUpdateSettingsVisible: Boolean
         get() = booleanFlag(KEY_SYSTEM_UPDATE_SETTINGS_VISIBLE, DEFAULT_SYSTEM_UPDATE_SETTINGS_VISIBLE)
 
+    /** Whether the Connect section shows on the About screen; false hides Connect and moves Instagram into Community. */
+    val aboutConnectVisible: Boolean
+        get() = booleanFlag(KEY_ABOUT_CONNECT_VISIBLE, DEFAULT_ABOUT_CONNECT_VISIBLE)
+
     /** Max Together reconnect attempts; always >= 1. */
     val togetherMaxReconnectAttempts: Long
         get() = try {
@@ -193,3 +203,4 @@ object RemoteConfigManager {
             DEFAULT_TOGETHER_MAX_RECONNECT_ATTEMPTS
         }
 }
+
