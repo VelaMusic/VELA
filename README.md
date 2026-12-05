@@ -15,7 +15,7 @@ A free, open-source Android music app — YouTube Music playback, Spotify for yo
 
 <br />
 
-<img src="docs/assets/img/readme/vela-player.jpg" width="100%" alt="Vela player: Cinematic style with the artwork filling the screen" />
+<img src="docs/assets/img/readme/vela-player.jpg" width="300" alt="Vela player: Cinematic style with the artwork filling the screen" />
 
 </div>
 
@@ -86,13 +86,16 @@ To compare the signature, run `apksigner verify --print-certs Vela-v2.0.0-univer
 
 <div align="center">
 
-<img src="docs/assets/img/readme/vela-home.jpg" width="100%" alt="Home: moods, your playlists and new releases" />
-
-<img src="docs/assets/img/readme/vela-player.jpg" width="100%" alt="Player: Cinematic style, the artwork filling the screen" />
-
-<img src="docs/assets/img/readme/vela-lyrics.jpg" width="100%" alt="Lyrics: synced, word by word, with translations" />
-
-<img src="docs/assets/img/readme/vela-search.jpg" width="100%" alt="Search: moods and genres to browse" />
+<table>
+  <tr>
+    <td><img src="docs/assets/img/readme/vela-home.jpg" width="270" alt="Home: moods, your playlists and new releases" /></td>
+    <td><img src="docs/assets/img/readme/vela-player.jpg" width="270" alt="Player: Cinematic style, the artwork filling the screen" /></td>
+  </tr>
+  <tr>
+    <td><img src="docs/assets/img/readme/vela-lyrics.jpg" width="270" alt="Lyrics: synced, word by word, with translations" /></td>
+    <td><img src="docs/assets/img/readme/vela-search.jpg" width="270" alt="Search: moods and genres to browse" /></td>
+  </tr>
+</table>
 
 </div>
 
