@@ -48,6 +48,13 @@ The music on your phone plays too.
 
 Free, no ads, no subscription. Android 8.0 or newer.
 
+<a href="https://www.buymeacoffee.com/vihaanangaria" style="text-decoration:none;">
+  <img src="docs/assets/img/readme/bmac.png" alt="Buy Me A Coffee" width="180" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/>
+</a>
+<a href="https://paypal.me/VihaanAngaria007" style="text-decoration:none;">
+  <img src="https://img.shields.io/badge/PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white" alt="PayPal" width="180" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/>
+</a>
+
 </div>
 
 <details>
@@ -157,8 +164,14 @@ Vela is free and will always be. If something is wrong, [open an issue](https://
 
 Vela is free and always will be — no ads, no subscription, nothing locked behind paying. If it makes your day better, a coffee or a PayPal tip keeps it going.
 
-- [Buy Me a Coffee](https://www.buymeacoffee.com/vihaanangaria)
-- [PayPal](https://paypal.me/VihaanAngaria007)
+<div align="center">
+  <a href="https://www.buymeacoffee.com/vihaanangaria" style="text-decoration:none;">
+    <img src="docs/assets/img/readme/bmac.png" alt="Buy Me A Coffee" width="180" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/>
+  </a>
+  <a href="https://paypal.me/VihaanAngaria007" style="text-decoration:none;">
+    <img src="https://img.shields.io/badge/PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white" alt="PayPal" width="180" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/>
+  </a>
+</div>
 
 ---
 
