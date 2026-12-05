@@ -121,6 +121,7 @@ import com.vela.app.constants.InnerTubeCookieKey
 import com.vela.app.constants.ListItemHeight
 import com.vela.app.constants.ListThumbnailSize
 import com.vela.app.constants.RandomizeHomeOrderKey
+import com.vela.app.constants.ShowHomeCarouselKey
 import com.vela.app.constants.ShowSpeedDialKey
 import com.vela.app.constants.SmallGridThumbnailHeight
 import com.vela.app.constants.ThumbnailCornerRadius
@@ -618,6 +619,7 @@ fun HomeScreen(
     val innerTubeCookie by rememberPreference(InnerTubeCookieKey, "")
     val (randomizeHomeOrder) = rememberPreference(RandomizeHomeOrderKey, true)
     val (showSpeedDial) = rememberPreference(ShowSpeedDialKey, true)
+    val (showHomeCarousel) = rememberPreference(ShowHomeCarouselKey, true)
 
 
     val isLoggedIn = remember(innerTubeCookie) {
@@ -929,7 +931,7 @@ fun HomeScreen(
 
         if (showSpeedDial && speedDialItems.isNotEmpty()) list.add(HomeSection.SpeedDial)
         if (aiRecommendedPlaylist != null && aiRecommendedPlaylist!!.second.isNotEmpty()) list.add(HomeSection.AiRecommendations)
-        if (heroSongs.isNotEmpty() && selectedChip == null) list.add(HomeSection.HeroCarousel)
+        if (showHomeCarousel && heroSongs.isNotEmpty() && selectedChip == null) list.add(HomeSection.HeroCarousel)
         if (communityPlaylists?.isNotEmpty() == true) list.add(HomeSection.FromTheCommunity)
         if (dailyDiscover?.isNotEmpty() == true) list.add(HomeSection.DailyDiscover)
         if (keepListening?.isNotEmpty() == true) list.add(HomeSection.KeepListening)

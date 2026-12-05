@@ -97,6 +97,7 @@ import com.vela.app.constants.SelectedThemeColorKey
 import com.vela.app.constants.ShowCachedPlaylistKey
 import com.vela.app.constants.ShowExportedPlaylistKey
 import com.vela.app.constants.ShowDownloadedPlaylistKey
+import com.vela.app.constants.ShowHomeCarouselKey
 import com.vela.app.constants.ShowLikedPlaylistKey
 import com.vela.app.constants.ShowTopPlaylistKey
 import com.vela.app.constants.ShowUploadedPlaylistKey
@@ -300,6 +301,10 @@ highlightKey: String? = null) {
         defaultValue = false
     )
 
+    val (showHomeCarousel, onShowHomeCarouselChange) = rememberPreference(
+        ShowHomeCarouselKey,
+        defaultValue = true
+    )
     val (showLikedPlaylist, onShowLikedPlaylistChange) = rememberPreference(
         ShowLikedPlaylistKey,
         defaultValue = true
@@ -1268,6 +1273,30 @@ highlightKey: String? = null) {
                         )
                     )
                 }
+                add(
+                    Material3SettingsItem(
+    isHighlighted = (highlightKey == stringResource(R.string.home_carousel)),
+                        icon = painterResource(R.drawable.image),
+                        title = { Text(stringResource(R.string.home_carousel)) },
+                        description = { Text(stringResource(R.string.home_carousel_desc)) },
+                        trailingContent = {
+                            Switch(
+                                checked = showHomeCarousel,
+                                onCheckedChange = onShowHomeCarouselChange,
+                                thumbContent = {
+                                    Icon(
+                                        painter = painterResource(
+                                            id = if (showHomeCarousel) R.drawable.check else R.drawable.close
+                                        ),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(SwitchDefaults.IconSize)
+                                    )
+                                }
+                            )
+                        },
+                        onClick = { onShowHomeCarouselChange(!showHomeCarousel) }
+                    )
+                )
             }
         )
 

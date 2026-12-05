@@ -331,6 +331,7 @@ val ShowCachedPlaylistKey = booleanPreferencesKey("show_cached_playlist")
 val ShowUploadedPlaylistKey = booleanPreferencesKey("show_uploaded_playlist")
 val EnablePlayerSwipeKey = booleanPreferencesKey("enable_player_swipe")
 val ShowSpeedDialKey = booleanPreferencesKey("showSpeedDial")
+val ShowHomeCarouselKey = booleanPreferencesKey("show_home_carousel")
 val ShowCommentButtonKey = booleanPreferencesKey("show_comment_button")
 
 val MusicFlowEnabledKey = booleanPreferencesKey("music_flow_enabled")
