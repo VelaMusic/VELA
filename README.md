@@ -44,13 +44,14 @@ The music on your phone plays too.
 
 <div align="center">
 
-### [Download Vela v2.0.0 — velamusic.in](https://velamusic.in/download)
+<a href="https://velamusic.in/download" style="text-decoration:none;">
+  <img src="docs/assets/img/readme/download-vela.png" alt="Download Vela" height="56" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/>
+</a>
+<a href="https://github.com/VelaMusic/VELA/releases" style="text-decoration:none;">
+  <img src="docs/assets/img/readme/github-card.png" alt="Get it on GitHub" height="56" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/>
+</a>
 
 Free, no ads, no subscription. Android 8.0 or newer.
-
-<a href="https://github.com/VelaMusic/VELA/releases" style="text-decoration:none;">
-  <img src="https://img.shields.io/badge/Get%20it%20on-GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="Get it on GitHub" width="180" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/>
-</a>
 
 </div>
 
