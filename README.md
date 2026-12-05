@@ -153,6 +153,15 @@ Vela is free and will always be. If something is wrong, [open an issue](https://
 
 ---
 
+## Support the Development
+
+Vela is free and always will be — no ads, no subscription, nothing locked behind paying. If it makes your day better, a coffee or a PayPal tip keeps it going.
+
+- [Buy Me a Coffee](https://www.buymeacoffee.com/vihaanangaria)
+- [PayPal](https://paypal.me/VihaanAngaria007)
+
+---
+
 ## Contribute
 
 Bug reports, device testing, documentation and code are all welcome. Start with the [contribution guide](CONTRIBUTING.md); to compile Vela yourself, see [building](#building) and [SETUP.md](SETUP.md). When reporting a bug, include your Vela version, Android version, device model and the steps to reproduce it. For security issues, see [SECURITY.md](SECURITY.md).
