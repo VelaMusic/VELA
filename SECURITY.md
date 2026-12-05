@@ -24,7 +24,7 @@ We release patches for security vulnerabilities in the following versions:
 If you discover a security vulnerability in VELA, please report it responsibly:
 
 1. **Do NOT** create a public GitHub issue
-2. Email us at: [ownervela@zohomail.com](mailto:ownervela@zohomail.com)
+2. Email us at: [security@velamusic.in](mailto:security@velamusic.in)
 3. Include the following information:
    - Description of the vulnerability
    - Steps to reproduce
@@ -76,7 +76,7 @@ VELA is committed to user privacy:
 
 For security-related questions or to report vulnerabilities:
 
-- Email: [ownervela@zohomail.com](mailto:ownervela@zohomail.com)
+- Email: [security@velamusic.in](mailto:security@velamusic.in)
 - GitHub: Create a private security advisory
 
 Thank you for helping keep VELA secure!
