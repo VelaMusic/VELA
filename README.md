@@ -15,7 +15,7 @@ A free, open-source Android music app — YouTube Music playback, Spotify for yo
 
 <br />
 
-<img src="docs/assets/img/readme/vela-player.jpg" width="300" alt="Vela player: Cinematic style with the artwork filling the screen" />
+<img src="docs/assets/img/readme/vela-hero.jpg" width="800" alt="Vela — your music, in perfect sync. Home, player and artist screens." />
 
 </div>
 
